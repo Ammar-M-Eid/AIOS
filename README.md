@@ -1,5 +1,7 @@
 # AIOS
 
+[Software engineering defense, architecture and measured costs](documentation/gp1-final/SOFTWARE_DEFENSE.md)
+
 Linux observation and cooperative deadlock detection run independently of AI. Start with the [build, dashboard and bounded demo](gp1_demo/README.md). The [software engineering coverage matrix](documentation/gp1-final/ENGINEERING.csv) maps each catalog entry to its current scope.
 
 - [Readiness audit](documentation/gp1-final/READINESS.md)

@@ -2,13 +2,17 @@
 
 Audit date 24 December 2026. Baseline `db1f886da04a5d4c9b763e31a5b8615e5461b3ac` on `gp1-final-readiness`. Working branch `gp1-evidence-readiness`. See [rubric traceability](RUBRIC_TRACEABILITY.csv) for individual criteria and template topics.
 
+## Latest engineering review
+
+At `bc5fd27`, 11 Linux Python tests passed, including recovery after decreasing I/O wait counters. Three Rust tests cover graph behavior. See the [defense guide](SOFTWARE_DEFENSE.md) for design choices and [cost measurement](MEASUREMENT.json) for the limited observer run. The following section records the earlier integration milestone.
+
 ## Software engineering update
 
 The [Linux runbook](../../gp1_demo/README.md) covers the read-only runtime, resource units, Rust deadlock detector, SQLite storage, dashboard and test procedure. [Engineering coverage](ENGINEERING.csv) maps the complete requirements catalog and a proposed mutex extension. The integrated suite passed 10 Python tests and 3 Rust tests on WSL2. Three frames showed the deliberately induced two-thread wait cycle. At runtime revision `7dfaee0`, a separate 30-sample WSL run showed no cycle at sample 1, a cycle at samples 2–24 and unknown at samples 25–30 after publication stopped. The five navigation views opened in headless Edge. This extends the earlier eight-test baseline below. AI and privileged controls remain outside this build.
 
 ## Decision
 
-Readiness is partial. The repository contains substantial design and planning evidence. A bounded read-only collection slice and its unit tests ran on Ubuntu 26.04 WSL2. The approved Ubuntu 24.04 host, final university template and forms, integrated prototype, labeled resource datasets, model results and team contributions remain unverified. No grade or 40–50% completion claim is made.
+Readiness is partial. The repository contains substantial design and planning evidence. A bounded read-only collection slice and its unit tests ran on Ubuntu 26.04 WSL2. The approved Ubuntu 24.04 host, final university template and forms, full control integration, labeled resource datasets, model results and team contributions remain unverified. No grade or 40–50% completion claim is made.
 
 | Area | Status | Evidence | Limit |
 |---|---|---|---|

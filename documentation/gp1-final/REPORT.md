@@ -30,21 +30,23 @@ The defense date is unconfirmed. Submit the report five days before the confirme
 
 ## 4. Implementation approach
 
-The read-only demo reuses a procfs collector. It samples host PSI, CPU counter deltas and the current process. The first CPU utilization value is unavailable until a second counter sample. Missing PSI remains null with a quality indication. The output is a sanitized summary.
+The read-only demo reuses a procfs collector. It samples host PSI, CPU counter deltas and the current process. The first CPU utilization value is unavailable until a second counter sample. Missing PSI remains null with a quality indication. The summary command omits identifiers. The full dashboard exposes process IDs and start times to local readers. Use an approved single-user guest.
 
 The Linux observer samples per-core activity, memory, swap, fault and reclaim counters, device throughput and process resource use. SQLite holds bounded observations separately from the audit log. A periodic health check reports stale samples and integrity failures. The dashboard exposes local read-only views. The current health check shares the observer process. Independent failure recovery remains future work.
 
 Rust checks the wait graph of a cooperating application. A directed edge from thread A to thread B means A blocks on an exclusive mutex owned by B. A closed path establishes circular wait under the blocking mutex contract. Missing, stale or contradictory evidence produces an unknown result. The detector has no visibility into uninstrumented locks. It never treats pressure as lock evidence.
 
-Three Rust tests and ten Python tests passed on Ubuntu 26.04.1 WSL2. A six-second fixture deliberately created a two-thread circular wait inside its own process. All three sampled frames showed the cycle. The test also exercised the dashboard endpoints, write rejection, stale evidence handling and audit mutation detection [7]. AI integration remains deferred.
+Three Rust tests and eleven Python tests passed on Ubuntu 26.04.1 WSL2. A six-second fixture deliberately created a two-thread circular wait inside its own process. All three sampled frames showed the cycle. The test also exercised the dashboard endpoints, write rejection, stale evidence handling and audit mutation detection [7]. AI integration remains deferred.
 
-An earlier four-sample live run exposed CPU, memory and I/O PSI on WSL. The recorded output is in the project evidence directory [7]. This run establishes basic collection on that environment. It does not establish Ubuntu 24.04 compatibility, model accuracy, action safety or workload benefit.
+One WSL run sampled the observer ten times over 9.718 seconds. It averaged 1.303% of one CPU and reached 27,896 KiB peak RSS [9]. This measurement excludes the browser, lock publisher and detector. The proposed overhead limits still require repeated paired trials on the intended guest.
+
+The Linux documentation warns that I/O wait ticks may decrease [10]. Rising idle ticks can mask the decrease. The collector now rejects the affected interval and resumes on the next valid pair. A regression test verifies both outcomes.
 
 AI model integration and evaluation are deferred. Prior conversion checks [8] concern representation precision and storage. No project model accuracy, forecasting performance or workload improvement is claimed.
 
 ## 5. Adopted software ethics
 
-The design favors data minimization, informed host-owner authorization, safety and transparent reporting. The demo emits aggregate values and a readability flag for its own process. The underlying collector can read process identifiers; restrict raw outputs and retention to the approved environment. Do not publish identifiable telemetry.
+Following the ACM Code of Ethics principles on harm, honesty and privacy [11], the design favors data minimization, informed host-owner authorization, safety and transparent reporting. The demo emits aggregate values and a readability flag for its own process. The underlying collector can read process identifiers; restrict raw outputs and retention to the approved environment. Do not publish identifiable telemetry.
 
 Collecting full command lines could simplify diagnosis but expose secrets and personal information. The selected approach omits them and accepts reduced diagnostic detail. Unbounded automatic control could reduce response time but risks disrupting other workloads. The selected approach defaults to observation and requires independently reviewed controls, limits and recovery. Publish unsupported claims as open questions so reviewers can judge the evidence.
 
@@ -67,3 +69,9 @@ Retain source attribution and check licenses before reusing third-party code, da
 [7] gp1_demo/README.md, tests/test_observer.py and documentation/gp1-final/WSL_DEMO_RESULT.json.
 
 [8] Check Dataset Readiness conversation, user-provided context, 24 December 2026. Reported results only.
+
+[9] Observer measurement, documentation/gp1-final/MEASUREMENT.json and gp1_demo/measure.py.
+
+[10] Linux kernel, procfs statistics, https://docs.kernel.org/filesystems/proc.html
+
+[11] ACM Code of Ethics, sections 1.2, 1.3 and 1.6, https://www.acm.org/code-of-ethics

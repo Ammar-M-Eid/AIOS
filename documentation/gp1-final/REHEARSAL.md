@@ -1,5 +1,7 @@
 # Defense storyboard and rehearsal
 
+Use the [six-minute engineering demonstration](SOFTWARE_DEFENSE.md) across the design and demo segments below.
+
 Working storyboard for the final template. The original university PPTX was unavailable. Transfer these ideas into its required layouts after obtaining it. Confirm slide count and branding. Presenter assignments below are roles only, pending team agreement.
 
 ## Proposed 30-minute run
