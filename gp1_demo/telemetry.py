@@ -175,13 +175,14 @@ class Collector:
                 continue
             # Guest ticks are already included in user and nice.
             vals = list(map(natural, parts[:8]))
-            total, idle = sum(vals), vals[3] + vals[4]
-            current[key] = total, idle
+            current[key] = vals
             value = None
             if key in self.cpu:
-                t, i = self.cpu[key]
-                if total > t and 0 <= idle - i <= total - t:
-                    value = 100 * (1 - (idle - i) / (total - t))
+                # A decreasing iowait can be hidden by rising idle ticks.
+                previous = self.cpu[key]
+                delta = [a - b for a, b in zip(vals, previous)]
+                if len(delta) == 8 and min(delta) >= 0 and sum(delta):
+                    value = 100 * (1 - (delta[3] + delta[4]) / sum(delta))
                 else:
                     q[key] = "reset_or_no_ticks"
             else:

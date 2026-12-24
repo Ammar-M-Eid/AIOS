@@ -1,0 +1,10 @@
+{
+  "kernel": "6.18.33.1-microsoft-standard-WSL2",
+  "python": "3.14.4",
+  "samples": 10,
+  "elapsed_s": 9.718,
+  "mean_pct_one_cpu": 1.303,
+  "peak_rss_kib": 27896,
+  "sqlite_bytes": 49152,
+  "scope": "observer only, own PID, no lock publisher or browser"
+}

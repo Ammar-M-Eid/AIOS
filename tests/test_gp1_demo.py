@@ -2,7 +2,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from gp1_demo.telemetry import rates, psi, process_stat, memory
+from gp1_demo.telemetry import Collector, rates, psi, process_stat, memory
 
 
 class TelemetryTests(unittest.TestCase):
@@ -29,6 +29,22 @@ class TelemetryTests(unittest.TestCase):
             fields[11], fields[12], fields[19], fields[21] = "3", "4", "9", "2"
             p.write_bytes(b"42 (a ) name) " + " ".join(fields).encode())
             self.assertEqual(process_stat(p), (9, "S", 7, 2))
+
+    def test_hidden_iowait_regression_and_recovery(self):
+        with TemporaryDirectory() as d:
+            proc = Path(d)
+            collector = Collector.__new__(Collector)
+            collector.cpu, collector.last, collector.proc = {}, None, proc
+            def sample(user, idle, wait):
+                (proc / "stat").write_text(f"cpu {user} 0 0 {idle} {wait} 0 0 0\n")
+                quality = {}
+                host = collector.host(1, quality)
+                self.assertIsNone(host["psi"]["cpu"])
+                self.assertEqual(quality["psi.cpu"], "unavailable")
+                return host["cpu_pct"]["cpu"], quality.get("cpu")
+            self.assertEqual(sample(1, 2, 5), (None, "warmup"))
+            self.assertEqual(sample(2, 8, 4), (None, "reset_or_no_ticks"))
+            self.assertEqual(sample(4, 10, 4), (50, None))
 
     def test_invalid_memory_rejected(self):
         with TemporaryDirectory() as d:
