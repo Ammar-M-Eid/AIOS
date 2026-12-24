@@ -51,9 +51,9 @@ Use the [slide content source](../presentation/AIOS_Software_Engineering_Slide_C
 
 **What does PSI measure?** Time tasks are stalled due to resource contention, aggregated over a window. A current PSI average is an observation. A forecast needs a future target and causal inputs.
 
-**What is implemented?** The GP1 demo reads procfs and summarizes PSI and CPU counter deltas. It ran on Ubuntu 26.04.1 WSL2. Target-host integration and model performance remain unverified.
+**What is implemented?** The observer reads procfs, records samples, checks audit integrity and displays resource history. Rust detects circular waits for enrolled mutexes. It ran on Ubuntu 26.04.1 WSL2. Target-host integration and model performance remain unverified.
 
-**How do you establish a deadlock?** Obtain independent evidence of a lock dependency and lack of progress. High CPU or I/O pressure alone does not establish a deadlock.
+**How do you establish a deadlock?** Trace each waiting thread to the owner of its exclusive blocking mutex. In the bounded fixture, each of two threads holds the lock the other needs. Show both edges under Mutex evidence and explain the unknown state after expiry. High CPU or I/O pressure alone does not establish a deadlock.
 
 **How will you avoid leakage?** Split by run or host, fit preprocessing on training, construct causal windows, and reserve a separate held-out test.
 

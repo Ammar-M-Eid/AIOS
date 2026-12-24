@@ -1,6 +1,6 @@
 # AIOS
 
-GP1 final-defense evidence and read-only prototype work.
+Linux observation and cooperative deadlock detection run independently of AI. Start with the [build, dashboard and bounded demo](gp1_demo/README.md). The [software engineering coverage matrix](documentation/gp1-final/ENGINEERING.csv) maps each catalog entry to its current scope.
 
 - [Readiness audit](documentation/gp1-final/READINESS.md)
 - [Gap backlog](documentation/gp1-final/GAP_BACKLOG.md)

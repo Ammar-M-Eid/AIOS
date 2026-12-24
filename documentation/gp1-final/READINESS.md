@@ -2,6 +2,10 @@
 
 Audit date 24 December 2026. Baseline `db1f886da04a5d4c9b763e31a5b8615e5461b3ac` on `gp1-final-readiness`. Working branch `gp1-evidence-readiness`. See [rubric traceability](RUBRIC_TRACEABILITY.csv) for individual criteria and template topics.
 
+## Software engineering update
+
+The [Linux runbook](../../gp1_demo/README.md) covers the read-only runtime, resource units, Rust deadlock detector, SQLite storage, dashboard and test procedure. [Engineering coverage](ENGINEERING.csv) maps the complete requirements catalog and a proposed mutex extension. The integrated suite passed 10 Python tests and 3 Rust tests on WSL2. Three frames showed the deliberately induced two-thread wait cycle. At runtime revision `7dfaee0`, a separate 30-sample WSL run showed no cycle at sample 1, a cycle at samples 2–24 and unknown at samples 25–30 after publication stopped. The five navigation views opened in headless Edge. This extends the earlier eight-test baseline below. AI and privileged controls remain outside this build.
+
 ## Decision
 
 Readiness is partial. The repository contains substantial design and planning evidence. A bounded read-only collection slice and its unit tests ran on Ubuntu 26.04 WSL2. The approved Ubuntu 24.04 host, final university template and forms, integrated prototype, labeled resource datasets, model results and team contributions remain unverified. No grade or 40–50% completion claim is made.
@@ -22,7 +26,7 @@ The proposed system is a Linux user-space optimizer for CPU, memory and I/O pres
 
 The prompt cites historical collector tests and six archived trials. Those artifacts were not present on this branch. The local working tree contained a collector module, reused for the demo, but its original upstream revision was not established. The prior ChatGPT conversation is a report of conversion experiments; its underlying notebook and data were not available here. See [data evidence](DATA_EVIDENCE.md).
 
-## Verification
+## Earlier verification
 
 On Windows Python 3.12.10 and Ubuntu 26.04.1 WSL2, `python -B -m unittest discover -s tests -v` passed 8 tests on each. On WSL, `python3 -B -m gp1_demo --samples 4 --interval 0.5` produced the [sanitized result](WSL_DEMO_RESULT.json). Kernel and capabilities appear in that file. The first CPU utilization sample is warmup. PSI values are historical averages. No workload effect or predictive performance follows from this run.
 

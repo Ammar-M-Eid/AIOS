@@ -10,6 +10,6 @@ Do not run stress workloads or host control without explicit authorization and a
 
 ## Verification and handoff
 
-Run `python -B -m unittest discover -s tests -v`. On Linux run `python3 -B -m gp1_demo --samples 4 --interval 0.5`. Record environment, revision, commands and limits. Update STATUS.md and evidence links when results change. Do not claim target validation from WSL.
+Build the Rust detector first using [the Linux runbook](gp1_demo/README.md). Run `python -B -m unittest discover -s tests -v`. On Linux run `python3 -B -m gp1_demo --samples 4 --interval 0.5`. Record environment, revision, commands and limits. Update STATUS.md and evidence links when results change. Do not claim target validation from WSL.
 
 Inspect Git status and upstream before syncing. Preserve dirty work. Commit sanitized changes on a task branch; obtain authorization before publishing sensitive content or merging.

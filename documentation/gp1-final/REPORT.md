@@ -20,14 +20,7 @@ Figure: documentation/architecture/c4/01_c4_system_context.png | Figure 1. Propo
 
 Figure: documentation/architecture/c4/02_c4_container_architecture.png | Figure 2. Proposed service boundaries [4].
 
-Proposed flow
-
-Linux procfs / PSI -> Collector -> Inference -> Decision / policy
-Decision / policy -> Guarded actuator -> Approved cgroup
-Collector / decisions -> Read-only dashboard
-Guarded actuator -> Independent watchdog and audit
-
-The diagram describes the intended design. The current demonstration implements the collection-to-summary path only. A model cannot write kernel controls. Before any future action, the actuator must revalidate identity, freshness, ownership, controller availability and resource-specific authorization. A watchdog must handle failed readback and guarded recovery.
+The diagram describes the intended design. The running observer connects collection, storage, mutex analysis, health checks and a local dashboard. The control path in Figure 2 remains proposed. A model cannot write kernel controls. Before any future action, the actuator must revalidate identity, freshness, ownership, controller availability and resource-specific authorization. A watchdog must handle failed readback and guarded recovery.
 
 ## 3. Project planning
 
@@ -39,11 +32,15 @@ The defense date is unconfirmed. Submit the report five days before the confirme
 
 The read-only demo reuses a procfs collector. It samples host PSI, CPU counter deltas and the current process. The first CPU utilization value is unavailable until a second counter sample. Missing PSI remains null with a quality indication. The output is a sanitized summary.
 
-Eight unit tests passed on Windows Python 3.12.10 and Ubuntu 26.04.1 WSL2. A four-sample live run exposed CPU, memory and I/O PSI on WSL. The recorded output is in the project evidence directory [7]. This run establishes basic collection on that environment. It does not establish Ubuntu 24.04 compatibility, model accuracy, action safety or workload benefit.
+The Linux observer samples per-core activity, memory, swap, fault and reclaim counters, device throughput and process resource use. SQLite holds bounded observations separately from the audit log. A periodic health check reports stale samples and integrity failures. The dashboard exposes local read-only views. The current health check shares the observer process. Independent failure recovery remains future work.
 
-The prior dataset discussion reports 12 successful conversion checks and a maximum 63.81% training-memory reduction for selective float16 [8]. The underlying dataset and notebook were unavailable for independent verification. Lossless mixed representation reportedly reduced memory by 25.48% with exact preservation. No held-out test was loaded. Obtain resource-owner datasets and independent labels before training. Compare grouped validation results against a threshold baseline, then evaluate a held-out test under an agreed protocol.
+Rust checks the wait graph of a cooperating application. A directed edge from thread A to thread B means A blocks on an exclusive mutex owned by B. A closed path establishes circular wait under the blocking mutex contract. Missing, stale or contradictory evidence produces an unknown result. The detector has no visibility into uninstrumented locks. It never treats pressure as lock evidence.
 
-The implementation plan includes a local hash verifier and a binary detection benchmark scaffold. Both have unit tests. No resource model performance has been measured on project data. Forecasting requires separate causal features and future event labels. Deadlock labels require independent lock and progress evidence.
+Three Rust tests and ten Python tests passed on Ubuntu 26.04.1 WSL2. A six-second fixture deliberately created a two-thread circular wait inside its own process. All three sampled frames showed the cycle. The test also exercised the dashboard endpoints, write rejection, stale evidence handling and audit mutation detection [7]. AI integration remains deferred.
+
+An earlier four-sample live run exposed CPU, memory and I/O PSI on WSL. The recorded output is in the project evidence directory [7]. This run establishes basic collection on that environment. It does not establish Ubuntu 24.04 compatibility, model accuracy, action safety or workload benefit.
+
+AI model integration and evaluation are deferred. Prior conversion checks [8] concern representation precision and storage. No project model accuracy, forecasting performance or workload improvement is claimed.
 
 ## 5. Adopted software ethics
 
@@ -67,6 +64,6 @@ Retain source attribution and check licenses before reusing third-party code, da
 
 [6] AIOS estimates and Scrum plan, documentation/planning/AIOS_Software_Engineering_Estimates_Risks_Scrum_Plan.md.
 
-[7] GP1 demo instructions and WSL_DEMO_RESULT.json, documentation/gp1-final/.
+[7] gp1_demo/README.md, tests/test_observer.py and documentation/gp1-final/WSL_DEMO_RESULT.json.
 
 [8] Check Dataset Readiness conversation, user-provided context, 24 December 2026. Reported results only.

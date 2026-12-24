@@ -1,0 +1,54 @@
+ID,Requirement,Release scope,Source or planned specification,Verification limit
+1.1.1,Host and Process CPU Telemetry,Observer only,gp1_demo/telemetry.py,"Functional coverage only, formal acceptance pending"
+1.1.2,Host and Process Memory Telemetry,Observer only,gp1_demo/telemetry.py,"Functional coverage only, formal acceptance pending"
+1.1.3,Host and Process I/O Telemetry,Observer only,gp1_demo/telemetry.py,"Functional coverage only, formal acceptance pending"
+1.1.4,Pressure Stall Information Collection,Observer only,gp1_demo/telemetry.py,"Functional coverage only, formal acceptance pending"
+1.1.5,Opt-In eBPF Collection,Design only,documentation/requirements/AIOS_Requirement_Catalog.csv,No acceptance claim
+1.1.6,Dual-Clock Sample Ordering,Observer only,gp1_demo/telemetry.py,"Functional coverage only, formal acceptance pending"
+1.2.1,Stable Process Instance Identity,Observer only,gp1_demo/telemetry.py,"Functional coverage only, formal acceptance pending"
+1.2.2,Observation Quality Validation,Observer only,gp1_demo/telemetry.py,"Functional coverage only, formal acceptance pending"
+1.2.3,Explicit Data Availability States,Observer only,gp1_demo/telemetry.py,"Functional coverage only, formal acceptance pending"
+1.2.4,Invalid Delta and Identity Rejection,Observer only,gp1_demo/telemetry.py,"Functional coverage only, formal acceptance pending"
+1.3.1,Bounded Local Telemetry Persistence,Observer only,gp1_demo/storage.py,"Functional coverage only, formal acceptance pending"
+1.3.2,Database and WAL Size Limits,Observer only,gp1_demo/storage.py,"Frame page limit only, no WAL"
+1.3.3,Read-Only Dashboard Data Path,Observer only,gp1_demo/web.py,"Functional coverage only, formal acceptance pending"
+1.4.1,Model-Agnostic Inference Contract,AI deferred,documentation/requirements/AIOS_Requirement_Catalog.csv,No acceptance claim
+1.4.2,Prediction Window and Quality Provenance,AI deferred,documentation/requirements/AIOS_Requirement_Catalog.csv,No acceptance claim
+1.4.3,Inference Without Privileged Writes,AI deferred,documentation/requirements/AIOS_Requirement_Catalog.csv,No acceptance claim
+1.5.1,Per-Process Decision Outcome,Observer only,gp1_demo/observe.py,Observation only
+1.5.2,Policy Admission Guard,Design only,documentation/requirements/AIOS_Requirement_Catalog.csv,No acceptance claim
+1.5.3,Safe OBSERVE_ONLY Startup,Observer only,gp1_demo/observe.py,"Functional coverage only, formal acceptance pending"
+1.5.4,Resource-Specific Bounded Controls,Design only,documentation/requirements/AIOS_Requirement_Catalog.csv,No acceptance claim
+1.5.5,Prohibited and Unsupported Action Denial,Design only,documentation/requirements/AIOS_Requirement_Catalog.csv,No acceptance claim
+1.6.1,Local Actuator IPC,Design only,documentation/requirements/AIOS_Requirement_Catalog.csv,No acceptance claim
+1.6.2,Peer Credential Authentication,Design only,documentation/requirements/AIOS_Requirement_Catalog.csv,No acceptance claim
+1.6.3,Pre-Write Target and Policy Revalidation,Design only,documentation/requirements/AIOS_Requirement_Catalog.csv,No acceptance claim
+1.6.4,Capture Apply and Verify Control,Design only,documentation/requirements/AIOS_Requirement_Catalog.csv,No acceptance claim
+1.6.5,Guarded Write-Failure Restoration,Design only,documentation/requirements/AIOS_Requirement_Catalog.csv,No acceptance claim
+1.7.1,Correlated Security and Action Audit,Observer only,gp1_demo/storage.py,Lifecycle and diagnostics only
+1.7.2,Tamper-Evident Audit Chain,Observer only,gp1_demo/storage.py,"Functional coverage only, formal acceptance pending"
+1.7.3,Independent Safety Watchdog,Observer only,gp1_demo/runtime.py,Health thread shares process
+1.7.4,Fail-Closed Watchdog Response,Design only,documentation/requirements/AIOS_Requirement_Catalog.csv,No acceptance claim
+1.7.5,Identity-Checked Fallback Restoration,Design only,documentation/requirements/AIOS_Requirement_Catalog.csv,No acceptance claim
+1.8.1,Read-Only Operational Projection,Observer only,gp1_demo/web.py,"Functional coverage only, formal acceptance pending"
+1.8.2,No Dashboard Control Surface,Observer only,gp1_demo/web.py,"Functional coverage only, formal acceptance pending"
+1.8.3,Visible Telemetry Quality States,Observer only,gp1_demo/web.py,"Functional coverage only, formal acceptance pending"
+1.9.1,systemd Lifecycle Supervision,Design only,documentation/requirements/AIOS_Requirement_Catalog.csv,No acceptance claim
+1.9.2,Optional CPU Affinity Profile,Design only,documentation/requirements/AIOS_Requirement_Catalog.csv,No acceptance claim
+1.9.3,Optional AIOS CPU Quota Profile,Design only,documentation/requirements/AIOS_Requirement_Catalog.csv,No acceptance claim
+1.9.4,Explicit Host Prerequisite Reporting,Observer only,gp1_demo/telemetry.py,"Functional coverage only, formal acceptance pending"
+2.1.1,Least-Privilege Actuator Permissions,Design only,documentation/requirements/AIOS_Requirement_Catalog.csv,No acceptance claim
+2.1.2,Process and Interface Separation,Design only,documentation/requirements/AIOS_Requirement_Catalog.csv,No acceptance claim
+2.1.3,Audit Integrity Actuation Lockout,Design only,documentation/requirements/AIOS_Requirement_Catalog.csv,No acceptance claim
+2.2.1,Fail-Safe Deny on Invalid Evidence,Design only,documentation/requirements/AIOS_Requirement_Catalog.csv,No acceptance claim
+2.2.2,Preserve Linux Native Control,Observer only,gp1_demo/observe.py,"Functional coverage only, formal acceptance pending"
+2.2.3,Safe Restart Requires Valid Configuration,Design only,documentation/requirements/AIOS_Requirement_Catalog.csv,No acceptance claim
+2.3.1,Runtime Cost and Workload Evaluation,Design only,documentation/requirements/AIOS_Requirement_Catalog.csv,No acceptance claim
+2.3.2,Thresholds Based on Host Measurement,Design only,documentation/requirements/AIOS_Requirement_Catalog.csv,No acceptance claim
+2.4.1,Privacy-Preserving Telemetry Defaults,Observer only,gp1_demo/telemetry.py,"Functional coverage only, formal acceptance pending"
+2.5.1,Capability-Aware Compatibility,Observer only,gp1_demo/telemetry.py,"Functional coverage only, formal acceptance pending"
+2.6.1,Clear Outcome Presentation,Observer only,gp1_demo/dashboard.html,"Functional coverage only, formal acceptance pending"
+2.7.1,Reviewable Responsibility Boundaries,Design only,documentation/requirements/AIOS_Requirement_Catalog.csv,No acceptance claim
+2.8.1,Requirement Verification and Evidence Status,Design only,documentation/requirements/AIOS_Requirement_Catalog.csv,No acceptance claim
+2.8.2,Separate Technical Evidence from Demand Evidence,Design only,documentation/requirements/AIOS_Requirement_Catalog.csv,No acceptance claim
+EXT-DL,Cooperative deadlock detection,Tested extension,gp1_demo/deadlock.rs,"Single registry, exclusive blocking mutexes only"
