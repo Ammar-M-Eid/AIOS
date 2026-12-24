@@ -1,0 +1,4 @@
+# Example only. Review CPU topology and measure overhead before enabling.
+[Service]
+CPUAffinity=0 1
+CPUQuota=75%

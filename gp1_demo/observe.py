@@ -21,7 +21,7 @@ def observe(args):
     with web.server(home, args.port) as http:
         threads = [
             threading.Thread(target=http.serve_forever, daemon=True),
-            threading.Thread(target=runtime.watchdog, args=(home, stop), daemon=True),
+            threading.Thread(target=runtime.monitor_health, args=(home, stop), daemon=True),
         ]
         for thread in threads:
             thread.start()

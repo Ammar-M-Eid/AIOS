@@ -26,3 +26,5 @@ gp1_demo/deadlock-test
 *.sqlite3
 /target/
 graph.local.json
+
+/actuator/target/

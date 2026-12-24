@@ -32,7 +32,7 @@ footer{margin:19px 0 48px}.warn{background:#ffeed3;color:#884513}
 </div>
 <div class="grid">
 <article><h2>Deadlock detection</h2><b id="locks"></b></article>
-<article><h2>Model integration</h2><b id="input"></b></article>
+<article><h2>Policy input</h2><b id="input"></b></article>
 <article><h2>Audit integrity</h2><b id="audit"></b></article>
 </div>
 <nav aria-label="Inspection view"></nav>
@@ -43,7 +43,7 @@ footer{margin:19px 0 48px}.warn{background:#ffeed3;color:#884513}
 const el=id=>document.getElementById(id), put=(id,s)=>el(id).textContent=s;
 const pct=n=>Number.isFinite(n)?n.toFixed(1)+'%':'—', bytes=n=>Number.isFinite(n)?(n/1048576).toFixed(1):'—';
 const friendly=s=>s.replaceAll('_',' '), labels=['Processes','Mutex evidence','Pressure & quality','Activity log','Host support'];
-let view=0,data,events=[],caps={};
+let view=1,data,events=[],caps={};
 function chart(c,values,color){
  const ctx=c.getContext('2d'),d=devicePixelRatio,w=c.clientWidth,h=c.clientHeight;
  c.width=w*d;c.height=h*d;ctx.scale(d,d);
@@ -68,9 +68,37 @@ function display(){
  const byPid=new Map(f.decisions.map(d=>[d.pid,d]));
  for(const p of rows){const a=byPid.get(p.pid);
  row([p.pid,p.state,pct(p.cpu_pct),bytes(p.rss_bytes),bytes(p.io_rates?.read_bytes_s),bytes(p.io_rates?.write_bytes_s),a.outcome+' · '+(a.resource?a.resource+' '+a.value+' · ':'')+a.reason])}
+ }else if(view===1){
+ const diag=f.diagnostic;
+ node('h2','Exclusive mutex waits',out);
+ const cycles=diag.cycles||[];
+ if(!cycles.length)node('p',diag.reason||({disabled:'No application enrolled.',no_observed_cycle:'No circular wait in the latest snapshot.'})[diag.state]||'Evidence unavailable',out);
+ const ids=new Map(),locks=new Map();
+ function alias(m,id,prefix){if(!m.has(id))m.set(id,prefix+' '+(m.size+1));return m.get(id)}
+ cycles.forEach((cycle,i)=>{
+   node('b','Cycle '+(i+1)+' · '+cycle.length+' waits',out);
+   const table=node('table','',out);
+   const row=(values,tag)=>{const tr=node('tr','',table);values.forEach(v=>node(tag,v,tr))};
+   row(['Waiting thread','Blocked on','Current owner'],'th');
+   for(const e of cycle)row([alias(ids,e.waiter,'Thread'),alias(locks,e.mutex,'Mutex'),alias(ids,e.owner,'Thread')],'td');
+ });
+ node('small','Aliases apply to this snapshot. Only enrolled locks are visible. No recovery action is taken.',out);
+ }else if(view===2){
+ node('h2','Pressure stall time · some tasks waiting',out);
+ const table=node('table','',out);
+ const row=(values,tag)=>{const tr=node('tr','',table);values.forEach(v=>node(tag,v,tr))};
+ row(['Resource','10 seconds','60 seconds','300 seconds'],'th');
+ for(const [k,v] of Object.entries(f.host.psi))row([k,...[10,60,300].map(w=>pct(v?.some?.['avg'+w+'_pct']))],'td');
+ node('h2','Disk throughput by device',out);
+ const disks=node('table','',out);
+ const diskRow=(values,tag)=>{const tr=node('tr','',disks);values.forEach(v=>node(tag,v,tr))};
+ diskRow(['Major:minor','Read MiB/s','Write MiB/s'],'th');
+ for(const [k,v] of Object.entries(f.host.disk_rates))diskRow([k,bytes(v?.read_bytes_s),bytes(v?.write_bytes_s)],'td');
+ const more=node('details','',out);node('summary','Counters and data quality',more);
+ node('pre',JSON.stringify({host:f.host,quality:f.quality,processes:f.processes.map(p=>p.quality)},null,2),more);
  }else{
  node('h2',labels[view],out);
- const details=[null,f.diagnostic,{cpu_pct:f.host.cpu_pct,memory_bytes:f.host.memory_bytes,vmstat_rates:f.host.vmstat_rates,vmstat:f.host.vmstat,disk_bytes:f.host.disk_bytes,disk_rates:f.host.disk_rates,psi:f.host.psi,quality:f.quality,processes:f.processes.filter(p=>Object.keys(p.quality).length).map(p=>[p.pid,p.quality])},events,caps];
+ const details=[null,null,null,events,caps];
  node('pre',JSON.stringify(details[view],null,2),out)
  }}
 async function get(name){const r=await fetch('/api/'+name);if(!r.ok)throw Error();return r.json()}

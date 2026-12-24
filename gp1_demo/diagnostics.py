@@ -59,10 +59,13 @@ def evaluate(snapshot, now, boot, enrollment):
         waiter, mutex, owner = row
         graph[waiter] = dict(waiter=waiter, mutex=mutex, owner=owner)
         lines.append(" ".join(row))
-    result = subprocess.run(
-        [str(Path(__file__).with_name("deadlock"))],
-        input="\n".join(lines), capture_output=True, text=True, check=True, timeout=1,
-    )
+    try:
+        result = subprocess.run(
+            [str(Path(__file__).with_name("deadlock"))],
+            input="\n".join(lines), capture_output=True, text=True, check=True, timeout=1,
+        )
+    except subprocess.SubprocessError as exc:
+        raise ValueError("detector failed") from exc
     count, *paths = result.stdout.splitlines()
     if int(count) != len(paths):
         raise ValueError("incomplete detector result")
