@@ -39,11 +39,15 @@ def psi(path):
             if not 0 <= pct <= 100:
                 raise ValueError("invalid pressure")
             row[key + "_pct"] = pct
+        if kind in result or kind not in ("some", "full"):
+            raise ValueError("invalid PSI channel")
         result[kind] = row
     if "some" not in result:
         raise ValueError("missing pressure")
     if path.name == "cpu":
         result.update(full=None, full_status="undefined_scope")
+    elif "full" not in result:
+        result.update(full=None, full_status="unavailable")
     return result
 
 
@@ -191,6 +195,18 @@ class Collector:
                 lambda: psi(self.proc / "pressure" / k), q, "psi." + k
             )
         host["memory_bytes"] = read(lambda: memory(self.proc / "meminfo"), q, "memory")
+        vm = read(lambda: dict(
+            (key, natural(value)) for key, value in
+            (line.split() for line in (self.proc / "vmstat").read_text().splitlines())
+            if key in {"pgfault", "pgmajfault", "pgscan_direct", "pgscan_kswapd",
+                       "pgsteal_direct", "pgsteal_kswapd"}
+        ), q, "vmstat")
+        host["vmstat"] = vm
+        previous = (self.last or {}).get("host", {}).get("vmstat")
+        host["vmstat_rates"] = rates(
+            vm, previous if previous and vm and previous.keys() == vm.keys() else None,
+            elapsed, q, "vmstat_rates"
+        )
         disks = read(lambda: disk_stats(self.proc / "diskstats"), q, "disks")
         old = (self.last or {}).get("host", {}).get("disk_bytes") or {}
         host["disk_bytes"] = disks
