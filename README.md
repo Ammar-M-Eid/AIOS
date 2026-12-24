@@ -1,5 +1,11 @@
 # AIOS
 
+## Run the live service
+
+After the [Linux build](documentation/gp1-final/OPERATIONS.md), launch `python3 -B -m gp1_demo.defense --cycle` or `./tools/defense.ps1 -Cycle` on Windows with Ubuntu WSL. Open http://127.0.0.1:8765. Repeat without the cycle switch for the negative case.
+
+[SPMP](documentation/gp1-final/SPMP.pdf) · [Test report](documentation/gp1-final/TEST_REPORT.pdf) · [Operations](documentation/gp1-final/OPERATIONS.pdf) · [Live capture](documentation/gp1-final/LIVE.png)
+
 [Software engineering defense, architecture and measured costs](documentation/gp1-final/SOFTWARE_DEFENSE.md)
 
 Linux observation and cooperative deadlock detection run independently of AI. Start with the [build, dashboard and bounded demo](gp1_demo/README.md). The [software engineering coverage matrix](documentation/gp1-final/ENGINEERING.csv) maps each catalog entry to its current scope.

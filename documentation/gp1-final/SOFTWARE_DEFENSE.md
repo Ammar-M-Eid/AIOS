@@ -13,7 +13,7 @@ flowchart LR
   V -->|verdict and evidence| O
   O -->|bounded samples| S[(SQLite frames)]
   O -->|state transitions| A[(SQLite audit)]
-  S -->|sample age| H["Health thread"]
+  S -->|sample age| H["Watchdog process"]
   A -->|chain check| H
   H -->|heartbeat| S
   H -->|health changes| A
@@ -22,7 +22,7 @@ flowchart LR
   W -->|GET responses| B["Browser"]
 ```
 
-The observer, validator, health thread and HTTP server share a Python process. The Rust executable runs once per valid snapshot. The [C4 design](../architecture/c4/README.md) also shows future services. This diagram is the deployed subset. The dashboard is a query interface. There is no path to a kernel writer.
+In the service release, the collector and validator share a process. The health monitor and HTTP server are independent child processes. The Rust executable runs once per valid snapshot. The [C4 design](../architecture/c4/README.md) also shows future services. This diagram is the deployed subset. The dashboard is a query interface. There is no path to a kernel writer.
 
 ## Decisions and alternatives
 
@@ -33,21 +33,27 @@ The observer, validator, health thread and HTTP server share a Python process. T
 | Why cooperative instrumentation? | Exclusive, single-owner mutexes supply actual wait edges. Under the [single-instance graph assumptions](https://www.cs.uic.edu/~jbell/CourseNotes/OperatingSystems/7_Deadlocks.html), a closed wait chain establishes circular wait. | Timed waits, multiple instances, outside owners and uninstrumented locks need different evidence. |
 | Why Rust behind a process boundary? | A small dependency-free binary validates ownership and finds cycles iteratively. The adapter handles freshness, bounded input and a one-second timeout. A failed child yields unknown. | Process startup adds cost. Compare against an in-process library before claiming any speed advantage. |
 | Why SQLite? | One host and finite runs need no remote service. Readers use [read-only URI mode](https://www.sqlite.org/uri.html) and query-only connections. Separate stores distinguish samples from events. | No atomic transaction across stores. A local hash chain cannot detect an attacker replacing the entire database and head. |
-| Why a health thread? | It checks freshness and audit continuity with little deployment complexity. | Shared process failure stops both. Require independent supervision before any control experiment. |
+| Why a watchdog process? | A separate interpreter checks sample freshness and audit continuity. The supervisor stops collection if a companion exits. | The host remains a common point of failure. Journal recovery after abrupt interruption needs operator review. |
 | Why leave controls disconnected? | [cgroup v2](https://docs.kernel.org/admin-guide/cgroup-v2.html) distinguishes relative CPU share, memory reclaim throttling and device limits. Each requires its own authorization, bounds and recovery. | GP1 supplies no evidence of workload benefit or safe rollback. |
+
+## Service evidence
+
+[Live dashboard capture](LIVE.png) · [Two-session test report](TEST_REPORT.pdf) · [SPMP](SPMP.pdf) · [Runbook](OPERATIONS.pdf)
+
+Run the service launcher with the cycle enabled. During the recorded 45-frame session, 41 frames showed the same wait cycle. The 20-frame comparison showed no cycle on any frame. Both sessions ended with expired evidence. A separate Rust lab actuator has six file and socket tests. It is disconnected from this demonstration.
 
 ## Six-minute engineering segment
 
 | Time | Demonstration and speaking cue |
 |---|---|
 | 0–1 min | Show the diagram. Ask whether high utilization alone proves a task cannot progress. Explain utilization, pressure and lock ownership separately. |
-| 1–2 min | Open the [runbook](../../gp1_demo/README.md). Start the finite example. Show process CPU, RSS, I/O and the quality view. Explain warmup and the single-core percentage convention. |
+| 1–2 min | Open the [service runbook](OPERATIONS.md). Start the finite example. Show process CPU, RSS, I/O and the quality view. Explain warmup and the single-core percentage convention. |
 | 2–3 min | Use the saved sequence below if the live verdict has expired. Trace both owners. Explain why a single waiting thread is insufficient. |
 | 3–4 min | Show unknown after expiry, the read-only routes and the audit mutation test. Explain why a stale cycle cannot be carried forward. |
-| 4–5 min | Present the ten-sample measurement with its exclusions and the three Rust and eleven Linux Python checks. |
-| 5–6 min | Identify the shared-process failure mode, privacy boundary and remaining target-guest work. Hand off to the next confirmed speaker. |
+| 4–5 min | Present the ten-sample measurement with its exclusions and the nine Rust and 24 Linux Python checks. |
+| 5–6 min | Identify the shared-host failure mode, privacy boundary and remaining target-guest work. Hand off to the next confirmed speaker. |
 
-**Offline explanation.** In the recorded 30-sample trial, sample 1 showed no cycle, samples 2–24 showed a cycle and samples 25–30 were unknown. In the fixture, thread A holds lock X and waits for Y. Thread B holds Y and waits for X. The publisher stops before the observer. A snapshot can stay valid for five seconds. Unknown means evidence expired, so recovery cannot be inferred. The sequence is a summary from the [run record](READINESS.md), with illustrative thread names.
+**Offline explanation.** In the earlier 30-sample trial, sample 1 showed no cycle, samples 2–24 showed a cycle and samples 25–30 were unknown. In the fixture, thread A holds lock X and waits for Y. Thread B holds Y and waits for X. The publisher stops before the observer. A snapshot can stay valid for five seconds. Unknown means evidence expired, so recovery cannot be inferred. The sequence is a summary from the [run record](READINESS.md), with illustrative thread names.
 
 **One cost observation.** Run `python3 -B -m gp1_demo.measure` as an ordinary Linux user. The [saved WSL measurement](MEASUREMENT.json) recorded 10 samples in 9.718 s, mean CPU of 1.303% of one core, 27,896 KiB peak RSS and 49,152 bytes of SQLite files. The first sample is immediate. CPU is child user plus system seconds divided by elapsed time. The browser, lock publisher, Rust analysis and AI were absent. The [candidate budget](../telemetry-and-operations/AIOS_Resource_Budget.csv) still needs repeated paired runs, foreground p95 and full-system measurements.
 

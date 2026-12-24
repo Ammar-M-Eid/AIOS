@@ -1,3 +1,8 @@
 # Architecture
 
+## Service release 23b6a4f
+
+The live defense launcher runs separate collector, watchdog and HTTP processes. Nine Rust and 24 Python tests passed locally. Two finite Linux runs demonstrated a real blocking cycle and ordinary locking. The separate Rust actuator was exercised on temporary files and sockets only. Inference remains disconnected. See the operating guide, test report and SPMP in documentation/gp1-final. Use the service launcher for the defense. Earlier observer counts describe previous builds.
+
+
 The proposed flow separates collection, inference, decision/policy, guarded actuation, watchdog and read-only viewing. See [C4](../documentation/architecture/c4/README.md) and [behavior views](../documentation/architecture/uml-and-supporting-diagrams/README.md). Telemetry/decision and audit stores are separate [schemas](../documentation/data-model/README.md). The [read-only observer](../gp1_demo/README.md) combines procfs sampling, local SQLite stores, a health thread and a loopback dashboard. A Rust subprocess checks exclusive mutex wait cycles from a cooperating application. Model services and actuation are excluded.

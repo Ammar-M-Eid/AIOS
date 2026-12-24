@@ -2,7 +2,7 @@
 
 Draft for team review | CSE493 / AIE493 | 2026–2027
 
-This report describes the proposed AIOS Linux user-space resource optimizer and the evidence available on 24 December 2026. The implementation evidence is a bounded read-only telemetry demonstration on Ubuntu 26.04.1 WSL2. Target Ubuntu 24.04 validation, model evaluation and controlled actuation remain open. The team must confirm the approved GP1 scope and review this draft against the original course form before submission.
+This report describes the proposed AIOS Linux user-space resource optimizer and the evidence available on 24 December 2026. Build 23b6a4f runs a Linux collector, independent watchdog, dashboard and Rust mutex detector. The separate resource-control adapter has passed file-backed tests. Target Ubuntu 24.04 validation, model evaluation and controlled actuation remain open. The team must confirm the approved GP1 scope and review this draft against the original course form before submission.
 
 ## 1. Requirements listing and analysis
 
@@ -20,23 +20,27 @@ Figure: documentation/architecture/c4/01_c4_system_context.png | Figure 1. Propo
 
 Figure: documentation/architecture/c4/02_c4_container_architecture.png | Figure 2. Proposed service boundaries [4].
 
-The diagram describes the intended design. The running observer connects collection, storage, mutex analysis, health checks and a local dashboard. The control path in Figure 2 remains proposed. A model cannot write kernel controls. Before any future action, the actuator must revalidate identity, freshness, ownership, controller availability and resource-specific authorization. A watchdog must handle failed readback and guarded recovery.
+The diagram describes the intended design. The running observer connects collection, storage, mutex analysis, health checks and a local dashboard. The Rust lab adapter implements a restricted control path, disconnected from normal service startup. A model cannot write kernel controls. Before any future action, the actuator must revalidate identity, freshness, ownership, controller availability and resource-specific authorization. A watchdog must handle failed readback and guarded recovery.
 
 ## 3. Project planning
 
-The existing Scrum plan provides a proposed schedule, risk register and capacity assumptions [6]. Its estimates require confirmation against actual team availability. Track dated planning decisions, individual contributions and review outcomes in the team board. Link evidence of equitable planning and timely delivery to actual artifacts.
+The current Software Project Management Plan (SPMP.md) splits delivery into requirements, collection, diagnosis, operational safety and submission. Its release estimate is 4 to 8 person-days for review, guest qualification, regression checks, report reconciliation and rehearsal. This is a new planning range. The original 133 to 195 person-days [6] covered the whole product from inception.
 
-The defense date is unconfirmed. Submit the report five days before the confirmed presentation date. Confirm whether the 30-minute allocation includes questions. The GP1 scope denominator and deliverable acceptance criteria require supervisor agreement. Remaining integration and controlled evaluation belong in the GP2 plan unless separately demonstrated.
+The critical sequence is confirmation of scope and guest access, a clean build, two live scenarios, evidence review, then submission five days before the confirmed defense. The safety reviewer may withhold controller qualification without blocking a read-only demonstration. Team availability, individual contribution records and the defense date still require confirmation.
 
 ## 4. Implementation approach
 
 The read-only demo reuses a procfs collector. It samples host PSI, CPU counter deltas and the current process. The first CPU utilization value is unavailable until a second counter sample. Missing PSI remains null with a quality indication. The summary command omits identifiers. The full dashboard exposes process IDs and start times to local readers. Use an approved single-user guest.
 
-The Linux observer samples per-core activity, memory, swap, fault and reclaim counters, device throughput and process resource use. SQLite holds bounded observations separately from the audit log. A periodic health check reports stale samples and integrity failures. The dashboard exposes local read-only views. The current health check shares the observer process. Independent failure recovery remains future work.
+The Linux service samples CPU activity, RAM, swap, reclaim and fault counters, disk throughput, process use and pressure stall time. The collector owns the observation database. Separate processes serve the dashboard and check freshness and audit integrity. The watchdog records health and can withdraw a lab permit. Normal service mode never issues one.
 
-Rust checks the wait graph of a cooperating application. A directed edge from thread A to thread B means A blocks on an exclusive mutex owned by B. A closed path establishes circular wait under the blocking mutex contract. Missing, stale or contradictory evidence produces an unknown result. The detector has no visibility into uninstrumented locks. It never treats pressure as lock evidence.
+A cooperating application publishes a consistent graph of exclusive mutex waits. Each edge points from a waiting thread to the current lock owner. Rust follows ownership chains and reports closed paths. Invalid, stale or inconsistent evidence yields unknown. The method cannot see uninstrumented locks.
 
-Three Rust tests and eleven Python tests passed on Ubuntu 26.04.1 WSL2. A six-second fixture deliberately created a two-thread circular wait inside its own process. All three sampled frames showed the cycle. The test also exercised the dashboard endpoints, write rejection, stale evidence handling and audit mutation detection [7]. AI integration remains deferred.
+Figure: documentation/gp1-final/LIVE.png | Figure 3. Live observation of two threads waiting on each other in a bounded application.
+
+In a 45-frame Linux session, 41 frames showed the same circular wait. In a separate 20-frame ordinary session, 16 showed no cycle and none reported a cycle. Both ended with unknown after publication stopped. Neither issued a control permit. These are repeated observations of two scenarios [7].
+
+The suite passed 24 Python tests and nine Rust tests. Six Rust cases exercised the disconnected resource adapter through files and sockets, including refusal to restore a changed target. The adapter supports CPU weight, memory high and I/O weight. Actual kernel enforcement, recovery under external interference and workload benefit remain unverified.
 
 One WSL run sampled the observer ten times over 9.718 seconds. It averaged 1.303% of one CPU and reached 27,896 KiB peak RSS [9]. This measurement excludes the browser, lock publisher and detector. The proposed overhead limits still require repeated paired trials on the intended guest.
 
@@ -46,7 +50,7 @@ AI model integration and evaluation are deferred. Prior conversion checks [8] co
 
 ## 5. Adopted software ethics
 
-Following the ACM Code of Ethics principles on harm, honesty and privacy [11], the design favors data minimization, informed host-owner authorization, safety and transparent reporting. The demo emits aggregate values and a readability flag for its own process. The underlying collector can read process identifiers; restrict raw outputs and retention to the approved environment. Do not publish identifiable telemetry.
+Following the ACM Code of Ethics principles on harm, honesty and privacy [11], the design favors data minimization, informed host-owner authorization, safety and transparent reporting. The demonstration uses an opt-in application, aliases lock identities and deletes temporary records on exit. The underlying collector can read process identifiers; restrict raw outputs and retention to the approved environment. Do not publish identifiable telemetry.
 
 Collecting full command lines could simplify diagnosis but expose secrets and personal information. The selected approach omits them and accepts reduced diagnostic detail. Unbounded automatic control could reduce response time but risks disrupting other workloads. The selected approach defaults to observation and requires independently reviewed controls, limits and recovery. Publish unsupported claims as open questions so reviewers can judge the evidence.
 
@@ -66,7 +70,7 @@ Retain source attribution and check licenses before reusing third-party code, da
 
 [6] AIOS estimates and Scrum plan, documentation/planning/AIOS_Software_Engineering_Estimates_Risks_Scrum_Plan.md.
 
-[7] gp1_demo/README.md, tests/test_observer.py and documentation/gp1-final/WSL_DEMO_RESULT.json.
+[7] AIOS build 23b6a4f, TEST_REPORT.md, TEST_OUTPUT.txt and OPERATIONS.md in documentation/gp1-final/.
 
 [8] Check Dataset Readiness conversation, user-provided context, 24 December 2026. Reported results only.
 

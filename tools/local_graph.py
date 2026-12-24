@@ -6,7 +6,7 @@ from pathlib import Path
 from graphify.extract import extract_python, extract_rust
 
 nodes, edges = {}, []
-for folder in ("gp1_demo", "tests", "tools"):
+for folder in ("gp1_demo", "tests", "tools", "actuator/src"):
     for path in sorted(Path(folder).iterdir()):
         fn = {".py": extract_python, ".rs": extract_rust}.get(path.suffix)
         if fn and path.is_file() and not path.is_symlink():

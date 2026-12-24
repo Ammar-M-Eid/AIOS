@@ -1,8 +1,13 @@
 # GP1 final readiness
 
+## Service release 23b6a4f
+
+The live defense launcher runs separate collector, watchdog and HTTP processes. Nine Rust and 24 Python tests passed locally. Two finite Linux runs demonstrated a real blocking cycle and ordinary locking. The separate Rust actuator was exercised on temporary files and sockets only. Inference remains disconnected. See the operating guide, test report and SPMP in documentation/gp1-final. Use the service launcher for the defense. Earlier observer counts describe previous builds.
+
+
 Audit date 24 December 2026. Baseline `db1f886da04a5d4c9b763e31a5b8615e5461b3ac` on `gp1-final-readiness`. Working branch `gp1-evidence-readiness`. See [rubric traceability](RUBRIC_TRACEABILITY.csv) for individual criteria and template topics.
 
-## Latest engineering review
+## Earlier engineering review
 
 At `bc5fd27`, 11 Linux Python tests passed, including recovery after decreasing I/O wait counters. Three Rust tests cover graph behavior. See the [defense guide](SOFTWARE_DEFENSE.md) for design choices and [cost measurement](MEASUREMENT.json) for the limited observer run. The following section records the earlier integration milestone.
 
@@ -16,10 +21,10 @@ Readiness is partial. The repository contains substantial design and planning ev
 
 | Area | Status | Evidence | Limit |
 |---|---|---|---|
-| Planning, 10 | Partial | [Plan](../planning/AIOS_Software_Engineering_Estimates_Risks_Scrum_Plan.md) | Assumptions need team confirmation |
+| Planning, 10 | Partial | [Current SPMP](SPMP.pdf) | Assumptions need team confirmation |
 | Teamwork, 4 | Unverified | [Traceability](../requirements/Ammar_Requirements_Traceability.csv) | Dated contributions and collective decisions needed |
 | Report, 6 | Partial | [Draft source](REPORT.md), [PDF](REPORT.pdf) | Team review and exact form alignment pending |
-| Prototype and experiments, 10 | Partial | [Demo](../../gp1_demo/README.md), [data evidence](DATA_EVIDENCE.md) | WSL read-only only; no validated model or benefit |
+| Prototype and experiments, 10 | Partial | [Service test report](TEST_REPORT.pdf), [data evidence](DATA_EVIDENCE.md) | WSL read-only only; no validated model or benefit |
 | Presentation, 10 | Partial | [Storyboard and rehearsal](REHEARSAL.md) | Final template and live rehearsal pending |
 
 Statuses describe the cited artifact or evidence, not awarded marks. VERIFIED in the traceability file means the named design source exists and was inspected; it does not establish implementation or academic acceptance. Owner roles are proposed and require confirmation.

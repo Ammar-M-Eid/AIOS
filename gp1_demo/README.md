@@ -1,5 +1,7 @@
 # Linux software engineering release
 
+Start with the [multi-process service and live defense guide](../documentation/gp1-final/OPERATIONS.md). The commands below describe the smaller standalone observer. The optional [lab actuator](../actuator/README.md) is separate and disconnected by default.
+
 This GP1 build runs without a model. Python reads procfs, stores samples and serves a local dashboard. Rust checks the enrolled application's mutex wait graph. The observer has no actuator, policy writer or model endpoint.
 
 ## Reproduce on Linux

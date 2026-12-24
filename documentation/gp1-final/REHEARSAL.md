@@ -1,5 +1,10 @@
 # Defense storyboard and rehearsal
 
+## Service release 23b6a4f
+
+The live defense launcher runs separate collector, watchdog and HTTP processes. Nine Rust and 24 Python tests passed locally. Two finite Linux runs demonstrated a real blocking cycle and ordinary locking. The separate Rust actuator was exercised on temporary files and sockets only. Inference remains disconnected. See the operating guide, test report and SPMP in documentation/gp1-final. Use the service launcher for the defense. Earlier observer counts describe previous builds.
+
+
 Use the [six-minute engineering demonstration](SOFTWARE_DEFENSE.md) across the design and demo segments below.
 
 Working storyboard for the final template. The original university PPTX was unavailable. Transfer these ideas into its required layouts after obtaining it. Confirm slide count and branding. Presenter assignments below are roles only, pending team agreement.
@@ -53,7 +58,7 @@ Use the [slide content source](../presentation/AIOS_Software_Engineering_Slide_C
 
 **What does PSI measure?** Time tasks are stalled due to resource contention, aggregated over a window. A current PSI average is an observation. A forecast needs a future target and causal inputs.
 
-**What is implemented?** The observer reads procfs, records samples, checks audit integrity and displays resource history. Rust detects circular waits for enrolled mutexes. It ran on Ubuntu 26.04.1 WSL2. Target-host integration and model performance remain unverified.
+**What is implemented?** The service runs a collector, watchdog and dashboard as separate processes. The independent lab adapter is disconnected. Rust detects circular waits for enrolled mutexes. It ran on Ubuntu 26.04.1 WSL2. Target-host integration and model performance remain unverified.
 
 **How do you establish a deadlock?** Trace each waiting thread to the owner of its exclusive blocking mutex. In the bounded fixture, each of two threads holds the lock the other needs. Show both edges under Mutex evidence and explain the unknown state after expiry. High CPU or I/O pressure alone does not establish a deadlock.
 
