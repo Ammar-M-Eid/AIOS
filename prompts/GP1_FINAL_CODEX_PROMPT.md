@@ -9,7 +9,6 @@ Use GitHub as the versioned source of truth so work can be resumed from another 
 ## Sources and current baseline (recheck, don't assume)
 
 - Main repository: https://github.com/Ammar-M-Eid/AIOS
-- Data collection repository: https://github.com/Ammar-M-Eid/Data_Collection_AIOS; inspect `main` and `training-export` and pin the revisions used.
 - At the 2026-12-24 audit, AIOS main commit `d5abff58b90b2a7b743fed7389d512c650005da9` contained a curated documentation tree, not the integrated runtime. Collector code and automated test reports were present in the separate repository.
 - Start with `documentation/README.md`, `documentation/requirements/AIOS_Requirements_and_Behavior_Specification.md`, `documentation/requirements/AIOS_Requirement_Catalog.csv`, `documentation/requirements/AIOS_Resource_Control_Scope.md`, `documentation/architecture/c4/README.md`, `documentation/data-model/README.md`, `documentation/telemetry-and-operations/AIOS_Telemetry_Interface_Spec.md`, `documentation/telemetry-and-operations/Telemetry_Recording_Status.md`, `documentation/research-and-evidence/AIOS_Final_Software_Engineering_Review.md`, `documentation/research-and-evidence/AIU_GP1_Rubric_Readiness.csv`, and `documentation/presentation/AIOS_Software_Engineering_Slide_Content.md`.
 - The existing 19-Nov-2026 review, readiness CSV and deck refer to **midterm** expectations. The existing deck is a 20-minute midterm plan (25 visible slides, 12 hidden backups). They are useful source material but must not be presented as compliance with the final rubric.
