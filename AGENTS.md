@@ -1,0 +1,15 @@
+# AIOS project instructions
+
+Read [status](ai-context/STATUS.md) and the [GP1 audit](documentation/gp1-final/READINESS.md) first. Use the linked source relevant to the task. The canonical design is under documentation/.
+
+## Scope and safety
+
+AIOS is a Linux user-space optimizer for CPU, memory and I/O pressure. Start in OBSERVE_ONLY. Keep collection, inference, policy, actuation and watchdog separate. Resource-specific control requires independent owner approval, identity and freshness checks, bounded values, readback, audit and guarded recovery. The dashboard is read-only. Do not add arbitrary commands, process termination or memory.max writes.
+
+Do not run stress workloads or host control without explicit authorization and an isolated test plan. Keep private telemetry, course forms, credentials, datasets and model weights out of the public repository. Preserve missing values and distinguish measured pressure from predictions and observed deadlocks.
+
+## Verification and handoff
+
+Run `python -B -m unittest discover -s tests -v`. On Linux run `python3 -B -m gp1_demo --samples 4 --interval 0.5`. Record environment, revision, commands and limits. Update STATUS.md and evidence links when results change. Do not claim target validation from WSL.
+
+Inspect Git status and upstream before syncing. Preserve dirty work. Commit sanitized changes on a task branch; obtain authorization before publishing sensitive content or merging.

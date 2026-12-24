@@ -1,0 +1,74 @@
+# Defense storyboard and rehearsal
+
+Working storyboard for the final template. The original university PPTX was unavailable. Transfer these ideas into its required layouts after obtaining it. Confirm slide count and branding. Presenter assignments below are roles only, pending team agreement.
+
+## Proposed 30-minute run
+
+Assume 24 minutes of talk and 6 minutes of questions until the committee confirms the allocation. Use a timer and record actual durations. If questions are outside the 30 minutes, revise the schedule.
+
+| Time | Presenter role | Content |
+|---|---|---|
+| 0–3 min | Opening | Cover, confirmed roles, motivation and problem |
+| 3–7 min | Research | Background, literature search, alternatives and local evidence gaps |
+| 7–11 min | Requirements | Users, market hypothesis, prioritized requirements and scope |
+| 11–16 min | Design | Collection method, context, C4, ERD, DFD, sequence and use cases |
+| 16–21 min | Demo | Dataset alternatives, chosen-data status, implementation and read-only demo |
+| 21–24 min | Evaluation | Reported conversion results, evaluation plan, conclusions and GP2 |
+| 24–30 min | Team | Questions and references as needed |
+
+## Slide content
+
+| Slide topic | Visual or source | Speaking cue |
+|---|---|---|
+| Cover and roles | University cover from final template | Introduce verified team roles |
+| Motivation | Pressure and response diagram | Explain why pressure can affect workloads |
+| Background | PSI and systemd comparison | Distinguish measurement from response |
+| Problem | Evidence register | State local evidence gap |
+| Literature | Search log and comparison table | Explain inclusion and method rationale |
+| Market need | Candidate-context table | State that demand is unvalidated |
+| Business model | Proposed stakeholder and value map | Present as a hypothesis |
+| Alternatives | Market alternatives matrix | Explain limits of each comparison |
+| Proposed solution | C4 context | Identify system boundary |
+| User analysis | Use-case catalog | Identify intended users and permissions |
+| Requirements | Priority matrix | Show safety and observability priorities |
+| Method | Collection pipeline | Explain timestamps and missing data |
+| Architecture | C4 container view | Separate inference and action |
+| Data model | Telemetry and audit EERDs | Explain independent stores |
+| Behavior | DFD, sequence and use-case views | Trace a sample through quality checks |
+| Dataset alternatives | Candidate-source table | Compare target capture, public and synthetic data |
+| Dataset status | Inventory and provenance | State what is verified and missing |
+| Implementation | Demo flow | Explain the read-only implementation |
+| Demo | Terminal and saved WSL result | Show a bounded run or saved fallback |
+| Evaluation | Baseline and candidate plan | Explain grouped splits and held-out test |
+| Results | Reported conversion table | Separate reported memory figures from accuracy |
+| Planning and ethics | Backlog and safety decisions | Explain consent, minimization and alternatives |
+| Conclusions | GP2 gate sequence | Identify open work and approvals |
+| References and questions | Source register | Answer from evidence |
+
+Use the [slide content source](../presentation/AIOS_Software_Engineering_Slide_Content.md) for midterm visuals only. The final template governs layout. Add speaker notes and keep text below half the slide area. Check the presentation device and keep the sanitized WSL output offline.
+
+## Questions and answers
+
+**What does PSI measure?** Time tasks are stalled due to resource contention, aggregated over a window. A current PSI average is an observation. A forecast needs a future target and causal inputs.
+
+**What is implemented?** The GP1 demo reads procfs and summarizes PSI and CPU counter deltas. It ran on Ubuntu 26.04.1 WSL2. Target-host integration and model performance remain unverified.
+
+**How do you establish a deadlock?** Obtain independent evidence of a lock dependency and lack of progress. High CPU or I/O pressure alone does not establish a deadlock.
+
+**How will you avoid leakage?** Split by run or host, fit preprocessing on training, construct causal windows, and reserve a separate held-out test.
+
+**Why compare with systemd?** Existing responses provide a meaningful baseline. Measure workload outcomes and overhead under matched conditions before claiming added value.
+
+**What if a controller is unavailable?** Keep the action recommendation-only. Each resource requires its own capability and authorization checks.
+
+**How is recovery guarded?** Capture the prior value for the same verified target, read back the action and restore only under a reviewed recovery gate. This remains proposed for the target system.
+
+**What privacy risks remain?** Process identifiers and resource patterns can be sensitive. Restrict access and retention, omit command lines and review consent with the host owner.
+
+**Why not use float16 everywhere?** The reported conversion reduced memory but changed values. Validate numerical range and model quality per feature before adoption.
+
+**What is the GP1 scope percentage?** The supervisor and team must agree on a scope-based denominator. The current evidence does not support a percentage.
+
+## Rehearsal record
+
+Record the actual date, participants, segment times, questions, feedback and assigned changes after each rehearsal. No rehearsal or approval has been recorded here.

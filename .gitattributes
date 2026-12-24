@@ -3,3 +3,4 @@
 *.csv text eol=lf
 *.json text eol=lf
 .gitignore text eol=lf
+*.pdf binary
