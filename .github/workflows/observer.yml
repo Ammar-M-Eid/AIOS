@@ -4,6 +4,7 @@ permissions:
   contents: read
 jobs:
   observer:
+    # Hosted compatibility runner. Target qualification uses Ubuntu 26.10 in VMware.
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

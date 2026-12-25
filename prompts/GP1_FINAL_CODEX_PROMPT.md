@@ -1,5 +1,9 @@
 # AIOS — GP1 final-semester defense readiness and execution prompt for Codex
 
+## Current checkpoint | 26 December 2026
+
+Use [the restart prompt](RESUME.md) and ai-context/STATUS.md before the historical audit below. Work on gp1-ubuntu2610-controls against gp1-final-readiness. Ubuntu 26.10 is the project target. Preserve observer defaults and defer all AI models. Update both prompts and refresh the local Graphify index at every handoff.
+
 ## Mission
 
 Act as the AIOS graduation-project engineering assistant. Prepare the team for the **first-semester final defense (GP1, CSE493/AIE493, academic year 2026–2027)**, not the GP2 final product defense. Audit the actual state, identify missing evidence against the final-semester rubric, and implement the smallest credible, tested GP1 deliverables that close the highest-priority gaps. Do not fabricate completion, measurements, interviews, results, or supervisor approval.
@@ -75,7 +79,7 @@ Use the university final template file, not the old midterm deck as the submissi
 
 ## Safety and architecture invariants
 
-AIOS is a proposed Linux user-space adaptive optimizer, not a replacement kernel. Maintain the established service boundaries (telemetry, inference, decision/policy, actuator, watchdog, read-only dashboard, telemetry/decision store, separate audit store). Confirm target Ubuntu 24.04 versus other collected VM versions. Start in OBSERVE_ONLY. A model may recommend a resource-specific action but cannot write kernel controls directly. Respect independently approved cgroup control types, bounded values, identity/ownership, authorization, freshness, cooldown, readback, audit and verified rollback. Unsupported paths remain recommendations. No arbitrary shell action, process-kill action, memory.max write or dashboard write path. Never run stress or real actuation on the user's host by default. Seek explicit authorization, use the isolated VM and enforce a bounded test plan.
+AIOS is a proposed Linux user-space adaptive optimizer, not a replacement kernel. Maintain the established service boundaries (telemetry, inference, decision/policy, actuator, watchdog, read-only dashboard, telemetry/decision store, separate audit store). Confirm target Ubuntu 26.10 versus other collected VM versions. Start in OBSERVE_ONLY. A model may recommend a resource-specific action but cannot write kernel controls directly. Respect independently approved cgroup control types, bounded values, identity/ownership, authorization, freshness, cooldown, readback, audit and verified rollback. Unsupported paths remain recommendations. No arbitrary shell action, process-kill action, memory.max write or dashboard write path. Never run stress or real actuation on the user's host by default. Seek explicit authorization, use the isolated VM and enforce a bounded test plan.
 
 ## Phase C — portable AIOS agent setup and credit efficiency
 

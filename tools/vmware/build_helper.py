@@ -1,0 +1,145 @@
+"""Build an auxiliary BIOS CD using extracted files from the same Ubuntu ISO.
+Only for a disposable, VMware live guest. Requires Python 3.14 and xorriso.
+"""
+
+import argparse
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
+
+from compression import zstd
+
+
+def order(initrd):
+    # Preserve the distribution's existing init-bottom hook order.
+    buf = initrd.read_bytes()
+    cursor = 0
+    while cursor < len(buf):
+        if buf[cursor : cursor + 4] == bytes.fromhex("28b52ffd"):
+            buf = zstd.decompress(buf[cursor:])
+            cursor = 0
+        if buf[cursor : cursor + 6] != b"070701":
+            raise ValueError("Unsupported initramfs format")
+        size = int(buf[cursor + 54 : cursor + 62], 16)
+        n = int(buf[cursor + 94 : cursor + 102], 16)
+        name = buf[cursor + 110 : cursor + 109 + n]
+        cursor = (cursor + 110 + n + 3) & ~3
+        if name == b"scripts/init-bottom/ORDER":
+            return buf[cursor : cursor + size]
+        cursor = (cursor + size + 3) & ~3
+        if name == b"TRAILER!!!":
+            while cursor < len(buf) and buf[cursor] == 0:
+                cursor += 1
+    raise ValueError("No init-bottom hooks found")
+
+
+def archive(entries):
+    data = bytearray()
+    for ino, (name, (mode, body)) in enumerate(entries.items(), 1):
+        header = [ino, mode, 0, 0, 1, 0, len(body), 0, 0, 0, 0, len(name) + 1, 0]
+        data.extend(
+            ("070701" + "".join(f"{v:08x}" for v in header) + name).encode() + b"\0"
+        )
+        data.extend(b"\0" * (-len(data) % 4))
+        data.extend(body)
+        data.extend(b"\0" * (-len(data) % 4))
+    data.extend(b"\0" * (-len(data) % 512))
+    return data
+
+
+def build(src, output, rust_tests, release, stage):
+    if output.exists():
+        raise FileExistsError(output)
+    grub = stage / "boot/grub"
+    shutil.copytree(src / "grub", grub)
+    grub.chmod(0o755)
+    (grub / "grub.cfg").unlink()
+    (grub / "grub.cfg").write_text("""set timeout=0
+menuentry "AIOS lab (no installation)" {
+    linux /kernel boot=casper nopersistent fsck.mode=skip systemd.unit=multi-user.target systemd.mask=ldconfig.service systemd.mask=serial-getty@ttyS0.service systemd.mask=cloud-init.target aios.smoke noprompt console=tty0 console=ttyS0,115200n8 ---
+    initrd /initrd /lab.cpio
+}
+""")
+    shutil.copyfile(src / "vmlinuz", stage / "kernel")
+    shutil.copyfile(src / "initrd", stage / "initrd")
+    payload = {"aios-lab": (0o40755, b"")}
+    for module in ("gp1_demo", "tests"):
+        payload["aios-lab/" + module] = (0o40755, b"")
+        for f in sorted(Path(module).iterdir()):
+            if f.suffix in (".py", ".json", ".html"):
+                payload["aios-lab/" + f.as_posix()] = (0o100644, f.read_bytes())
+    payload["aios-lab/gp1_demo/deadlock"] = (0o100755, Path("gp1_demo/deadlock").read_bytes())
+    payload["aios-lab/controls.py"] = (0o100644, Path("tools/vmware/controls.py").read_bytes())
+    payload["aios-lab/smoke.sh"] = (
+        0o100755,
+        Path("tools/vmware/smoke.sh").read_bytes().replace(b"\r\n", b"\n"),
+    )
+    payload["aios-lab/rust-tests"] = (0o100755, rust_tests.read_bytes())
+    payload["aios-lab/aios-actuator"] = (0o100755, release.read_bytes())
+    payload["aios-lab/smoke.service"] = (
+        0o100644,
+        b"""[Unit]
+Description=AIOS isolated Linux compatibility run
+ConditionKernelCommandLine=aios.smoke
+After=local-fs.target
+SuccessAction=poweroff-force
+FailureAction=poweroff-force
+
+[Service]
+Type=oneshot
+Delegate=cpu memory io
+TimeoutStartSec=180
+NoNewPrivileges=yes
+WorkingDirectory=/opt/aios
+ExecStart=/bin/sh /opt/aios/smoke.sh
+StandardOutput=tty
+StandardError=inherit
+TTYPath=/dev/ttyS0
+""",
+    )
+    payload["scripts/init-bottom/ORDER"] = (
+        0o100755,
+        order(src / "initrd")
+        + b"""
+if grep -q aios.smoke /proc/cmdline; then
+    echo AIOS_OVERLAY >/dev/ttyS0
+    mkdir -p /root/opt /root/etc/systemd/system/multi-user.target.wants
+    cp -r /aios-lab /root/opt/aios
+    cp /aios-lab/smoke.service /root/etc/systemd/system/aios-smoke.service
+    ln -s ../aios-smoke.service /root/etc/systemd/system/multi-user.target.wants/aios-smoke.service
+fi
+""",
+    )
+    payload["TRAILER!!!"] = (0, b"")
+    (stage / "lab.cpio").write_bytes(archive(payload))
+    subprocess.run(
+        [
+            "xorriso",
+            "-as",
+            "mkisofs",
+            "-R",
+            "-V",
+            "AIOS_LAB",
+            "-b",
+            "boot/grub/i386-pc/eltorito.img",
+            "-no-emul-boot",
+            "-boot-load-size",
+            "4",
+            "-boot-info-table",
+            "--grub2-boot-info",
+            "-o",
+            str(output),
+            str(stage),
+        ],
+        check=True,
+    )
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    for name in ("extracted", "output", "rust_tests", "release"):
+        parser.add_argument(name, type=Path)
+    args = parser.parse_args()
+    with tempfile.TemporaryDirectory() as folder:
+        build(args.extracted, args.output, args.rust_tests, args.release, Path(folder))
