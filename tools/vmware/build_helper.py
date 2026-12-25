@@ -64,9 +64,11 @@ menuentry "AIOS lab (no installation)" {
     shutil.copyfile(src / "vmlinuz", stage / "kernel")
     shutil.copyfile(src / "initrd", stage / "initrd")
     payload = {"aios-lab": (0o40755, b"")}
-    for module in ("gp1_demo", "tests"):
+    for module in ("gp1_demo", "tests", "tools"):
         payload["aios-lab/" + module] = (0o40755, b"")
         for f in sorted(Path(module).iterdir()):
+            if module == "tools" and f.name not in {"benchmark_detection.py", "validate_inventory.py"}:
+                continue
             if f.suffix in (".py", ".json", ".html"):
                 payload["aios-lab/" + f.as_posix()] = (0o100644, f.read_bytes())
     payload["aios-lab/gp1_demo/deadlock"] = (0o100755, Path("gp1_demo/deadlock").read_bytes())
