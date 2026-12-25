@@ -1,0 +1,53 @@
+AIOS 23b6a4f | Ubuntu WSL2 | local test output
+
+test_group_leakage_rejected (test_benchmark.BenchmarkTests.test_group_leakage_rejected) ... ok
+test_metrics (test_benchmark.BenchmarkTests.test_metrics) ... ok
+test_threshold_training_only (test_benchmark.BenchmarkTests.test_threshold_training_only) ... ok
+test_cpu_full_is_undefined (test_gp1_demo.TelemetryTests.test_cpu_full_is_undefined) ... ok
+test_hidden_iowait_regression_and_recovery (test_gp1_demo.TelemetryTests.test_hidden_iowait_regression_and_recovery) ... ok
+test_invalid_memory_rejected (test_gp1_demo.TelemetryTests.test_invalid_memory_rejected) ... ok
+test_process_name_with_parentheses (test_gp1_demo.TelemetryTests.test_process_name_with_parentheses) ... ok
+test_rates_warmup_reset_and_valid (test_gp1_demo.TelemetryTests.test_rates_warmup_reset_and_valid) ... ok
+test_observation_never_writes (test_handoff.Handoff.test_observation_never_writes) ... ok
+test_hash_and_path_guard (test_inventory.InventoryTests.test_hash_and_path_guard) ... ok
+test_evidence (test_observer.Observer.test_evidence) ... ok
+http://127.0.0.1:18765
+1 observed_cycle
+2 observed_cycle
+3 observed_cycle
+test_live_cycle_and_dashboard (test_observer.Observer.test_live_cycle_and_dashboard) ... ok
+test_audit_mutation_blocks_permit (test_runtime.LinuxRuntime.test_audit_mutation_blocks_permit) ... ok
+test_chain_tail (test_runtime.LinuxRuntime.test_chain_tail) ... ok
+test_deltas_and_malformed_pressure (test_runtime.LinuxRuntime.test_deltas_and_malformed_pressure) ... ok
+test_external_contract (test_runtime.LinuxRuntime.test_external_contract) ... ok
+test_http_boundary (test_runtime.LinuxRuntime.test_http_boundary) ... ok
+test_live_collection (test_runtime.LinuxRuntime.test_live_collection) ... ok
+test_missing_audit_file (test_runtime.LinuxRuntime.test_missing_audit_file) ... ok
+test_real_mutex_fixture (test_runtime.LinuxRuntime.test_real_mutex_fixture) ... ok
+test_reused_pid_during_read (test_runtime.LinuxRuntime.test_reused_pid_during_read) ... ok
+test_rolling_retention_and_read_only (test_runtime.LinuxRuntime.test_rolling_retention_and_read_only) ... ok
+test_snapshot_modes (test_runtime.LinuxRuntime.test_snapshot_modes) ... ok
+test_stale (test_runtime.LinuxRuntime.test_stale) ... ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 9.754s
+
+OK
+
+running 3 tests
+test ordinary_contention ... ok
+test conflicts ... ok
+test separate_cycles_and_tail ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 6 tests
+test tests::device_and_memory ... ok
+test tests::admission ... ok
+test tests::changed_identity_blocks_restore ... ok
+test tests::ownership_and_recovery ... ok
+test tests::unresolved_lease_blocks_overwrite ... ok
+test tests::watchdog_loss_restores ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s

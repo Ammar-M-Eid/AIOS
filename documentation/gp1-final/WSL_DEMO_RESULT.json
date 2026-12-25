@@ -1,0 +1,73 @@
+{
+  "mode": "OBSERVE_ONLY",
+  "scope": "host PSI and own process only",
+  "environment": {
+    "controllers": [
+      "cpuset",
+      "cpu",
+      "io",
+      "memory",
+      "hugetlb",
+      "pids",
+      "rdma"
+    ],
+    "psi": {
+      "cpu": true,
+      "memory": true,
+      "io": true
+    },
+    "kernel": "6.18.33.1-microsoft-standard-WSL2",
+    "systemd": true,
+    "ebpf": "disabled",
+    "quality": {},
+    "os": "Ubuntu 26.04.1 LTS"
+  },
+  "samples": [
+    {
+      "cpu_util_pct": null,
+      "psi_some_avg10_pct": {
+        "cpu": 1.44,
+        "memory": 0.0,
+        "io": 0.72
+      },
+      "quality_flags": [
+        "warmup"
+      ],
+      "own_process_readable": true
+    },
+    {
+      "cpu_util_pct": 0.16638935108153063,
+      "psi_some_avg10_pct": {
+        "cpu": 1.36,
+        "memory": 0.0,
+        "io": 1.49
+      },
+      "quality_flags": [],
+      "own_process_readable": true
+    },
+    {
+      "cpu_util_pct": 0.16694490818029983,
+      "psi_some_avg10_pct": {
+        "cpu": 1.36,
+        "memory": 0.0,
+        "io": 1.49
+      },
+      "quality_flags": [],
+      "own_process_readable": true
+    },
+    {
+      "cpu_util_pct": 0.0,
+      "psi_some_avg10_pct": {
+        "cpu": 1.36,
+        "memory": 0.0,
+        "io": 1.49
+      },
+      "quality_flags": [],
+      "own_process_readable": true
+    }
+  ],
+  "limitations": [
+    "No labels, model, policy or control evaluated",
+    "PSI averages describe past pressure"
+  ]
+}

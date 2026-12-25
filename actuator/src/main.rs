@@ -1,0 +1,422 @@
+//! Single-target, short lab leases. No shell, dynamic filenames or process moves.
+use std::fs::{self, OpenOptions};
+use std::io::{self, Read, Write};
+use std::os::fd::AsRawFd;
+use std::os::unix::{
+    fs::{MetadataExt, PermissionsExt},
+    net::{UnixListener, UnixStream},
+};
+use std::path::{Path, PathBuf};
+use std::thread;
+use std::time::{Duration, Instant};
+
+type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
+fn check(ok: bool, msg: &'static str) -> Result<()> {
+    if !ok {
+        return Err(msg.into());
+    }
+    Ok(())
+}
+
+fn monotonic() -> Result<u64> {
+    let mut ts = libc::timespec {
+        tv_sec: 0,
+        tv_nsec: 0,
+    };
+    // SAFETY: ts is writable and has the platform's timespec layout.
+    if unsafe { libc::clock_gettime(libc::CLOCK_MONOTONIC, &mut ts) } != 0 {
+        return Err(io::Error::last_os_error().into());
+    }
+    Ok(ts.tv_sec as u64 * 1_000_000_000 + ts.tv_nsec as u64)
+}
+fn peer(stream: &UnixStream) -> Result<u32> {
+    let mut cred = libc::ucred {
+        pid: 0,
+        uid: 0,
+        gid: 0,
+    };
+    let mut len = std::mem::size_of_val(&cred) as libc::socklen_t;
+    // SAFETY: fd is borrowed for the call and len describes the initialized ucred.
+    let rc = unsafe {
+        libc::getsockopt(
+            stream.as_raw_fd(),
+            libc::SOL_SOCKET,
+            libc::SO_PEERCRED,
+            (&mut cred as *mut libc::ucred).cast(),
+            &mut len,
+        )
+    };
+    check(
+        rc == 0 && len as usize == std::mem::size_of_val(&cred),
+        "peer unavailable",
+    )?;
+    Ok(cred.uid)
+}
+
+#[derive(Debug)]
+struct Target {
+    group: PathBuf,
+    ino: u64,
+    pid: u32,
+    ticks: u64,
+    resource: String,
+    device: String,
+    device_ino: Option<u64>,
+    min: u64,
+    max: u64,
+    uid: u32,
+    permit: PathBuf,
+    proc: PathBuf,
+}
+impl Target {
+    fn profile(&self) -> Result<()> {
+        check(self.min <= self.max && self.min > 0, "invalid bounds")?;
+        match self.resource.as_str() {
+            "cpu" => check(self.max <= 10000 && self.device == "-", "cpu bounds"),
+            "memory" => check(
+                self.min >= 4096 && self.max <= 1 << 60 && self.device == "-",
+                "memory bounds",
+            ),
+            "io" => {
+                let (a, b) = self.device.split_once(':').ok_or("missing device")?;
+                check(
+                    self.max <= 10000
+                        && format!("{}:{}", a.parse::<u32>()?, b.parse::<u32>()?) == self.device,
+                    "io bounds",
+                )
+            }
+            _ => Err("unsupported resource".into()),
+        }
+    }
+    fn file(&self) -> Result<PathBuf> {
+        Ok(self.group.join(match self.resource.as_str() {
+            "cpu" => "cpu.weight",
+            "memory" => "memory.high",
+            "io" => "io.weight",
+            _ => return Err("resource".into()),
+        }))
+    }
+    fn identity(&self) -> Result<()> {
+        let meta = fs::symlink_metadata(&self.group)?;
+        check(meta.is_dir() && meta.ino() == self.ino, "group replaced")?;
+        let processes = fs::read_to_string(self.group.join("cgroup.procs"))?;
+        check(
+            processes.trim() == self.pid.to_string(),
+            "target must be sole member",
+        )?;
+        let stat = fs::read(self.proc.join(self.pid.to_string()).join("stat"))?;
+        let fields = stat.rsplit(|c| *c == b')').next().ok_or("stat")?;
+        let start = std::str::from_utf8(fields)?
+            .split_whitespace()
+            .nth(19)
+            .ok_or("start")?;
+        check(start.parse::<u64>()? == self.ticks, "process replaced")?;
+        if self.resource == "io" && self.proc == Path::new("/proc") {
+            check(
+                Some(
+                    Path::new("/sys/dev/block")
+                        .join(&self.device)
+                        .metadata()?
+                        .ino(),
+                ) == self.device_ino,
+                "device unavailable",
+            )?;
+        }
+        Ok(())
+    }
+    fn value(&self) -> Result<String> {
+        let raw = fs::read_to_string(self.file()?)?;
+        if self.resource == "io" {
+            for line in raw.lines() {
+                let mut parts = line.split_whitespace();
+                if parts.next() == Some(&self.device) {
+                    return Ok(parts.next().ok_or("io weight")?.parse::<u64>()?.to_string());
+                }
+            }
+            return Err("explicit device weight required".into());
+        }
+        if self.resource == "memory" && raw.trim() == "max" {
+            return Ok("max".into());
+        }
+        Ok(raw.trim().parse::<u64>()?.to_string())
+    }
+    fn write(&self, v: &str) -> Result<()> {
+        self.identity()?;
+        let text = if self.resource == "io" {
+            format!("{} {}\n", self.device, v)
+        } else {
+            format!("{}\n", v)
+        };
+        let mut f = OpenOptions::new()
+            .write(true)
+            .truncate(true)
+            .open(self.file()?)?;
+        check(
+            f.write(text.as_bytes())? == text.len(),
+            "short control write",
+        )
+    }
+    fn restore(&self, before: &str, leased: &str) -> Result<()> {
+        self.identity()?;
+        let current = self.value()?;
+        if current == before {
+            return Ok(());
+        }
+        check(current == leased, "control ownership lost")?;
+        self.write(before)?;
+        check(self.value()? == before, "restore verification failed")
+    }
+    fn healthy(&self, run: &str) -> Result<()> {
+        let status = fs::read_to_string(&self.permit)?;
+        let mut s = status.split_whitespace();
+        check(s.next() == Some(run), "wrong watchdog run")?;
+        let stamp = s.next().ok_or("no permit")?.parse::<u64>()?;
+        check(
+            monotonic()?
+                .checked_sub(stamp)
+                .is_some_and(|d| d < 3_000_000_000),
+            "stale watchdog",
+        )
+    }
+    fn authorize(&self, msg: &str, caller: u32) -> Result<(String, u64, u64)> {
+        self.profile()?;
+        check(caller == self.uid, "wrong caller")?;
+        let p: Vec<_> = msg.split_whitespace().collect();
+        check(
+            p.len() == 6 && p[0].len() == 32 && p[0].bytes().all(|v| v.is_ascii_hexdigit()),
+            "request",
+        )?;
+        let stamp = p[1].parse::<u64>()?;
+        check(
+            monotonic()?
+                .checked_sub(stamp)
+                .is_some_and(|d| d <= 5_000_000_000),
+            "stale input",
+        )?;
+        check(
+            p[2].parse::<u32>()? == self.pid
+                && p[3].parse::<u64>()? == self.ticks
+                && p[4] == self.resource,
+            "scope",
+        )?;
+        let value = p[5].parse::<u64>()?;
+        check(
+            (self.min..=self.max).contains(&value),
+            "outside configured bounds",
+        )?;
+        if self.resource == "memory" {
+            // SAFETY: sysconf only reads the current page size.
+            let page = unsafe { libc::sysconf(libc::_SC_PAGESIZE) };
+            check(
+                page > 0 && value % page as u64 == 0,
+                "unaligned memory limit",
+            )?;
+        }
+        self.healthy(p[0])?;
+        self.identity()?;
+        Ok((p[0].into(), stamp, value))
+    }
+}
+
+fn record(dir: &Path, text: &str) -> Result<()> {
+    let mut f = OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(dir.join("leases.log"))?;
+    writeln!(f, "{} {}", monotonic()?, text)?;
+    f.sync_all()?;
+    Ok(())
+}
+
+// The server is single threaded. Defer normal service termination until restoration.
+// Uncatchable exits still leave the durable pending record for manual recovery.
+struct LeaseMask(libc::sigset_t);
+impl LeaseMask {
+    fn enter() -> Result<Self> {
+        // SAFETY: sigemptyset initializes the mask and pthread_sigmask fills old on success.
+        unsafe {
+            let mut mask = std::mem::zeroed();
+            let mut old = std::mem::zeroed();
+            libc::sigemptyset(&mut mask);
+            for signal in [libc::SIGTERM, libc::SIGINT, libc::SIGHUP] {
+                libc::sigaddset(&mut mask, signal);
+            }
+            check(
+                libc::pthread_sigmask(libc::SIG_BLOCK, &mask, &mut old) == 0,
+                "signal mask",
+            )?;
+            Ok(Self(old))
+        }
+    }
+}
+impl Drop for LeaseMask {
+    fn drop(&mut self) {
+        // SAFETY: the previous mask belongs to this thread and lives through the call.
+        unsafe {
+            libc::pthread_sigmask(libc::SIG_SETMASK, &self.0, std::ptr::null_mut());
+        }
+    }
+}
+
+fn lease(
+    t: &Target,
+    dir: &Path,
+    stream: &mut UnixStream,
+    run: String,
+    stamp: u64,
+    value: u64,
+) -> Result<()> {
+    let _mask = LeaseMask::enter()?;
+    let prior = t.value()?;
+    let leased = value.to_string();
+    check(prior != leased, "no change")?;
+    let pending = dir.join("pending");
+    let entry = format!(
+        "run={run} window={stamp} pid={} ticks={} ino={} {} device={} prior={} lease={}",
+        t.pid, t.ticks, t.ino, t.resource, t.device, prior, value
+    );
+    let mut journal = OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(&pending)?;
+    writeln!(journal, "{entry}")?;
+    journal.sync_all()?;
+    fs::File::open(dir)?.sync_all()?;
+    record(dir, &format!("BEGIN {entry}"))?;
+    // After the first possible write, every normal path must attempt guarded restoration.
+    let applied = (|| -> Result<()> {
+        t.healthy(&run)?;
+        check(t.value()? == prior, "concurrent change")?;
+        check(
+            monotonic()?
+                .checked_sub(stamp)
+                .is_some_and(|d| d <= 5_000_000_000),
+            "expired",
+        )?;
+        t.write(&leased)?;
+        t.identity()?;
+        check(t.value()? == leased, "readback mismatch")?;
+        record(dir, &format!("VERIFIED {entry}"))?;
+        stream.write_all(b"VERIFIED\n")?;
+        let start = Instant::now();
+        while start.elapsed() < Duration::from_secs(2) {
+            thread::sleep(Duration::from_millis(100));
+            t.healthy(&run)?;
+            t.identity()?;
+            check(t.value()? == leased, "ownership changed")?;
+        }
+        Ok(())
+    })();
+    t.restore(&prior, &leased)?;
+    record(
+        dir,
+        &format!("RESTORED {entry} completed={}", applied.is_ok()),
+    )?;
+    fs::remove_file(&pending)?;
+    fs::File::open(dir)?.sync_all()?;
+    applied
+}
+
+fn start() -> Result<()> {
+    let a: Vec<_> = std::env::args().collect();
+    check(
+        a.len() == 12 && a[1] == "--lab",
+        "usage: --lab PRIVATE_DIR PERMIT POLICY_UID GROUP PID START_TICKS RESOURCE MIN MAX DEVICE",
+    )?;
+    let dir = PathBuf::from(&a[2]);
+    let group = PathBuf::from(&a[5]);
+    check(
+        group.starts_with("/sys/fs/cgroup")
+            && group != Path::new("/sys/fs/cgroup")
+            && group.canonicalize()? == group
+            && group
+                .file_name()
+                .is_some_and(|x| x.to_string_lossy().starts_with("aios-lab-")),
+        "only delegated aios-lab-* groups",
+    )?;
+    // SAFETY: these calls have no arguments or borrowed memory.
+    let uid = unsafe { libc::geteuid() };
+    let meta = fs::symlink_metadata(&dir)?;
+    check(
+        uid != 0 && meta.is_dir() && meta.uid() == uid && meta.mode() & 0o027 == 0,
+        "require dedicated unprivileged owner and private state dir",
+    )?;
+    let mut t = Target {
+        ino: group.metadata()?.ino(),
+        group,
+        pid: a[6].parse()?,
+        ticks: a[7].parse()?,
+        resource: a[8].clone(),
+        min: a[9].parse()?,
+        max: a[10].parse()?,
+        device: a[11].clone(),
+        device_ino: None,
+        uid: a[4].parse()?,
+        permit: a[3].clone().into(),
+        proc: "/proc".into(),
+    };
+    t.profile()?;
+    if t.resource == "io" {
+        t.device_ino = Some(
+            Path::new("/sys/dev/block")
+                .join(&t.device)
+                .metadata()?
+                .ino(),
+        );
+    }
+    t.identity()?;
+    check(
+        t.file()?.metadata()?.uid() == uid && t.uid != 0 && t.uid != uid,
+        "require delegated file and distinct non-root policy UID",
+    )?;
+    check(
+        !dir.join("pending").try_exists()?,
+        "unresolved lease requires operator review",
+    )?;
+    let path = dir.join("actuator.sock");
+    let listener = UnixListener::bind(&path)?;
+    fs::set_permissions(&path, fs::Permissions::from_mode(0o660))?;
+    let mut last = None;
+    for socket in listener.incoming() {
+        let mut stream = socket?;
+        stream.set_read_timeout(Some(Duration::from_millis(300)))?;
+        stream.set_write_timeout(Some(Duration::from_millis(300)))?;
+        let result = (|| -> Result<()> {
+            let uid = peer(&stream)?;
+            check(uid == t.uid, "unauthorized peer")?;
+            if let Some(prev) = last {
+                check(
+                    Instant::now().duration_since(prev) >= Duration::from_secs(10),
+                    "cooldown",
+                )?
+            }
+            let mut text = String::new();
+            Read::by_ref(&mut stream)
+                .take(257)
+                .read_to_string(&mut text)?;
+            check(text.len() <= 256, "request too long")?;
+            let (run, stamp, value) = t.authorize(&text, uid)?;
+            last = Some(Instant::now());
+            lease(&t, &dir, &mut stream, run, stamp, value)
+        })();
+        if let Err(err) = result {
+            let _ = stream.write_all(b"DENIED\n");
+            record(
+                &dir,
+                &format!("DENIED peer={:?} reason={err}", peer(&stream)),
+            )?;
+            check(
+                !dir.join("pending").try_exists()?,
+                "unresolved lease; stopping",
+            )?;
+        }
+    }
+    Ok(())
+}
+
+fn main() -> Result<()> {
+    start()
+}
+
+#[cfg(test)]
+mod tests;

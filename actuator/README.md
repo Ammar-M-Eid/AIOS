@@ -1,0 +1,31 @@
+# Rust lab actuator
+
+A Linux-only experimental adapter for an already delegated cgroup v2 leaf. It is absent from default startup, the research harness and the monitoring service. Tests use temporary files and socket pairs. No host limits should be changed until delegation, authority, bounds, idle behavior and recovery are independently reviewed in a disposable VM.
+
+## Contract
+
+Build and test with a current stable Rust toolchain and Linux linker.
+
+    cargo test --locked --manifest-path actuator/Cargo.toml
+    cargo build --release --locked --manifest-path actuator/Cargo.toml
+
+The binary accepts a single explicit lab profile at startup. The argument order is:
+
+    aios-actuator --lab PRIVATE_DIR PERMIT POLICY_UID GROUP PID START_TICKS RESOURCE MIN MAX DEVICE
+
+- PRIVATE_DIR is a dedicated, persistent actuator-owned directory, mode 0750. The socket is actuator.sock, mode 0660. Use a dedicated shared group for the policy process. A pending journal prevents restart. Review the prior session, stale socket and any pending record before a restart.
+- PERMIT is the watchdog file. Start the standalone python3 -m gp1_demo.service watch command with --permit-dir pointing to a private, group-readable watchdog-owned directory. The permit file is named permit and is mode 0640. Use a dedicated group or setgid directory to grant the actuator read access. Keep the SQLite state directory private.
+- POLICY_UID is a distinct, non-root UID authenticated with SO_PEERCRED. The python3 -m gp1_demo.service collect command requires --actuator SOCKET, one --pid and --proposal FILE to opt into the lab protocol. A standalone watch must use the same state directory. Leave the collector disconnected from untrusted proposals.
+- GROUP is an existing canonical path beneath /sys/fs/cgroup with a leaf starting aios-lab-. PID must be the sole member. START_TICKS comes from proc stat field 22. No process movement, group creation or permission changes are performed.
+- RESOURCE is cpu for cpu.weight, memory for memory.high or io for io.weight. Only a single resource is accepted per instance. MIN and MAX are reviewed bounds in weight units or bytes. Memory values must be page aligned. DEVICE must be a major:minor with an explicit existing weight for io, otherwise a dash. io.max and memory.max are excluded.
+- The process refuses root and requires ownership of the selected control file. Many standard systemd layouts do not grant this ownership. Treat unsupported delegation as unavailable. Do not grant broad privileges to work around it.
+
+## Lifecycle
+
+Each connection carries a bounded text request with six fields: run ID, monotonic evidence timestamp in ns, PID, start ticks, resource and integer value. A fresh permit must match the run. The actuator checks identity, a ten-second cooldown, bounds, membership and control availability. It records the prior value before writing and replies VERIFIED only after matching readback. That reply confirms the temporary lease, not later recovery.
+
+The two-second lease ends early on lost health or identity. Restore requires the same group inode, process identity, sole membership, device identity where applicable and unchanged leased value. The local leases.log records outcomes. A changed target or inconclusive restore leaves pending and stops the service. SIGINT, SIGTERM and SIGHUP are deferred during a lease. Power failure or SIGKILL can still leave an outstanding change. No automatic crash recovery is claimed.
+
+## Limits
+
+Preconfigure exclusive ownership of a test group with no competing writers. procfs and cgroupfs do not provide a single transaction across identity checks and control writes. This code cannot guarantee atomicity against external process movement or reconfiguration. The permit, socket and journal must be in trusted locations. Python and Rust audit records are separate. The actuator has no network, model, shell or process-termination interface.

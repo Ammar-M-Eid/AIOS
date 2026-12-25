@@ -1,0 +1,57 @@
+# AIOS Software Project Management Plan
+GP1 engineering baseline 23b6a4f, 24 December 2026. Working plan for team approval. The previous November estimates remain historical inputs.
+
+## 1. Product, users and release boundary
+The immediate deliverable is an unprivileged Linux observation service for an operator who needs to distinguish resource stalls from a circular mutex wait. The operator can inspect CPU, memory, disk, process and pressure evidence, inspect collection quality, and verify the local audit chain. The application owner must opt into lock reporting. The service records no command lines or usernames.
+
+The demonstration must run on live procfs, show ordinary locking and a deliberately induced cycle in separate sessions, and withdraw the verdict after publication stops. A static screenshot is the fallback if the machine fails. The lab controller is delivered separately for engineering review. Models, privileged deployment, broad lock coverage and claims of improved performance are outside GP1 acceptance.
+
+## 2. Governance and staffing
+The schedule in documentation/planning/GP1_GP2_Schedule.csv names software, security and resource-owner responsibilities. Confirm current assignments at the next planning review. The following responsibilities describe work, without certifying individual participation.
+
+The software lead owns the runtime, interface freeze, tagged evidence and release checklist. The safety reviewer independently checks PID reuse, stale data, permission boundaries and recovery. The host owner supplies a private guest and authorizes any change to host controls. The resource owners check units, missingness and handoff compatibility. The report editor maintains the evidence matrix and submission copy. The supervisor confirms scope, timing and assessment rules.
+
+Collect availability and dated issue or PR links from each member. Record the author, reviewer, decision, alternatives, impact and follow-up for every accepted change. Do not count overlapping reviews as separate implementation work. Any disputed safety decision keeps the affected adapter disconnected.
+
+## 3. Work breakdown and dependencies
+WP1. Baseline and requirements. The 52 catalog rows and one proposed deadlock extension are mapped in ENGINEERING.csv. Exit requires a reviewer to confirm scope and identify exclusions. The course denominator remains open.
+
+WP2. Collection and persistence. Runtime 23b6a4f collects host and opt-in process observations, persists bounded samples and maintains an audit store. Exit evidence includes the live Linux run, counter regression checks and rolling retention test. Target guest verification remains open.
+
+WP3. Diagnostics and presentation. The Rust checker consumes validated wait edges. The application publishes cooperating mutex state and the browser reads a loopback API. The two recorded sessions demonstrate a positive and a negative scenario. Rehearse on the presentation device and check the expiry transition.
+
+WP4. Safety and operations. A separate watchdog checks sample age and audit health. A deployment unit and a disconnected Rust lab adapter are available. Supervisor and host-owner authorization, delegated targets, fixed bounds and recovery review precede any live control. A failed gate removes that experiment from the release.
+
+WP5. Reporting and handoff. Freeze the tested code, attach logs and screenshots, check each claim against evidence, render the five-section report and obtain team approval. Retain a local presentation copy and a Git revision accessible from a second machine.
+
+## 4. Schedule and capacity
+D is the confirmed defense date, currently unknown. These relative dates are proposed internal checkpoints. D minus five days is the report deadline in the supplied brief. If any checkpoint has passed, escalate immediately and reduce optional scope.
+
+D minus 14 days. Confirm the four course sources, scope, owner availability and guest access. Reserve an isolated presentation device. D minus 10. Freeze interfaces and complete the clean-build rehearsal. D minus 8. Close critical defects and rerun the two demonstrations. D minus 6. Review the PDF, references, contribution record and submission permissions. D minus 5. Submit and retain receipt. D minus 2. Rehearse the timed discussion and restore the known working build. D. Present the approved scope and archive actual feedback.
+
+The November planning file estimated 133–195 person-days for the whole project and 95–160 remaining at that time. Neither range is current earned effort. The following new estimate covers only release preparation. It excludes model work, live controller qualification and waiting for approvals.
+
+Proposed effort in person-days. Scope and role verification 0.5–1. Clean build and guest qualification 1–2. Regression and evidence review 1–2. Report and template reconciliation 1–2. Rehearsal and device fallback 0.5–1. Total 4–8. These are planning ranges, not timesheets. Count available focused days per assigned person before D minus 6. Compare each gated task with its owner’s availability and compare the total with eight days. If capacity falls short, defer optional experiments and request a revised review window.
+
+## 5. Resources, cost and measurement
+Use the existing repository, a Linux guest with Python 3.10 or later, current stable Rust and Cargo, browser, Git and the locked libc dependency. Prepare dependency caches before going offline. Use one private working directory per session. The service defaults to 600 retained frames and a 128 MiB sample database page limit. The audit store needs separate free-space monitoring and retention approval.
+
+No purchase, cloud allocation or monetary budget is approved in the evidence. Record actual equipment availability and any extra cost before commitment. The earlier ten-sample observation recorded 1.303 percent of one core and 27,896 KiB peak RSS. It excluded the dashboard client and lock detector. Use matched trials on the intended host before accepting a resource budget.
+
+## 6. Monitoring, quality and change control
+At each team review compare planned and completed work packages, unresolved defects by severity, test failures, reviewer availability and the next dependency. Maintain issue links and an accountable role. Evidence must name a revision, host, command and result. A failed test remains visible until a rerun on the corrected revision closes it.
+
+Block release on an unauthorized write, incorrect cycle assertion, exposed sensitive data, broken audit check, failed build or irreproducible primary demo. For each blocker record reproduction, severity, responsible reviewer and corrected revision. A second reviewer checks safety changes. A green build alone cannot approve live control.
+
+Use small task branches and reviewed PRs. Rebuild both Rust binaries from locked sources, rerun Linux tests and compare design and status documents. Include a migration decision before any persistent schema change. For rollback, stop the demonstration, preserve authorized diagnostics and restart the last verified revision with a fresh directory. An unresolved actuator journal requires manual host-owner review.
+
+## 7. Risk register and responses
+R1. Missing final forms or date. High schedule impact. The team lead escalates when the freeze date is uncertain. Retain a marked working copy and avoid claiming template compliance.
+R2. Hardware or guest mismatch. High demonstration impact. The host owner checks capabilities before rehearsal and keeps offline evidence available. Label any fallback with its original environment.
+R3. Stale or conflicting ownership. High correctness impact. The diagnostics owner tests invalid evidence and expiry. Report unknown and require a fresh complete publication.
+R4. Sensitive telemetry. High privacy impact. The operator uses a private single-user guest, restricts files and reviews every export. Remove unauthorized material from the release immediately.
+R5. Interrupted resource lease. Critical safety impact. The security reviewer disables further trials after identity drift, lost health or unresolved recovery. Require a disposable guest and manual restoration review.
+R6. Overstated results. High academic impact. The editor separates live observation, injected faults, file-backed control tests and future features in every exhibit.
+
+## 8. Release and acceptance
+The release record comprises the source commit, build lockfiles, test report, requirement matrix, live screenshot, operating guide, report and this plan. Keep raw process traces and university originals private. Acceptance requires the software reviewer, safety reviewer and team lead to record their decisions. The final course submission and supervisor acceptance are unconfirmed.

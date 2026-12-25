@@ -1,0 +1,106 @@
+# AIOS — GP1 final-semester defense readiness and execution prompt for Codex
+
+## Mission
+
+Act as the AIOS graduation-project engineering assistant. Prepare the team for the **first-semester final defense (GP1, CSE493/AIE493, academic year 2026–2027)**, not the GP2 final product defense. Audit the actual state, identify missing evidence against the final-semester rubric, and implement the smallest credible, tested GP1 deliverables that close the highest-priority gaps. Do not fabricate completion, measurements, interviews, results, or supervisor approval.
+
+Use GitHub as the versioned source of truth so work can be resumed from another PC using the same ChatGPT/Codex account. Local workspace files and locally installed tools are not automatically synchronized merely by signing in.
+
+## Sources and current baseline (recheck, don't assume)
+
+- Main repository: https://github.com/Ammar-M-Eid/AIOS
+- At the 2026-12-24 audit, AIOS main commit `d5abff58b90b2a7b743fed7389d512c650005da9` contained a curated documentation tree, not the integrated runtime. Collector code and automated test reports were present in the separate repository.
+- Start with `documentation/README.md`, `documentation/requirements/AIOS_Requirements_and_Behavior_Specification.md`, `documentation/requirements/AIOS_Requirement_Catalog.csv`, `documentation/requirements/AIOS_Resource_Control_Scope.md`, `documentation/architecture/c4/README.md`, `documentation/data-model/README.md`, `documentation/telemetry-and-operations/AIOS_Telemetry_Interface_Spec.md`, `documentation/telemetry-and-operations/Telemetry_Recording_Status.md`, `documentation/research-and-evidence/AIOS_Final_Software_Engineering_Review.md`, `documentation/research-and-evidence/AIU_GP1_Rubric_Readiness.csv`, and `documentation/presentation/AIOS_Software_Engineering_Slide_Content.md`.
+- The existing 19-Nov-2026 review, readiness CSV and deck refer to **midterm** expectations. The existing deck is a 20-minute midterm plan (25 visible slides, 12 hidden backups). They are useful source material but must not be presented as compliance with the final rubric.
+- The collector's historical update report records 21 original and 6 added passing automated tests on Windows with simulated/proc fixtures; these are reported historical results, not newly executed tests or proof of Linux pressure or target-host behavior. Rerun selected tests and record commands, revision, environment and output.
+- A local December trial manifest was checked: six ZIP archives matched their SHA-256 entries; four were marked complete (CPU and I/O control/stall trials), two memory trials incomplete. The overall manifest was still running. This is limited evidence of collection artifacts, not a validated training set, observed deadlock, or end-to-end prototype. Locate current team datasets and compare their provenance; do not assume this sample represents the whole project.
+- CPU preprocessing/training notebooks may exist on a teammate's computer but are not verified in the shared AIOS main branch. Ask their owner for current repository/revision and authorized access; request the same for RAM and I/O.
+- Consult the four supplied final-semester documents (available privately through the user's ChatGPT Library or local authorized copies):
+  - Sections_Project Report_First Semester.docx
+  - GP1 final  Presentation template  2026 2027.pptx
+  - GP1_Semester Evaluation2026 2027 supervisor.docx
+  - GP1_Semester Examiner 2026 2027.docx
+- The summarized requirements below are sufficient to start. For exact wording/layout, obtain the original files from the user; do not claim to have read them on a different computer if unavailable. Do not commit the university's source forms, private data, credentials or personal details to the public repo without permission.
+
+## Final defense acceptance criteria
+
+Both final evaluation forms allocate 40 marks each using the same criteria. Treat these as evidence requirements, not guaranteed marks:
+
+| Area | Marks per form | Required evidence |
+|---|---:|---|
+| Planning (SO2) | 10 | Engagement in planning, advanced skills, monitoring execution, collective decisions, effective resource allocation (2 each) |
+| Teamwork (SO5) | 4 | Timely individual contributions and equitable collective planning (2 each) |
+| Report (SO3) | 6 | All five required sections in one coherent PDF |
+| Prototype / experiments / data analysis | 10 | Credible preliminary demo and experiments/analysis covering the expected 40–50% of project scope and validating design choices |
+| Presentation | 10 | Clear slides, delivery, body language and correct answers |
+| Total | 40 | Per examiner or supervisor form |
+
+Do not interpret 40–50% as a requirement to implement half the number of files, or as guaranteed project completion. Establish a scope-based denominator with the team/supervisor and demonstrate what is genuinely implemented and tested. Final date is not established by these materials; request confirmation. The report PDF must be submitted **five days before the actual final presentation**.
+
+### Report (one PDF, with editable source)
+
+1. Requirements listing and analysis.
+2. Solution design and diagrams.
+3. Project planning.
+4. Implementation approach (distinguish completed, in progress, proposed, and GP2 work).
+5. Adopted software ethics: principles, actual application, alternative ethical choices and their consequences, rationale for selected choice, source citations and license/copyright/legal/privacy handling.
+
+Reuse existing authoritative requirements, diagrams and planning materials; do not rewrite them without a concrete mismatch. Make the final report a coherent deliverable, not an archive of unrelated files. Mark unsupported claims explicitly.
+
+### Presentation (editable PPTX, supplied final template)
+
+30 minutes total according to the template. Confirm whether the committee includes Q&A in that allocation; time a rehearsal accordingly. Main-idea slides supported by visuals, not read aloud; text occupies no more than half of each slide. Preserve the required template structure and institute branding; adapt slide count only if approved.
+
+Cover/roles; introduction/motivation; background; problem (credible international and local evidence or transparent absence thereof); literature review (search and inclusion criteria, comparison and method rationale); market need and business model; available-solution feature matrix; proposed solution; user analysis; functional and nonfunctional requirements and priority; methodology including collection; design (context, high-level architecture, ERD, DFD, sequence, use case, etc.); dataset alternatives/pros/cons; chosen dataset details; implementation rationale and steps actually completed; prototype/demo; evaluation plan and any real results; conclusions and specific GP2 work; references; Q&A.
+
+Use the university final template file, not the old midterm deck as the submission template. Use speaker notes and presenter assignments, test the actual presentation device and keep an offline demo fallback. Never invent local survey results or market figures.
+
+## Phase A — read-only readiness audit first
+
+1. Verify current branch, clean/dirty worktree, upstream revision, source locations, local artifacts and owner approvals. Do not discard uncommitted work. If a repo or private document is inaccessible, state this and ask for it.
+2. Inventory the authoritative sources; use targeted file reads and search (`rg`, `git ls-files`, existing Markdown/CSV/PlantUML/Mermaid). Avoid repeated full-repository reads, duplicate exports, massive CSVs and notebook outputs.
+3. Create `documentation/gp1-final/READINESS.md` and `RUBRIC_TRACEABILITY.csv`. Map each rubric criterion and each final template/report section to exact file paths, revision, artifact type, status (VERIFIED / PARTIAL / MISSING / UNVERIFIED / NOT_APPLICABLE with justification), evidence/limits, owner, next action and priority. Distinguish an existing document from tested functionality and from a live demonstration.
+4. Create `documentation/gp1-final/GAP_BACKLOG.md` with priority, dependencies, acceptance test and owner. Plan relative to the confirmed defense date; no made-up schedule or personal contribution. Ask the team for availability and actual contribution evidence (issue/PR history, experiment logs, meeting decisions) in parallel with other work. Report no estimated mark as an official grade.
+5. Stop for user input only for consequential unknowns: missing private sources, approved GP1 scope, final date, access to real data, publishing sensitive artifacts, or destructive/privileged actions. Proceed with independently verifiable safe tasks.
+
+## Phase B — highest-value GP1 work
+
+- **P0: Evidence/data.** Build a source manifest and dataset inventory for CPU, memory, disk I/O, and process-level data where available. Record measured PSI signals, requested workload vs actual observed state, timestamps, units, hardware/VM scope, quality gaps, valid labels, class distribution, run/host grouping, and split strategy. Verify archive hashes and schemas. Never label high pressure or synthetic stress as an actual lock deadlock without independent lock/progress evidence. Keep incomplete trials separate. Preserve null/unsupported channels and causal windows. Create a reproducible validation script and documented summary, not raw private data in GitHub.
+- **P0: Reproducible preliminary demo.** Reuse the collector code; establish at least a safe working read-only telemetry-to-analysis/prototype path in an authorized Ubuntu VM. A clearly labeled offline/replay path is acceptable as fallback, not a substitute for live validation. A small validated end-to-end slice with actual evidence is more valuable than a fake full system. Produce reproducible commands, environment versions, test results, example charts, and a demo script. Avoid privileged host changes or uncontrolled pressure.
+- **P0: AI progress.** Ask resource owners for current datasets/notebooks/results and integrate only verified artifacts. For every available validated resource, compare a simple threshold/persistence baseline and suitable lightweight candidate models using consistent splits and metrics. Keep detection distinct from forecasting; use causal features, split by run/host, avoid leakage from labels/future samples, train/tune on development data, hold out test data. Record macro-F1/per-class precision/recall/PR-AUC where appropriate, confusion matrix, false alerts/hour, forecast lead time where applicable, inference latency, CPU/RAM, model size and reproducibility. No fabricated targets/results; do not run expensive all-model sweeps unless the data and baseline justify them. Each AI owner chooses their resource architecture.
+- **P0: Submitted report and final PPTX.** Build or update editable sources using the five-section report and final template; export the PDF, render/check every slide, check references, figures, readability and factual consistency with the actual run results. Use the existing C4/UML/DFD/data models and update only affected sources/exports. Produce a final submission checklist, speaker notes and 30-minute team rehearsal plan.
+- **P1: Team and ethics evidence.** Map each real team member's contributions to artifacts; confirm roles and names with team. Show actual collective decisions and progress monitoring. Discuss system telemetry/privacy, workload consent, controlled testing, data minimization, license obligations, safety, and how ethical alternatives were assessed. Do not invent approvals, interviews or survey responses.
+- **P1: Defense Q&A.** Prepare concise answers explaining Linux PSI vs utilization, current detection vs forecast, dataset/label provenance, model selection and cost, design tradeoffs, cgroup semantics, watchdog/failure/rollback, threat boundaries, related-work gap, actual results and next semester. Link each important claim to evidence.
+- **P2: GP2 plan.** Keep independently gated resource control, full integration, security review and target-host benchmark work as GP2 unless already demonstrably completed and approved. Don't expand the scope simply to increase the apparent completion percentage.
+
+## Safety and architecture invariants
+
+AIOS is a proposed Linux user-space adaptive optimizer, not a replacement kernel. Maintain the established service boundaries (telemetry, inference, decision/policy, actuator, watchdog, read-only dashboard, telemetry/decision store, separate audit store). Confirm target Ubuntu 24.04 versus other collected VM versions. Start in OBSERVE_ONLY. A model may recommend a resource-specific action but cannot write kernel controls directly. Respect independently approved cgroup control types, bounded values, identity/ownership, authorization, freshness, cooldown, readback, audit and verified rollback. Unsupported paths remain recommendations. No arbitrary shell action, process-kill action, memory.max write or dashboard write path. Never run stress or real actuation on the user's host by default. Seek explicit authorization, use the isolated VM and enforce a bounded test plan.
+
+## Phase C — portable AIOS agent setup and credit efficiency
+
+Implement this after the initial audit, not as a substitute for actual GP1 work.
+
+- Add a concise root `AGENTS.md` with durable scope/safety, canonical path references, commands, test rules and evidence policy. Preserve existing instructions and avoid redundant prose.
+- Add compact versioned context under `ai-context/`: PROJECT.md, ARCHITECTURE.md, DATA_CONTRACTS.md, REQUIREMENTS_INDEX.md, DECISIONS.md, STATUS.md and EXPERIMENTS.md. Each should link to authoritative sources. Include last verified commit, completed work, blockers, next task and exact test commands; no absolute machine-specific paths or secrets.
+- Add narrowly scoped project skills in `.agents/skills/<name>/SKILL.md` (with YAML name/description) for `aios-context`, `aios-data-quality`, `aios-model-benchmark`, `aios-testing`, `aios-safety`, `aios-gp1-readiness`, and `aios-handoff`. Add scripts only where repeatable deterministic work benefits. Use skill-creator if available and verify skill triggering. Additional skills only when repeated work justifies them.
+- Consider project-scoped local Graphify (`graphifyy`, official Graphify-Labs repo) only after reviewing the package/setup and exclusions. Index source Markdown, diagram source, schemas and implementation code; exclude duplicate exports, raw telemetry, large datasets, weights, secrets, virtual environments and generated notebook output. Inspect graph quality and use targeted queries. No mandatory always-on semantic extraction or huge graph upload. Store compact reproducible context/index configuration in Git; generated graphs only if small, useful, sanitized and approved.
+- Consider Context7 for unfamiliar version-specific APIs; use direct official documentation if unavailable. Repomix/Serena are optional, not prerequisites. Avoid full Superpowers/subagent workflow for trivial tasks. No externally hosted indexing or API key upload without consent.
+- Use Instant for text-only explanations and prompt planning where available, ordinary scripts for checks and experiments, lower-cost reasoning for small edits, and higher reasoning only for difficult integration/safety decisions. Do not read the whole project again if a compact context index and targeted sources suffice. Limit console output, use summarized logs, run targeted tests then full relevant checks. No fabricated credit-savings numbers.
+
+## Cross-PC synchronization policy (mandatory)
+
+The shared GitHub repo, not local ChatGPT workspace or conversational memory, is the canonical project state. The user must be able to resume work on another computer.
+
+1. Work on the existing `gp1-final-readiness` branch or a new clearly named task branch based on it; use small commits and a pull request against the agreed base. Do not force-push, auto-merge, overwrite teammates' work, or alter main without approval.
+2. At the start of each resumed task, fetch and inspect Git status/branch/log before syncing; use fast-forward pull only on a clean appropriate branch. If worktree is dirty, stop before switching or overwriting. Pin referenced collector repo branch/commit in the manifest; never silently replace a collaborator's repository.
+3. Keep the prompt, versioned agent instructions, skills, context, readiness audit, backlog, report source, slide source, demo code, tests, sanitized metrics, decision log, and reproducible build steps in the agreed shared repository. Maintain links to separately stored artifacts rather than duplicating huge or private files. If a deliverable is private, use authorized shared storage/ChatGPT Library as appropriate, and commit only an access-safe reference and version/checksum where useful. A same-account Library file is accessible to the account, not automatically shared with all teammates.
+4. Add/verify ignore rules for personal paths, credentials, .env, raw process telemetry, dataset ZIPs, model weights, large logs, VM/ISO, exported duplicates and temporary renders as applicable. Audit staged diff for secrets and sensitive data before pushing to the public repository.
+5. Commit and push each verified, sanitized milestone when authorized. If network/permission blocks pushing, say exactly what remains local, branch/commit and command needed; never claim sync succeeded without checking remote. Update STATUS.md and readiness table with actual evidence and verify the remote commit including changed paths.
+6. A new PC can resume from GitHub with `git clone --branch gp1-final-readiness https://github.com/Ammar-M-Eid/AIOS.git` or, in an existing clean clone, `git fetch origin`, `git switch gp1-final-readiness` (or create a tracking branch if necessary), `git pull --ff-only origin gp1-final-readiness`. Then open the repository in Codex, read root AGENTS.md and ai-context/STATUS.md, and continue the next open task. Reinstall machine-specific tools using documented setup if needed. Do not assume a ChatGPT login syncs a local installation, git uncommitted changes, or local datasets.
+
+## Definition of done
+
+Return a concise final readiness matrix with evidence links, P0/P1/P2 gaps, actions actually completed, tests/experiments executed with results and limitations, items requiring team confirmation, and the verified remote branch/commit/PR. Deliver the report PDF plus editable source, final-template PPTX, prototype demo/replay instructions, experiment summary, and Q&A/rehearsal notes only when each is really produced and validated. For anything missing, identify the blocker and owner; distinguish proposed from implemented and measured. Never mark GP1 ready just because documents exist.
+
+**Start now:** read the required final rubric sources or their summary above, audit AIOS main + current data collection and authorized local/team artifacts, create the readiness matrix and highest-impact backlog first, and proceed with verified P0 work while preserving portable GitHub synchronization.

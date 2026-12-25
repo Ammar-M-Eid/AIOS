@@ -1,0 +1,9 @@
+[package]
+name = "aios-deadlock"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "deadlock"
+path = "gp1_demo/deadlock.rs"

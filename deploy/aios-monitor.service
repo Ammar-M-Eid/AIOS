@@ -1,0 +1,29 @@
+[Unit]
+Description=AIOS Linux monitor and independent watchdog (observation only)
+After=local-fs.target
+
+[Service]
+Type=simple
+User=aios
+Group=aios
+StateDirectory=aios
+StateDirectoryMode=0700
+WorkingDirectory=/opt/aios
+ExecStart=/usr/bin/python3 -B -m gp1_demo.service run --home /var/lib/aios --export
+UMask=0077
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET
+LockPersonality=yes
+
+[Install]
+WantedBy=multi-user.target
