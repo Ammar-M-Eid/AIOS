@@ -1,0 +1,46 @@
+# AIOS installation and demonstration guide
+Build 23b6a4f. Use a private, single-user Linux guest. The service reads live host and process counters. The optional cycle example uses two real threads in a disposable application. It affects only its own locks.
+
+## 1. Build and verify
+Use current stable Cargo and Rust with a Linux linker and Python 3.10 or newer. Run from the repository root. The detector has no external crates. The separate actuator needs the locked libc dependency. Prepare the cache before going offline.
+    cargo test --locked
+    cargo build --release --locked
+    install -m 755 target/release/deadlock gp1_demo/deadlock
+    cargo test --locked --manifest-path actuator/Cargo.toml
+    cargo build --release --locked --manifest-path actuator/Cargo.toml
+    python3 -B -m unittest discover -s tests -v
+
+## 2. Run the live discussion
+On this Windows workstation use PowerShell in the cloned repository. Run each command separately. Open the printed URL in the browser after startup. The observer exits automatically.
+    ./tools/defense.ps1 -Cycle -Seconds 90
+    ./tools/defense.ps1 -Seconds 30
+On an ordinary Linux account the equivalents are
+    python3 -B -m gp1_demo.defense --cycle --seconds 90
+    python3 -B -m gp1_demo.defense --seconds 30
+
+Open http://127.0.0.1:8765. Start with Mutex evidence. Each row shows a waiter and current owner. Read the two reciprocal rows aloud. Inspect Processes and Pressure & quality for live CPU, memory, PSI and device rates. Open Activity log to show the diagnostic change. Return to Mutex evidence before the final nine seconds. The publisher exits and the five-second validity period expires. Unknown means the application is no longer reporting. Check the console verification after shutdown. Run the ordinary session to show how the verdict changes without a cycle.
+
+If a port is occupied, add -Port 18767 in PowerShell or --port 18767 in Linux. If startup fails, check the Rust binary, execute permission and guest support. A missing detector cannot establish absence of a cycle. Never elevate the observer to get more telemetry.
+
+## 3. Observe without the demonstration workload
+The service command runs the collector, a watchdog process and an HTTP process. With no PID supplied it samples itself and the guest. Use --pid only for processes you are authorized to observe. Run these commands in one Linux shell.
+    state=$(mktemp -d)
+    python3 -B -m gp1_demo.service doctor
+    python3 -B -m gp1_demo.service run --home "$state" --count 60
+    python3 -B -m gp1_demo.service verify --home "$state"
+
+The dashboard closes when collection ends. A continuous run omits --count. Stop with Ctrl+C. A fresh directory avoids mixing sessions. The short defense launcher deletes temporary state on exit. The service command keeps the named state directory. Protect it and agree retention before use. Never publish raw exports. Loopback can be accessible to other local accounts.
+
+## 4. Operations and recovery
+The collector obtains an exclusive local lock. The watchdog checks the audit chain, run identity and freshness. A missing heartbeat or old frame degrades the displayed status. Loss of a companion terminates collection. A broken chain requires investigation. Preserve the affected directory privately, start a fresh observation session and compare evidence against the last trusted copy. Never silently replace a damaged audit store.
+
+For a non-installing systemd syntax check, stage the unit on a Linux filesystem.
+    stage=$(mktemp -d)
+    install -m 644 deploy/aios-monitor.service "$stage/aios-monitor.service"
+    systemd-analyze verify "$stage/aios-monitor.service"
+The staged verification completed successfully. The deployment unit expects a dedicated aios user, code at /opt/aios and private state managed by systemd. The optional placement example is inactive. Review topology and capacity before considering it.
+
+## 5. Integration and safety
+The model handoff is file-based. With explicit --export, features.json is replaced atomically with the latest version, run, boot, monotonic time, UTC time, host, quality, processes and omitted count. A proposal must match the previous run and timestamp and contain only version, run, mono_ns, pid, start_ticks, resource and value. Inputs are bounded and expire. Normal run mode can only recommend. The separate lab collection path requires an explicit socket, proposal and one PID. No AI model is bundled.
+
+Review actuator/README.md before any isolated experiment. The Rust adapter accepts only a delegated lab group and a distinct policy identity. It supports cpu.weight, memory.high and device-specific io.weight. No io.max adapter is supplied. A two-second lease and ten-second cooldown do not eliminate crash risk. A pending journal blocks restart. Do not clear it until an authorized operator has verified identity, current values and recovery.

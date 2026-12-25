@@ -1,0 +1,56 @@
+# Linux software engineering release
+
+Start with the [multi-process service and live defense guide](../documentation/gp1-final/OPERATIONS.md). The commands below describe the smaller standalone observer. The optional [lab actuator](../actuator/README.md) is separate and disconnected by default.
+
+This GP1 build runs without a model. Python reads procfs, stores samples and serves a local dashboard. Rust checks the enrolled application's mutex wait graph. The observer has no actuator, policy writer or model endpoint.
+
+## Reproduce on Linux
+
+Use Python 3.10 or newer, a current stable Rust compiler and Cargo with a Linux linker. Use an ordinary account on an approved, single-user Linux guest. Run from the repository root.
+
+    cargo test --locked --offline
+    cargo build --release --locked --offline
+    install -m 755 target/release/deadlock gp1_demo/deadlock
+    python3 -B -m unittest discover -s tests -v
+
+The binary is local and ignored by Git. On a machine with the x86_64 Linux musl standard library and rust-lld, the equivalent standalone build is
+
+    rustc --edition 2021 --target x86_64-unknown-linux-musl -C linker=rust-lld -O gp1_demo/deadlock.rs -o gp1_demo/deadlock
+
+Run the following in a Linux shell. The private directory must be on a Linux filesystem. The fixture starts two daemon threads in its own short-lived process. It exits after 20 seconds even if both threads are waiting. The observer stays up long enough to show expired evidence.
+
+    demo=$(mktemp -d)
+    python3 -B -m gp1_demo.locks "$demo/waits.json" --cycle --seconds 20 &
+    python3 -B -m gp1_demo.observe --home "$demo/state" --snapshot "$demo/waits.json" --enrollment example --count 35
+
+Open http://127.0.0.1:8765 while the observer is running. Select Mutex evidence to trace the two edges. The first sample may precede publication. Within five seconds of the last snapshot plus polling delay the current verdict becomes unknown. Repeat with a fresh directory and omit --cycle for ordinary lock use. Omit both --snapshot and --enrollment for host monitoring alone. Add --pid only for approved processes. The default process is the observer. Each run requires a new state directory.
+
+## Resource checks
+
+| Observation | Source and unit | Where to inspect |
+|---|---|---|
+| Host and per-core CPU | /proc/stat counter deltas, percent excluding idle and I/O wait | CPU chart and Pressure & quality |
+| Memory and swap | /proc/meminfo converted to bytes, used fraction from available memory | Memory chart and Pressure & quality |
+| Faults and reclaim | /proc/vmstat cumulative faults and scanned or reclaimed pages, rates per second when available | Pressure & quality |
+| Disk I/O | /proc/diskstats sectors converted to bytes and bytes/s by major and minor device number | Pressure & quality |
+| CPU, memory and I/O stalls | /proc/pressure, some and supported full averages over 10, 60 and 300 seconds in percent, cumulative microseconds | Pressure & quality |
+| Process | PID and start ticks, state, one-core CPU percent, RSS bytes, optional read and write bytes and rates | Processes and local status API |
+| Mutex waits | Explicit waiter, exclusive lock and owner tokens from one application | Mutex evidence |
+
+Rates need two readings. Missing access, unsupported channels and reset counters must be distinguished from measured zero. Host CPU full is undefined. Device rows can include partitions and their parents. Do not sum them. PID and start ticks distinguish process lifetimes. UTC and monotonic time, run and boot identity accompany each private frame.
+
+## Deadlock evidence
+
+The cooperative registry takes a consistent snapshot under its own condition lock. Only instrumented, exclusive, blocking, non-recursive mutexes participate. The adapter checks version, enrollment, boot, completeness, age and token format before invoking the Rust executable over standard input. Rust rejects multiple waits per thread and contradictory lock owners. It follows each waiter to its owner and emits only the repeated portion of a path. Ordered maps make traversal deterministic with O(n log n) time and O(n) space.
+
+An observed cycle identifies circular wait within this contract. No observed cycle applies only to that snapshot. Unknown includes missing, invalid, inconsistent or stale evidence and detector failure. Disabled means no enrollment. The enrollment string is a scope check, not authentication. A trusted publisher and private directory are required. Uninstrumented applications, kernel locks, timed waits and distributed deadlocks are outside coverage. Pressure, blocked tasks and lack of progress alone never establish a cycle. There is no automatic recovery or process termination.
+
+## Storage and operational limits
+
+The observer permits 1–600 samples and up to 64 requested PIDs. SQLite retains up to 600 frames with a 128 MiB page limit. A separate audit database records lifecycle and diagnostic transitions. A monitoring thread checks freshness and chain consistency. It shares the observer process and cannot survive its failure. The local chain has no external anchor. Replacing the whole database is outside its protection. The HTTP service binds to IPv4 loopback and exposes GET views only. Other local users may reach loopback. Keep both databases and snapshots private and remove them according to the agreed retention policy.
+
+## Verification record
+
+On Ubuntu 26.04.1 WSL2, Rust 1.100.1 passed three graph tests. The Python suite ran as an unprivileged account. The live fixture produced an observed two-thread cycle in three frames. The suite checked resource fields, the dashboard and four API routes, rejected POST, simulated expiry and detected an edited audit payload. These are functional tests. Target Ubuntu 24.04, workload impact, overhead budgets, systemd deployment and independent watchdog recovery remain open. No stress workload, kernel write or AI execution is required.
+
+The original four-sample fallback remains available through python3 -B -m gp1_demo --samples 4 --interval 0.5. Its saved JSON predates the Rust integration and contains no lock evidence.

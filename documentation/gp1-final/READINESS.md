@@ -1,0 +1,47 @@
+# GP1 final readiness
+
+## Service release 23b6a4f
+
+The live defense launcher runs separate collector, watchdog and HTTP processes. Nine Rust and 24 Python tests passed locally. Two finite Linux runs demonstrated a real blocking cycle and ordinary locking. The separate Rust actuator was exercised on temporary files and sockets only. Inference remains disconnected. See the operating guide, test report and SPMP in documentation/gp1-final. Use the service launcher for the defense. Earlier observer counts describe previous builds.
+
+
+Audit date 24 December 2026. Baseline `db1f886da04a5d4c9b763e31a5b8615e5461b3ac` on `gp1-final-readiness`. Working branch `gp1-evidence-readiness`. See [rubric traceability](RUBRIC_TRACEABILITY.csv) for individual criteria and template topics.
+
+## Earlier engineering review
+
+At `bc5fd27`, 11 Linux Python tests passed, including recovery after decreasing I/O wait counters. Three Rust tests cover graph behavior. See the [defense guide](SOFTWARE_DEFENSE.md) for design choices and [cost measurement](MEASUREMENT.json) for the limited observer run. The following section records the earlier integration milestone.
+
+## Software engineering update
+
+The [Linux runbook](../../gp1_demo/README.md) covers the read-only runtime, resource units, Rust deadlock detector, SQLite storage, dashboard and test procedure. [Engineering coverage](ENGINEERING.csv) maps the complete requirements catalog and a proposed mutex extension. The integrated suite passed 10 Python tests and 3 Rust tests on WSL2. Three frames showed the deliberately induced two-thread wait cycle. At runtime revision `7dfaee0`, a separate 30-sample WSL run showed no cycle at sample 1, a cycle at samples 2–24 and unknown at samples 25–30 after publication stopped. The five navigation views opened in headless Edge. This extends the earlier eight-test baseline below. AI and privileged controls remain outside this build.
+
+## Decision
+
+Readiness is partial. The repository contains substantial design and planning evidence. A bounded read-only collection slice and its unit tests ran on Ubuntu 26.04 WSL2. The approved Ubuntu 24.04 host, final university template and forms, full control integration, labeled resource datasets, model results and team contributions remain unverified. No grade or 40–50% completion claim is made.
+
+| Area | Status | Evidence | Limit |
+|---|---|---|---|
+| Planning, 10 | Partial | [Current SPMP](SPMP.pdf) | Assumptions need team confirmation |
+| Teamwork, 4 | Unverified | [Traceability](../requirements/Ammar_Requirements_Traceability.csv) | Dated contributions and collective decisions needed |
+| Report, 6 | Partial | [Draft source](REPORT.md), [PDF](REPORT.pdf) | Team review and exact form alignment pending |
+| Prototype and experiments, 10 | Partial | [Service test report](TEST_REPORT.pdf), [data evidence](DATA_EVIDENCE.md) | WSL read-only only; no validated model or benefit |
+| Presentation, 10 | Partial | [Storyboard and rehearsal](REHEARSAL.md) | Final template and live rehearsal pending |
+
+Statuses describe the cited artifact or evidence, not awarded marks. VERIFIED in the traceability file means the named design source exists and was inspected; it does not establish implementation or academic acceptance. Owner roles are proposed and require confirmation.
+
+## Scope and provenance
+
+The proposed system is a Linux user-space optimizer for CPU, memory and I/O pressure. The [resource scope](../requirements/AIOS_Resource_Control_Scope.md) defines separate gates. Start in OBSERVE_ONLY. The demo reads procfs and produces a summary without changing controls. No stress workload or actuation was run.
+
+The prompt cites historical collector tests and six archived trials. Those artifacts were not present on this branch. The local working tree contained a collector module, reused for the demo, but its original upstream revision was not established. The prior ChatGPT conversation is a report of conversion experiments; its underlying notebook and data were not available here. See [data evidence](DATA_EVIDENCE.md).
+
+## Earlier verification
+
+On Windows Python 3.12.10 and Ubuntu 26.04.1 WSL2, `python -B -m unittest discover -s tests -v` passed 8 tests on each. On WSL, `python3 -B -m gp1_demo --samples 4 --interval 0.5` produced the [sanitized result](WSL_DEMO_RESULT.json). Kernel and capabilities appear in that file. The first CPU utilization sample is warmup. PSI values are historical averages. No workload effect or predictive performance follows from this run.
+
+## Required decisions
+
+Confirm the defense date, whether Q&A is inside the 30 minutes, the scope denominator for the expected 40–50%, team owners and availability. Submit the report PDF five days before the confirmed presentation date. Obtain the four private course files and authorized dataset/notebook revisions. Use the [backlog](GAP_BACKLOG.md) to close gaps.
+
+
+Synthetic smoke checks exercised all 11 storage formats and the detection benchmark. These checks validate code paths only. They do not measure project data or model quality.

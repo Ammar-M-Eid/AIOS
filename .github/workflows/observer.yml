@@ -1,0 +1,20 @@
+name: Linux observer
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  observer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: cargo test --locked --offline
+      - run: cargo build --release --locked --offline
+      - run: install -m 755 target/release/deadlock gp1_demo/deadlock
+      - run: python3 -B -m unittest discover -s tests -v
+      - run: cargo test --locked --manifest-path actuator/Cargo.toml
+      - run: cargo build --release --locked --manifest-path actuator/Cargo.toml
+      - run: python3 -B -m gp1_demo.defense --seconds 16 --cycle
+      - run: python3 -B -m gp1_demo.defense --seconds 16

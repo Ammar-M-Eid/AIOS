@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AIOS · Host monitor</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f8;color:#192e44;font:15px system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:#102941;color:white}main,.bar{max-width:1230px;margin:auto;padding:0 4%}
+.bar,.line{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.bar{min-height:68px;padding-block:14px}.logo{font-size:21px;letter-spacing:.06em}.logo:before{content:"∿";font-size:24px;color:#5ae1c7;margin-right:10px}
+header span{color:#aec8de;font-size:14px}.tag{font:600 12px ui-monospace,monospace;padding:7px 10px;border-radius:5px;color:#126758;background:#d6f7ed}
+h1{font-size:32px;letter-spacing:-1px;margin:32px 0 5px}h2{font-size:17px;margin:0 0 13px}p{margin:5px 0 14px;line-height:1.55}small,#meta,footer{color:#577089;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:20px}
+article{background:white;border:1px solid #d8e2eb;border-radius:12px;padding:21px;min-width:0}
+strong{font-size:34px;letter-spacing:-1px}canvas{display:block;width:100%;height:82px;margin:12px 0}
+nav{display:flex;gap:20px;overflow:auto;margin:23px 0 14px;border-bottom:1px solid #d3dfea}
+button{border:0;color:#506882;font:inherit;font-weight:600;background:none;cursor:pointer;padding:12px 2px;white-space:nowrap}
+button[aria-pressed=true]{color:#0853a1;box-shadow:inset 0 -3px #1160af}
+#detail{overflow:auto}table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}
+td,th{text-align:right;padding:12px;border-bottom:1px solid #e9eff4}
+td:first-child,th:first-child,td:last-child,th:last-child{text-align:left}th{font-size:12px;background:#f3f7fa;color:#46617c}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.65}
+footer{margin:19px 0 48px}.warn{background:#ffeed3;color:#884513}
+@media(max-width:760px){.grid{grid-template-columns:1fr;gap:10px}article{padding:15px}canvas{height:50px}h1{font-size:25px}.bar span{display:none}}
+</style>
+<header><div class="bar"><div><b class="logo">AIOS</b> &nbsp; <span>Linux research platform</span></div><div id="mode" class="tag">READ ONLY</div></div></header>
+<main>
+<div class="line"><div><h1>Host overview</h1><div id="meta">Waiting for a sample…</div></div><div class="tag" id="health" role="status">Starting</div></div>
+<div class="grid">
+<article><h2>CPU utilization</h2><strong id="cpu">—</strong><canvas aria-label="CPU utilization history"></canvas><small id="cpuNote"></small></article>
+<article><h2>Memory used</h2><strong id="ram">—</strong><canvas aria-label="Memory utilization history"></canvas><small id="ramNote"></small></article>
+<article><h2>I/O pressure</h2><strong id="io">—</strong><canvas aria-label="I/O pressure history"></canvas><small>PSI some · 10-second average</small></article>
+</div>
+<div class="grid">
+<article><h2>Deadlock detection</h2><b id="locks"></b></article>
+<article><h2>Policy input</h2><b id="input"></b></article>
+<article><h2>Audit integrity</h2><b id="audit"></b></article>
+</div>
+<nav aria-label="Inspection view"></nav>
+<article id="detail"></article>
+<footer>Local read-only view · Latest 90 samples · A dash means unavailable data. Process CPU uses one core as 100%.</footer>
+</main>
+<script>
+const el=id=>document.getElementById(id), put=(id,s)=>el(id).textContent=s;
+const pct=n=>Number.isFinite(n)?n.toFixed(1)+'%':'—', bytes=n=>Number.isFinite(n)?(n/1048576).toFixed(1):'—';
+const friendly=s=>s.replaceAll('_',' '), labels=['Processes','Mutex evidence','Pressure & quality','Activity log','Host support'];
+let view=1,data,events=[],caps={};
+function chart(c,values,color){
+ const ctx=c.getContext('2d'),d=devicePixelRatio,w=c.clientWidth,h=c.clientHeight;
+ c.width=w*d;c.height=h*d;ctx.scale(d,d);
+ ctx.strokeStyle='#e3ebf2';for(const y of [2,h/2,h-2]){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}
+ ctx.lineWidth=2.3;ctx.strokeStyle=color;ctx.beginPath();let active=false;
+ values.forEach((n,i)=>{if(!Number.isFinite(n)){active=false;return}
+ const x=i*w/Math.max(1,values.length-1),y=h-2-n*(h-4)/100;
+ if(active)ctx.lineTo(x,y);else ctx.moveTo(x,y);active=true});ctx.stroke()
+}
+function node(tag,text,parent){const n=document.createElement(tag);n.textContent=text;parent.append(n);return n}
+labels.forEach((t,i)=>{const b=node('button',t,document.querySelector('nav'));b.onclick=()=>{view=i;display();if(i===3)get('audit').then(x=>{events=x;display()}).catch(()=>put('audit','Unavailable'))}});
+function display(){
+ document.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===view));
+ if(!data?.host)return;
+ const f=data,out=el('detail');out.replaceChildren();
+ if(view===0){
+ const rows=[...f.processes].sort((a,b)=>(b.cpu_pct??-1)-(a.cpu_pct??-1));
+ node('h2',rows.length+' sampled processes · '+f.omitted+' outside sample limit',out);
+ const table=node('table','',out);
+ const row=(cells,tag='td')=>{let tr=node('tr','',table);cells.forEach(v=>node(tag,v,tr))};
+ row(['PID','State','CPU','RSS MiB','Read MiB/s','Write MiB/s','Decision'],'th');
+ const byPid=new Map(f.decisions.map(d=>[d.pid,d]));
+ for(const p of rows){const a=byPid.get(p.pid);
+ row([p.pid,p.state,pct(p.cpu_pct),bytes(p.rss_bytes),bytes(p.io_rates?.read_bytes_s),bytes(p.io_rates?.write_bytes_s),a.outcome+' · '+(a.resource?a.resource+' '+a.value+' · ':'')+a.reason])}
+ }else if(view===1){
+ const diag=f.diagnostic;
+ node('h2','Exclusive mutex waits',out);
+ const cycles=diag.cycles||[];
+ if(!cycles.length)node('p',diag.reason||({disabled:'No application enrolled.',no_observed_cycle:'No circular wait in the latest snapshot.'})[diag.state]||'Evidence unavailable',out);
+ const ids=new Map(),locks=new Map();
+ function alias(m,id,prefix){if(!m.has(id))m.set(id,prefix+' '+(m.size+1));return m.get(id)}
+ cycles.forEach((cycle,i)=>{
+   node('b','Cycle '+(i+1)+' · '+cycle.length+' waits',out);
+   const table=node('table','',out);
+   const row=(values,tag)=>{const tr=node('tr','',table);values.forEach(v=>node(tag,v,tr))};
+   row(['Waiting thread','Blocked on','Current owner'],'th');
+   for(const e of cycle)row([alias(ids,e.waiter,'Thread'),alias(locks,e.mutex,'Mutex'),alias(ids,e.owner,'Thread')],'td');
+ });
+ node('small','Aliases apply to this snapshot. Only enrolled locks are visible. No recovery action is taken.',out);
+ }else if(view===2){
+ node('h2','Pressure stall time · some tasks waiting',out);
+ const table=node('table','',out);
+ const row=(values,tag)=>{const tr=node('tr','',table);values.forEach(v=>node(tag,v,tr))};
+ row(['Resource','10 seconds','60 seconds','300 seconds'],'th');
+ for(const [k,v] of Object.entries(f.host.psi))row([k,...[10,60,300].map(w=>pct(v?.some?.['avg'+w+'_pct']))],'td');
+ node('h2','Disk throughput by device',out);
+ const disks=node('table','',out);
+ const diskRow=(values,tag)=>{const tr=node('tr','',disks);values.forEach(v=>node(tag,v,tr))};
+ diskRow(['Major:minor','Read MiB/s','Write MiB/s'],'th');
+ for(const [k,v] of Object.entries(f.host.disk_rates))diskRow([k,bytes(v?.read_bytes_s),bytes(v?.write_bytes_s)],'td');
+ const more=node('details','',out);node('summary','Counters and data quality',more);
+ node('pre',JSON.stringify({host:f.host,quality:f.quality,processes:f.processes.map(p=>p.quality)},null,2),more);
+ }else{
+ node('h2',labels[view],out);
+ const details=[null,null,null,events,caps];
+ node('pre',JSON.stringify(details[view],null,2),out)
+ }}
+async function get(name){const r=await fetch('/api/'+name);if(!r.ok)throw Error();return r.json()}
+async function tick(){
+ try{
+ const [f,h]=await Promise.all([get('status'),get('history')]);
+ if(!f.host)throw Error();
+ data=f;
+ if(view===3)events=await get('audit');if(!caps.os)caps=await get('capabilities');
+ put('mode',friendly(f.mode)+' / READ ONLY');put('meta',caps.os+' · '+new Date(f.utc).toLocaleString());
+ put('health',friendly(f.state).toUpperCase());el('health').classList.toggle('warn',f.state!=='ready');
+ put('cpu',pct(f.host.cpu_pct.cpu));put('cpuNote',f.host.procs_running+' runnable · '+f.host.procs_blocked+' blocked');
+ const m=f.host.memory_bytes;put('ram',pct(m?100*(1-m.MemAvailable/m.MemTotal):null));
+ put('ramNote',m?(m.MemAvailable/2**30).toFixed(2)+' GiB available':'Unavailable');
+ put('io',pct(f.host.psi.io?.some.avg10_pct));put('locks',({disabled:'No enrolled application',unknown:'Unknown · check evidence',observed_cycle:'Cycle observed · inspect mutex evidence',no_observed_cycle:'No cycle in snapshot'})[f.diagnostic.state]);el('locks').style.color=f.diagnostic.state==='observed_cycle'?'#b1351d':'inherit';put('input',friendly(f.input));
+ put('audit',f.state==='ready'?'Chain verified':'Check watchdog status');
+ const series=[h.map(x=>x.cpu),h.map(x=>x.ram),h.map(x=>x.pressure.io)];
+ document.querySelectorAll('canvas').forEach((c,i)=>chart(c,series[i],['#1164bc','#07816c','#b56612'][i]));display()
+ }catch{put('health','OFFLINE · DATA MAY BE STALE');el('health').classList.add('warn');put('audit','Unavailable');put('locks','Unknown')}
+ finally{setTimeout(tick,1500)}
+}
+display();tick()
+</script></html>
