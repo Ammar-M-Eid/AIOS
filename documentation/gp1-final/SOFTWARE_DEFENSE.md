@@ -1,5 +1,7 @@
 # Software engineering defense
 
+Open [the VM test record](VM_VALIDATION.md) alongside [the readings](VM_RESULTS.json). Trace one fault from audit mutation through permit removal to restoration. Explain why memory.high returns to max and why the I/O trial needs an explicit scratch-device weight.
+
 **What we can demonstrate.** On a single Linux guest we observe resource use, identify circular waits in an enrolled application and explain when the evidence expires. The system leaves scheduling and recovery to Linux and the application owner. Inference is disconnected.
 
 ## The running architecture
@@ -34,7 +36,7 @@ In the service release, the collector and validator share a process. The health 
 | Why Rust behind a process boundary? | A small dependency-free binary validates ownership and finds cycles iteratively. The adapter handles freshness, bounded input and a one-second timeout. A failed child yields unknown. | Process startup adds cost. Compare against an in-process library before claiming any speed advantage. |
 | Why SQLite? | One host and finite runs need no remote service. Readers use [read-only URI mode](https://www.sqlite.org/uri.html) and query-only connections. Separate stores distinguish samples from events. | No atomic transaction across stores. A local hash chain cannot detect an attacker replacing the entire database and head. |
 | Why a watchdog process? | A separate interpreter checks sample freshness and audit continuity. The supervisor stops collection if a companion exits. | The host remains a common point of failure. Journal recovery after abrupt interruption needs operator review. |
-| Why leave controls disconnected? | [cgroup v2](https://docs.kernel.org/admin-guide/cgroup-v2.html) distinguishes relative CPU share, memory reclaim throttling and device limits. Each requires its own authorization, bounds and recovery. | GP1 supplies no evidence of workload benefit or safe rollback. |
+| Why isolate controls from the demo? | [cgroup v2](https://docs.kernel.org/admin-guide/cgroup-v2.html) distinguishes relative CPU share, memory reclaim throttling and device limits. Each requires its own authorization, bounds and recovery. | Six guest trials verified rollback during expiry and audit failure. Crash recovery and workload benefit remain open. |
 
 ## Service evidence
 

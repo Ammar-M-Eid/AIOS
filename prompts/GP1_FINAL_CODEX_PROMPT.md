@@ -2,7 +2,9 @@
 
 ## Current checkpoint | 26 December 2026
 
-Use [the restart prompt](RESUME.md) and ai-context/STATUS.md before the historical audit below. Work on gp1-ubuntu2610-controls against gp1-final-readiness. Ubuntu 26.10 is the project target. Preserve observer defaults and defer all AI models. Update both prompts and refresh the local Graphify index at every handoff.
+Use [the restart prompt](RESUME.md) and ai-context/STATUS.md before the historical audit below. Work on gp1-ubuntu2610-controls against gp1-final-readiness. Ubuntu 26.10 is the project target. See tools/vmware/README.md and documentation/gp1-final/VM_VALIDATION.md for the isolated control path and evidence. Preserve observer defaults and defer all AI models. Update both prompts and refresh the local Graphify index at every handoff.
+
+Revision 76036bb passed six real control and restoration cases, 24 Python tests and six Rust actuator tests inside VMware. The three standalone detector tests also passed in WSL. Start from PR 3 and verify its current state. Keep guest configuration evidence separate from performance claims.
 
 ## Mission
 

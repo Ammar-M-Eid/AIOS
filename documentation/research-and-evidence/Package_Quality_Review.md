@@ -22,7 +22,7 @@ The SRS is version 2.1 with 52 hierarchical requirement leaves; there is no lega
 
 The whole-product estimate is 133–195 person-days; provisional remaining work from Sprint 5 is 95–160 person-days. Five-person capacity is assumed at 150–210 person-days through the internal 9 May 2027 target. The exact GP2 date and member availability are unconfirmed; 31 May is sensitivity only. No PERT calculation or quantified contingency reserve is claimed.
 
-Technical references support Linux mechanism descriptions and constraints. No local interview/survey results, market-size estimate, Ubuntu 24.04 target benchmark, model-quality result, safe live actuation, or workload-benefit result is claimed. The retained Ubuntu 26.04.1 passive VM sample supports collection/provenance only.
+Technical references support Linux mechanism descriptions and constraints. No local interview/survey results, market-size estimate, Ubuntu 26.10 target benchmark, model-quality result, safe live actuation, or workload-benefit result is claimed. The retained Ubuntu 26.04.1 passive VM sample supports collection/provenance only.
 
 ## Presentation and release validation
 

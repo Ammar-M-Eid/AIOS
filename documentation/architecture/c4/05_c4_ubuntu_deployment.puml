@@ -1,9 +1,9 @@
 @startuml
 !include <C4/C4_Deployment>
-title C4 Deployment Diagram — Proposed Ubuntu 24.04 Single-Host Profile
+title C4 Deployment Diagram — Proposed Ubuntu 26.10 Single-Host Profile
 AddRelTag("dashed", $lineStyle=DashedLine())
 Deployment_Node(host, "Linux host", "Physical or virtual machine") {
-  Deployment_Node(ubuntu, "Ubuntu 24.04", "Linux execution environment") {
+  Deployment_Node(ubuntu, "Ubuntu 26.10", "Linux execution environment") {
     Deployment_Node(systemd, "systemd", "Host service supervisor") {
       Container(collector, "Telemetry Collector", "Python", "Read-only CPU/RAM/I/O sampling")
       Container(inference, "AI Inference Service", "Python · proposed", "Validated generic prediction boundary")

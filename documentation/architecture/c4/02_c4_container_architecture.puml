@@ -4,7 +4,7 @@ title C4 Container Diagram — AIOS Host-local Runtime
 LAYOUT_TOP_DOWN()
 AddRelTag("dashed", $lineStyle=DashedLine())
 Person(viewer, "Human Viewer", "Read-only dashboard access")
-System_Ext(host, "Ubuntu 24.04 host", "procfs · PSI · cgroups v2")
+System_Ext(host, "Ubuntu 26.10 host", "procfs · PSI · cgroups v2")
 System_Boundary(aios, "AIOS software system") {
   Container(dashboard, "Read-only Dashboard API", "Python · FastAPI", "Serves status, recommendation, health, and audit projections. Human access is read-only.")
   ContainerDb(telemetry, "Telemetry & Read-Projection Store", "Proposed local interface", "Local data container")

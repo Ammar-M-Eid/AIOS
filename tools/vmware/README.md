@@ -8,4 +8,6 @@ Use a new disposable x86-64 VMware Workstation guest. The launcher starts a priv
 4. Check the guest version, kernel, AIOS_CONTROL_PASS, both test summaries and AIOS_LAB_PASS in a single fresh serial file. Run `python3 tools/vmware/results.py aios-serial.log`. Compare with [the recorded run](../../documentation/gp1-final/VM_VALIDATION.md). A missing marker, failed test or unreadable result requires investigation. Do not infer success from shutdown.
 5. Keep failed runs separate. Use a fresh folder and disk for another trial. If the guest hangs, stop only that disposable VM and discard its state. Never transplant its delegation or IOCost configuration to the host.
 
+Hosted CI runs `python3 -B -m unittest tools.vmware.test_results` to compare the sanitized serial excerpt with VM_RESULTS.json and reject malformed cases. It does not operate VMware.
+
 The input is an explicit, short-lived proposal against a sleeping process. The suite checks kernel state and restoration. Weight fairness, memory pressure relief, throughput and model inference require separate experiments.

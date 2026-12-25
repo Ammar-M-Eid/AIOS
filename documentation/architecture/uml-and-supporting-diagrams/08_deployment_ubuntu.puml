@@ -1,11 +1,11 @@
 @startuml
-title UML Deployment Diagram — Proposed Ubuntu 24.04 Host
+title UML Deployment Diagram — Proposed Ubuntu 26.10 Host
 top to bottom direction
 skinparam shadowing false
 skinparam defaultFontName Arial
 skinparam defaultFontSize 15
 actor "Sysadmin / SRE" as Admin
-node "Ubuntu 24.04 Linux host" <<device>> {
+node "Ubuntu 26.10 Linux host" <<device>> {
   node "systemd-managed services" <<executionEnvironment>> {
     artifact "Telemetry Collector\nPython process" as Collector
     artifact "AI Inference Service\nPython process · model TBD" as Inference

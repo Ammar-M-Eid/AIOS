@@ -1,5 +1,7 @@
 # AIOS project documentation
 
+Use [the current engineering package](gp1-final/READINESS.md) for the Ubuntu 26.10 release. Earlier plans, passive captures and the November midterm slides are historical. Keep the original university templates private.
+
 This folder is the curated software-engineering documentation set for the AIOS graduation project. It was reviewed against the project workspace on **19 November 2026**. It contains the current deliverables and diagram sources/exports; superseded presentations, temporary QA renders, course source files, and the large working-directory ZIP archives are intentionally omitted.
 
 ## Read first
@@ -28,7 +30,7 @@ This folder is the curated software-engineering documentation set for the AIOS g
 
 ## Status and evidence limits
 
-AIOS is documented as a **proposed** Linux user-space optimizer for CPU, RAM, and I/O pressure. The diagrams, interfaces, schemas, safety gates, and actuation paths are design artifacts; they do not prove a deployed integrated product, Ubuntu 24.04 validation, model accuracy, safe live actuation, or workload improvements. The collector capture in the source workspace demonstrates passive collection/provenance only. The project defaults to `OBSERVE_ONLY`; any target-host write requires separate capability, policy, authorization, and safety validation.
+AIOS is documented as a **proposed** Linux user-space optimizer for CPU, RAM, and I/O pressure. The diagrams, interfaces, schemas, safety gates, and actuation paths are design artifacts; they do not prove a deployed integrated product, Ubuntu 26.10 validation, model accuracy, safe live actuation, or workload improvements. The collector capture in the source workspace demonstrates passive collection/provenance only. The project defaults to `OBSERVE_ONLY`; any target-host write requires separate capability, policy, authorization, and safety validation.
 
 The estimate and capacity figures are planning assumptions, not measured team velocity or approved commitments. Review their assumptions and date scenarios in the estimate document before using them as a baseline. The research paper is a draft and should not be cited as a published result.
 

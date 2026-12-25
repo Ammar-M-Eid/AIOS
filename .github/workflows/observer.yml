@@ -11,6 +11,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - run: python3 -B -m unittest tools.vmware.test_results
       - run: cargo test --locked --offline
       - run: cargo build --release --locked --offline
       - run: install -m 755 target/release/deadlock gp1_demo/deadlock

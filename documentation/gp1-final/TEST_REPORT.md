@@ -2,7 +2,7 @@
 Engineering build 23b6a4f. Local execution on Ubuntu 26.04.1 WSL2, kernel 6.18.33.1-microsoft-standard-WSL2, Python 3.14.4 and Rust 1.100.1. The Linux service ran under an unprivileged account. The Rust builds used x86_64-unknown-linux-musl and rust-lld locally. The CI workflow also builds with the native Ubuntu toolchain.
 
 ## 1. Result and decision
-All 24 Python tests, three Rust deadlock tests and six Rust actuator tests passed in the recorded local runs. These 33 checks include three benchmark utility tests. They do not establish model quality. The service passed two additional live demonstration sessions. The evidence supports a read-only demonstration and software review. Live cgroup behavior remains unqualified.
+All 24 Python tests, three Rust deadlock tests and six Rust actuator tests passed in the recorded local runs. These 33 checks include three benchmark utility tests. They do not establish model quality. The service passed two additional live demonstration sessions. The evidence supports a read-only demonstration and software review. The later Ubuntu 26.10 experiment separately verified the three control files and both recovery paths.
 
 ## 2. Live observations
 Session A. Run tools/defense.ps1 -Cycle -Seconds 45 -Port 18767. The enrolled process starts two threads. Each holds one mutex and blocks acquiring the other. The observer reads the guest's procfs counters while the application publishes its wait edges. The Rust detector reported a cycle in 41 of 45 frames. The last frame was unknown after publication stopped. The chain verified and no permit was present. Repeated frames describe one event.
@@ -27,4 +27,17 @@ Deployment. The systemd unit was inspected with systemd-analyze verify. The init
 ## 4. Evidence and remaining work
 See TEST_OUTPUT.txt for the local test names and outcomes. See .github/workflows/observer.yml for the native build commands and both timed sessions. The previous MEASUREMENT.json covers one ten-sample observer-only run. It excludes the browser and Rust analyzer. It cannot be used as a bound on full-service overhead.
 
-Before controller qualification, obtain a disposable delegated guest, identify its owner and device, agree per-resource bounds and a rollback procedure, and record the prior state. Review one resource at a time. Verify actual readback, recovery, independent stop conditions and workload impact. Retain failures and inconclusive outcomes. No production deployment or performance guarantee is implied.
+For any wider qualification repeat on the intended device with approved bounds and a measured workload. Review crashes and competing writes separately. Retain failures and inconclusive outcomes. No production deployment or performance guarantee is implied.
+
+## 5. Ubuntu 26.10 VMware confirmation
+Revision 76036bb passed six real cgroup trials, 24 Python checks and six actuator unit tests. The Python suite exercised the Rust detector. Its three standalone unit tests are counted separately on WSL. See VM_VALIDATION.pdf for the fixture and earlier failures. The measured times below come from VM_RESULTS.json.
+
+    Control      Trigger Before    Applied Restored  Total ms    Lag ms
+    cpu.weight   expiry     100        150      100    2010.6         -
+    cpu.weight   audit      100        150      100     307.4       0.2
+    memory.high  expiry     max  134217728      max    1989.1         -
+    memory.high  audit      max  134217728      max     407.6      76.7
+    io.weight    expiry     100        150      100    1999.0         -
+    io.weight    audit      100        150      100     314.2      25.6
+
+Total runs from observed application to observed restoration and journal clearance. Lag starts at detected revocation. Polling resolution is approximately 25 ms.

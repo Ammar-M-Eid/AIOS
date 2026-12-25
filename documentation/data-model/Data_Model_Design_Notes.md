@@ -4,7 +4,7 @@
 
 This package makes the data design reviewable while keeping the interface unapproved. It supports the proposed product flow across CPU, RAM, and I/O: observe, validate, predict, decide, recommend, and—only after independent host-local safety gates—attempt a bounded control on a preconfigured approved cgroup. `OBSERVE_ONLY` remains the default. The dashboard projection is read-only.
 
-The relational structures are candidates derived from the existing telemetry/interface draft, the retained passive JSONL capture, the SRS and resource-control scope. The collector capture is from an Ubuntu 26.04.1 VMware guest and contains only passive observations; it does not demonstrate inference, decisions, action, or target Ubuntu 24.04 behavior.
+The relational structures are candidates derived from the existing telemetry/interface draft, the retained passive JSONL capture, the SRS and resource-control scope. The collector capture is from an Ubuntu 26.04.1 VMware guest and contains only passive observations; it does not demonstrate inference, decisions, action, or target Ubuntu 26.10 behavior.
 
 ## Store boundaries and relationships
 
@@ -40,7 +40,7 @@ The relational structures are candidates derived from the existing telemetry/int
 4. Set retention duration, database/WAL size caps, cleanup behavior, disk-full behavior, and sample cadence using target-host measurements.
 5. Decide whether per-device telemetry is required and extend collection only after interface review; the retained collector currently records aggregate disk counters.
 6. Define audit event taxonomy and canonical hash input; test chain recovery, process crash behavior, rotation, external head anchoring, and restricted file access.
-7. Validate schema/API agreement on Ubuntu 24.04 and verify every null/status/reset/permission path. The current guest capture does not satisfy this target validation.
+7. Validate schema/API agreement on Ubuntu 26.10 and verify every null/status/reset/permission path. The current guest capture does not satisfy this target validation.
 
 ## References to project evidence
 

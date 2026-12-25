@@ -40,6 +40,13 @@ for path in paths:
             nodes[node["id"]] = node
         edges.extend(graph["edges"])
 
+# Preserve unresolved imports as references, without asserting local definitions.
+for edge in edges:
+    for key in ("source", "target"):
+        ref = edge[key]
+        nodes.setdefault(ref, dict(id=ref, label=ref, file_type="unresolved",
+                                   source_file="", source_location=""))
+
 sources = paths
 known = {p.resolve(): p.as_posix() for p in sources}
 links = []

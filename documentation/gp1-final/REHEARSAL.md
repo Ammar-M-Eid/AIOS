@@ -1,13 +1,15 @@
 # Defense storyboard and rehearsal
 
+Ubuntu 26.10 is the project target. In an isolated VMware guest the Rust actuator changed and restored cpu.weight, memory.high and per-device io.weight. All six trials passed, including one watchdog fault per resource. The normal service stays read-only. AI integration is deferred. See [guest evidence](VM_VALIDATION.md).
+
 ## Service release 23b6a4f
 
-The live defense launcher runs separate collector, watchdog and HTTP processes. Nine Rust and 24 Python tests passed locally. Two finite Linux runs demonstrated a real blocking cycle and ordinary locking. The separate Rust actuator was exercised on temporary files and sockets only. Inference remains disconnected. See the operating guide, test report and SPMP in documentation/gp1-final. Use the service launcher for the defense. Earlier observer counts describe previous builds.
+The live defense launcher runs separate collector, watchdog and HTTP processes. Nine Rust and 24 Python tests passed locally. Two finite Linux runs demonstrated a real blocking cycle and ordinary locking. At that earlier milestone the actuator used files and sockets. Inference remains disconnected. See the operating guide, test report and SPMP in documentation/gp1-final. Use the service launcher for the defense. Earlier observer counts describe previous builds.
 
 
 Use the [six-minute engineering demonstration](SOFTWARE_DEFENSE.md) across the design and demo segments below.
 
-Working storyboard for the final template. The original university PPTX was unavailable. Transfer these ideas into its required layouts after obtaining it. Confirm slide count and branding. Presenter assignments below are roles only, pending team agreement.
+Working storyboard for the final template. The private 22-slide university template was reviewed. Map this storyboard into the supplied layouts and retain university branding. Presenter assignments below are roles only, pending team agreement.
 
 ## Proposed 30-minute run
 
@@ -58,7 +60,7 @@ Use the [slide content source](../presentation/AIOS_Software_Engineering_Slide_C
 
 **What does PSI measure?** Time tasks are stalled due to resource contention, aggregated over a window. A current PSI average is an observation. A forecast needs a future target and causal inputs.
 
-**What is implemented?** The service runs a collector, watchdog and dashboard as separate processes. The independent lab adapter is disconnected. Rust detects circular waits for enrolled mutexes. It ran on Ubuntu 26.04.1 WSL2. Target-host integration and model performance remain unverified.
+**What is implemented?** The service runs a collector, watchdog and dashboard as separate processes. The independent lab adapter is disconnected. Rust detects circular waits for enrolled mutexes. It ran on Ubuntu 26.04.1 WSL2. Show VM_RESULTS.json for the Ubuntu 26.10 kernel trials. Workload benefit and model performance remain unknown.
 
 **How do you establish a deadlock?** Trace each waiting thread to the owner of its exclusive blocking mutex. In the bounded fixture, each of two threads holds the lock the other needs. Show both edges under Mutex evidence and explain the unknown state after expiry. High CPU or I/O pressure alone does not establish a deadlock.
 
