@@ -48,7 +48,7 @@ def archive(entries):
     return data
 
 
-def build(src, output, rust_tests, release, stage, study=False):
+def build(src, output, rust_tests, release, stage, study=False, reclaim=False):
     if output.exists():
         raise FileExistsError(output)
     grub = stage / "boot/grub"
@@ -61,6 +61,10 @@ menuentry "AIOS lab (no installation)" {
     initrd /initrd /lab.cpio
 }
 """
+    if reclaim:
+        if not study:
+            raise ValueError("reclaim requires an explicit study")
+        config = config.replace(" aios.study ", " aios.study aios.reclaim ")
     if not study:
         config = config.replace(" aios.study ", " ")
     (grub / "grub.cfg").write_text(config)
@@ -150,6 +154,7 @@ if __name__ == "__main__":
     for name in ("extracted", "output", "rust_tests", "release"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--study", action="store_true", help="include bounded guest workloads")
+    parser.add_argument("--reclaim", action="store_true", help="separate memory-only working set challenge")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as folder:
-        build(args.extracted, args.output, args.rust_tests, args.release, Path(folder), args.study)
+        build(args.extracted, args.output, args.rust_tests, args.release, Path(folder), args.study, args.reclaim)

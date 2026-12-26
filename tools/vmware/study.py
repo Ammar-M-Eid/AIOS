@@ -36,6 +36,7 @@ def worker(group, role, resource, pipe, commands, disk, uid, gid):
     size = 4096 if role == "front" else 65536
     buf = mmap.mmap(-1, size)
     data = bytes(256 * 1024)
+    repeat = 3 if "aios.reclaim" in Path("/proc/cmdline").read_text().split() else 1
     if resource == "memory":
         resident = bytearray((32 if role == "front" else 96) * MIB)
         chunk = bytes(4 * MIB)
@@ -48,10 +49,12 @@ def worker(group, role, resource, pipe, commands, disk, uid, gid):
         elif resource == "memory":
             if role == "front":
                 # Read and checksum a rotating 96 MiB file-cache working set.
-                with mmap.mmap(-1, 4 * MIB) as work:
-                    if os.preadv(disk, [work], (i % 24) * len(work)) != len(work):
-                        raise IOError("short page-cache read")
-                    hashlib.sha256(work).digest()
+                for part in range(repeat):
+                    slot = (i * repeat + part) % 24
+                    with mmap.mmap(-1, 4 * MIB) as work:
+                        if os.preadv(disk, [work], slot * len(work)) != len(work):
+                            raise OSError("short page-cache read")
+                        hashlib.sha256(work).digest()
             else:
                 offset = (i % 24) * len(chunk)
                 resident[offset : offset + len(chunk)] = chunk
@@ -451,7 +454,11 @@ def suite(lab):
     print("AIOS_MATCHED", seed, flush=True)
     rng = random.Random(seed)
     errors = []
-    for resource in rng.sample(["cpu", "memory", "io"], 3):
+    resources = rng.sample(["cpu", "memory", "io"], 3)
+    if "aios.reclaim" in Path("/proc/cmdline").read_text().split():
+        print("AIOS_RECLAIM_CHECK", flush=True)
+        resources = ["memory"]
+    for resource in resources:
         plans = [(0, "solo"), (0, "delay")]
         for block in range(1, 4):
             plans.extend((block, arm) for arm in rng.sample("ABCD", 4))
