@@ -1,5 +1,7 @@
 # Research and evidence index
 
+[Current comparison and reproducible measurements](../../research/README.md) cover CPU and device pressure, mutex cycles and recovery.
+
 This folder records what the project has researched, measured, and reviewed. It distinguishes published sources and passive collection evidence from proposed architecture and unvalidated hypotheses.
 
 ## Current review and evidence records
