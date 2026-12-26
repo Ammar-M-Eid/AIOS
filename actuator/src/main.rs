@@ -171,6 +171,7 @@ impl Target {
         let mut s = status.split_whitespace();
         check(s.next() == Some(run), "wrong watchdog run")?;
         let stamp = s.next().ok_or("no permit")?.parse::<u64>()?;
+        check(s.next().is_none(), "unexpected permit fields")?;
         check(
             monotonic()?
                 .checked_sub(stamp)

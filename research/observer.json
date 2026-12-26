@@ -1,0 +1,55 @@
+{
+  "runs": [
+    {
+      "kernel": "6.18.33.1-microsoft-standard-WSL2",
+      "python": "3.14.4",
+      "samples": 10,
+      "elapsed_s": 9.771,
+      "mean_pct_one_cpu": 1.428,
+      "peak_rss_kib": 27936,
+      "sqlite_bytes": 49152,
+      "scope": "observer only, own PID, no lock publisher or browser"
+    },
+    {
+      "kernel": "6.18.33.1-microsoft-standard-WSL2",
+      "python": "3.14.4",
+      "samples": 10,
+      "elapsed_s": 9.664,
+      "mean_pct_one_cpu": 1.138,
+      "peak_rss_kib": 27860,
+      "sqlite_bytes": 45056,
+      "scope": "observer only, own PID, no lock publisher or browser"
+    },
+    {
+      "kernel": "6.18.33.1-microsoft-standard-WSL2",
+      "python": "3.14.4",
+      "samples": 10,
+      "elapsed_s": 9.667,
+      "mean_pct_one_cpu": 1.114,
+      "peak_rss_kib": 28148,
+      "sqlite_bytes": 49152,
+      "scope": "observer only, own PID, no lock publisher or browser"
+    },
+    {
+      "kernel": "6.18.33.1-microsoft-standard-WSL2",
+      "python": "3.14.4",
+      "samples": 10,
+      "elapsed_s": 9.179,
+      "mean_pct_one_cpu": 1.094,
+      "peak_rss_kib": 27912,
+      "sqlite_bytes": 49152,
+      "scope": "observer only, own PID, no lock publisher or browser"
+    },
+    {
+      "kernel": "6.18.33.1-microsoft-standard-WSL2",
+      "python": "3.14.4",
+      "samples": 10,
+      "elapsed_s": 9.181,
+      "mean_pct_one_cpu": 1.045,
+      "peak_rss_kib": 27980,
+      "sqlite_bytes": 45056,
+      "scope": "observer only, own PID, no lock publisher or browser"
+    }
+  ],
+  "median_pct_one_cpu": 1.114
+}

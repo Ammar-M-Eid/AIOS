@@ -1,0 +1,200 @@
+[
+  {
+    "resource": "cpu",
+    "metric": "cpu_busy_pct",
+    "baseline": {
+      "control_n": 30,
+      "stall_n": 30,
+      "control": 4.975,
+      "stall": 4.9875,
+      "rank_auc": 0.5556
+    },
+    "load": {
+      "control_n": 67,
+      "stall_n": 67,
+      "control": 100.0,
+      "stall": 100.0,
+      "rank_auc": 0.5
+    },
+    "early": {
+      "control_n": 23,
+      "stall_n": 23,
+      "control": 100.0,
+      "stall": 100.0,
+      "rank_auc": 0.5
+    },
+    "late": {
+      "control_n": 38,
+      "stall_n": 38,
+      "control": 100.0,
+      "stall": 100.0,
+      "rank_auc": 0.5
+    }
+  },
+  {
+    "resource": "cpu",
+    "metric": "psi_some_avg10",
+    "baseline": {
+      "control_n": 30,
+      "stall_n": 30,
+      "control": 1.83,
+      "stall": 5.045,
+      "rank_auc": 0.7989
+    },
+    "load": {
+      "control_n": 67,
+      "stall_n": 67,
+      "control": 93.6,
+      "stall": 95.17,
+      "rank_auc": 0.6164
+    },
+    "early": {
+      "control_n": 23,
+      "stall_n": 23,
+      "control": 66.38,
+      "stall": 66.77,
+      "rank_auc": 0.5274
+    },
+    "late": {
+      "control_n": 38,
+      "stall_n": 38,
+      "control": 95.1,
+      "stall": 97.51,
+      "rank_auc": 0.8123
+    }
+  },
+  {
+    "resource": "cpu",
+    "metric": "psi_some_delta_pct",
+    "baseline": {
+      "control_n": 30,
+      "stall_n": 30,
+      "control": 0.0802,
+      "stall": 0.2595,
+      "rank_auc": 0.7156
+    },
+    "load": {
+      "control_n": 67,
+      "stall_n": 67,
+      "control": 97.0293,
+      "stall": 99.5161,
+      "rank_auc": 0.7144
+    },
+    "early": {
+      "control_n": 23,
+      "stall_n": 23,
+      "control": 98.0524,
+      "stall": 99.5316,
+      "rank_auc": 0.6484
+    },
+    "late": {
+      "control_n": 38,
+      "stall_n": 38,
+      "control": 96.9022,
+      "stall": 99.484,
+      "rank_auc": 0.7542
+    },
+    "load_over_100": 5,
+    "load_max": 100.04029,
+    "capped_load_auc": 0.7149
+  },
+  {
+    "resource": "io",
+    "metric": "cpu_busy_pct",
+    "baseline": {
+      "control_n": 33,
+      "stall_n": 32,
+      "control": 1.515,
+      "stall": 3.125,
+      "rank_auc": 0.6056
+    },
+    "load": {
+      "control_n": 68,
+      "stall_n": 66,
+      "control": 2.0,
+      "stall": 4.401,
+      "rank_auc": 0.7907
+    },
+    "early": {
+      "control_n": 23,
+      "stall_n": 23,
+      "control": 2.0,
+      "stall": 4.478,
+      "rank_auc": 0.7987
+    },
+    "late": {
+      "control_n": 38,
+      "stall_n": 38,
+      "control": 2.0,
+      "stall": 3.941,
+      "rank_auc": 0.7548
+    }
+  },
+  {
+    "resource": "io",
+    "metric": "psi_some_avg10",
+    "baseline": {
+      "control_n": 33,
+      "stall_n": 32,
+      "control": 0.01,
+      "stall": 1.235,
+      "rank_auc": 1.0
+    },
+    "load": {
+      "control_n": 68,
+      "stall_n": 66,
+      "control": 42.6,
+      "stall": 73.345,
+      "rank_auc": 0.754
+    },
+    "early": {
+      "control_n": 23,
+      "stall_n": 23,
+      "control": 64.01,
+      "stall": 45.27,
+      "rank_auc": 0.2609
+    },
+    "late": {
+      "control_n": 38,
+      "stall_n": 38,
+      "control": 30.35,
+      "stall": 81.21,
+      "rank_auc": 1.0
+    }
+  },
+  {
+    "resource": "io",
+    "metric": "psi_some_delta_pct",
+    "baseline": {
+      "control_n": 33,
+      "stall_n": 32,
+      "control": 0.0,
+      "stall": 0.0,
+      "rank_auc": 0.5109
+    },
+    "load": {
+      "control_n": 68,
+      "stall_n": 66,
+      "control": 74.4951,
+      "stall": 82.6938,
+      "rank_auc": 0.5907
+    },
+    "early": {
+      "control_n": 23,
+      "stall_n": 23,
+      "control": 92.5361,
+      "stall": 76.5031,
+      "rank_auc": 0.2079
+    },
+    "late": {
+      "control_n": 38,
+      "stall_n": 38,
+      "control": 13.2805,
+      "stall": 87.5697,
+      "rank_auc": 0.7825
+    },
+    "load_over_100": 4,
+    "load_max": 100.20088,
+    "capped_load_auc": 0.5904
+  }
+]

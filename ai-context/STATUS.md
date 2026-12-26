@@ -1,6 +1,12 @@
 # Status
 
-PR 3 merged at 7852836. Continue on gp1-defense-evidence or its merged successor on gp1-final-readiness. Read [the defense checklist](../documentation/gp1-final/SUBMISSION.md) and [experiment record](../documentation/gp1-final/DATA_EVIDENCE.md). The private Defense-Review folder beside the checkout holds the editable final-template deck, notes and PDF. The deck passed a 22-page render review. The unprivileged WSL rehearsal passed 26 Python checks and both live cases. Three guest evidence checks passed separately. Six private archive hashes matched. Four complete trials yielded 501 samples and two incomplete memory runs remain excluded.
+## Research checkpoint
+
+PR 5 merged at 851f71a. Start from research-evaluation or its merged successor on gp1-final-readiness. Check the branch PR and CI. Read [the research index](../research/README.md), [software review](../research/SOFTWARE_REVIEW.md) and [next experiment](../research/PROTOCOL.md). The detector matched 775 synthetic graphs. One pair per resource limits the CPU and I/O pilot. Keep the two incomplete memory recordings excluded. Recheck the stricter watchdog permit parser in a future approved Ubuntu 26.10 guest. Local checks passed 29 Python discovery tests, three evidence tests and seven Rust actuator cases. Keep the next handoff current in both prompts, STATUS and Graphify.
+
+## Earlier defense checkpoint
+
+PR 3 merged at 7852836. The defense branch merged through PR 5. Read [the defense checklist](../documentation/gp1-final/SUBMISSION.md) and [experiment record](../documentation/gp1-final/DATA_EVIDENCE.md). The private Defense-Review folder beside the checkout holds the editable final-template deck, notes and PDF. The deck passed a 22-page render review. The unprivileged WSL rehearsal passed 26 Python checks and both live cases. Three guest evidence checks passed separately. Six private archive hashes matched. Four complete trials yielded 501 samples and two incomplete memory runs remain excluded.
 
 Next confirm names, contributions, presentation date, Q&A time and approved scope with the team. Rehearse together on the presentation machine. The private template and archives stay off GitHub. Keep the normal service in observation mode. Defer AI models.
 

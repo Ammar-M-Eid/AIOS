@@ -1,5 +1,7 @@
 # AIOS
 
+[Research results and software review](research/README.md) compare archived pressure trials, the Rust detector and isolated rollback with published work.
+
 [GP1 submission checklist and presentation timings](documentation/gp1-final/SUBMISSION.md) include the final-template rehearsal plan and links to the five-section report, test evidence and read-only demo.
 
 Ubuntu 26.10 is the project target. In an isolated VMware guest the Rust actuator changed and restored cpu.weight, memory.high and per-device io.weight. All six trials passed, including one watchdog fault per resource. The normal service stays read-only. AI integration is deferred.

@@ -63,3 +63,10 @@ class InventoryTests(unittest.TestCase):
                     self.assertEqual((row["rows"], row["gaps_over_1_5_s"]), (2, 1))
             archive.write_bytes(b"changed")
             self.assertFalse(validate(manifest, inspect=True)[0]["hash_ok"])
+
+    def test_missing_archive_with_null_digest_is_never_verified(self):
+        with tempfile.TemporaryDirectory() as folder:
+            manifest = Path(folder) / "manifest.json"
+            trial = dict(archive="missing.zip", sha256=None, status="complete")
+            manifest.write_text(json.dumps({"schema": 1, "trials": [trial]}))
+            self.assertFalse(validate(manifest)[0]["hash_ok"])

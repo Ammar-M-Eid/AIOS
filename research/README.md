@@ -1,0 +1,38 @@
+# AIOS research and engineering review
+
+[Download the nine-page research report](AIOS-Research.pdf)
+
+**Keep the Rust cycle detector for enrolled locks. Use Linux pressure readings to explain resource contention. Require a measured application slowdown before recommending a resource change.** That last gate is a proposal for the next study. The daily service runs in observation mode.
+
+This review starts at [the defense revision](https://github.com/Ammar-M-Eid/AIOS/tree/1267e80). The experiments use archived trials, synthetic lock graphs and a read-only observer. Ubuntu 26.10 remains the deployment target. The timings for the detector and observer come from WSL2.
+
+| Question | Result | Decision |
+|---|---|---|
+| Does the detector find the expected cycles? | Agreement with an independent graph library on 775 of 775 snapshots. | Keep the specialized implementation for one blocking wait per thread. |
+| Which sensor detects a stall? | Both CPU trials reached 100% busy. The two I/O runs already differed before load. | Use short and smoothed readings for diagnosis. A universal threshold would be premature. |
+| What did the VM control trials establish? | Six changes restored the original settings. The target slept. | Preserve rollback checks. Measure application latency and throughput separately. |
+| How expensive is observation? | Five fresh launches used a median of 1.114% of one CPU. | Measure the full service under the intended workload before setting an overhead budget. |
+
+## Evidence
+
+- [Published results and AIOS measurements](COMPARISON.md) explains where a numerical comparison is meaningful.
+- [Software review against engineering books and primary documentation](SOFTWARE_REVIEW.md) traces findings to implementation files, regression tests and unresolved risks.
+- [Next experiment](PROTOCOL.md) specifies the comparison groups, workload outcomes and stopping rules.
+- [Reading list](SOURCES.md) links each source to the decision it informs.
+- [Earlier research inventory](../documentation/research-and-evidence/README.md) contains the original source register and semester artifacts.
+
+## Reproduce the measurements
+
+Run commands from the Git root. Use an ordinary Linux account and build the detector using [the existing instructions](../gp1_demo/README.md). Install NetworkX 3.7 in an isolated research environment for the graph comparison only. The graph runner expects the Linux executable at gp1_demo/deadlock. Timing includes process creation. Keep the raw archives on the owner's machine.
+
+```sh
+python3 -B -m research.graphs
+python3 -B -m research.observer
+python3 -B -m research.audit
+python3 -B -m research.pressure /path/to/private/manifest.json
+python3 -B -m unittest discover -s tests -p test_research.py
+python3 -B -m unittest discover -s tests -p test_inventory.py
+python3 -B -m unittest tools.vmware.test_results
+```
+
+The scripts print JSON. Compare output to [graphs](graphs.json), [observer](observer.json) and [pressure](pressure.json). Timing varies across runs. The pressure reader requires a trusted schema 1 collector manifest and checks digests and archive structure first. The private pilot ran on Windows with the standard Python library. It emits aggregate values only. Its time windows are specific to this protocol. A new capture schedule needs a separate analysis plan.
