@@ -1,0 +1,25 @@
+# Ubuntu 26.10 control and rollback
+26 December 2026 | AIOS GP1 | Revision 76036bb | VMware Workstation
+
+Six of six trials passed. The kernel returned the requested value and then the original value in every trial. The Rust actuator recorded verification and restoration and cleared the pending journal each time. The independent watchdog withdrew all three faulted permits before lease expiry.
+
+## Kernel readings
+    Control      Trigger Before    Applied Restored  Total ms    Lag ms
+    cpu.weight   expiry     100        150      100    2010.6         -
+    cpu.weight   audit      100        150      100     307.4       0.2
+    memory.high  expiry     max  134217728      max    1989.1         -
+    memory.high  audit      max  134217728      max     407.6      76.7
+    io.weight    expiry     100        150      100    1999.0         -
+    io.weight    audit      100        150      100     314.2      25.6
+
+Total measures time from first observed application to observed restoration with the pending journal cleared. Lag starts at observed permit removal. The harness polls about every 25 ms. Both transitions can occur between polls. A small lag can mean both states were visible at the same poll. These single observations cannot establish worst-case latency.
+
+## Method and interpretation
+The live guest ran Linux 7.3.0-9-generic, systemd 261.3 and Python 3.14.8 with two vCPUs, 3072 MiB RAM, loopback only and a 512 MiB scratch disk. The helper CD used a cached extraction of the local desktop ISO and Linux musl binaries. The operating system ran without persistence.
+
+For each trial the fixture placed one sleep process in a new delegated cgroup. The collector accepted a fresh explicit proposal. A separate non-root Rust process verified identity and applied the setting. The normal lease lasted two seconds. For audit trials the harness changed one event in a disposable database after readback. The watchdog detected the broken chain and revoked the permit. The actor restored early.
+
+CPU and I/O weights express relative shares. The I/O fixture enabled IOCost on device 8:0 and established an explicit weight of 100. The memory threshold is 128 MiB in bytes. Restoring max removes that threshold. No stress load, throughput measurement, crash test or model inference was involved.
+
+## Reproduction and failure history
+The first boot lacked HOME for numeric accounts and the kernel rejected device weights with IOCost disabled. The next passed the six controls but omitted two Python utility imports. The corrected run passed both suites. Unrelated SSSD socket dependencies failed during live boot. Shutdown reported busy mounts after the final pass marker and the VM powered off. See tools/vmware/README.md, VM_RESULTS.json and TEST_OUTPUT.txt. Kernel reference at https://docs.kernel.org/admin-guide/cgroup-v2.html

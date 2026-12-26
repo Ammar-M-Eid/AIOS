@@ -1,5 +1,7 @@
 # Dataset and experiment evidence
 
+The [Ubuntu 26.10 VM trials](VM_VALIDATION.md) measure control behavior. They supply no model labels or additional training, validation or test rows.
+
 ## Inventory
 
 | Source | Evidence available | Gaps |

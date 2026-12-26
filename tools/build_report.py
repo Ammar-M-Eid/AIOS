@@ -17,15 +17,22 @@ def build(name="REPORT"):
                              leading=14, spaceAfter=6, allowWidows=0, allowOrphans=0))
     styles.add(ParagraphStyle("ReportHeading", fontName="Times-Bold", fontSize=16,
                              leading=20, spaceBefore=15, spaceAfter=8, keepWithNext=True))
+    if name == "VM_VALIDATION":
+        styles["ReportBody"].fontSize = 11
+        styles["ReportBody"].leading = 13
+        styles["ReportHeading"].spaceBefore = 9
     styles.add(ParagraphStyle("Flow", fontName="Courier", fontSize=9, leading=11,
-                             leftIndent=8, spaceAfter=8))
+                             leftIndent=8, spaceAfter=2))
     doc = SimpleDocTemplate(str(FOLDER / (name + ".pdf")), pagesize=(612, 792),
                             leftMargin=72, rightMargin=72, topMargin=65, bottomMargin=65,
                             title="AIOS GP1 " + name.replace("_"," "))
+    from reportlab.platypus import PageBreak
     story = []
     for line in (FOLDER / (name + ".md")).read_text(encoding="utf-8").splitlines():
         if not line.strip():
             continue
+        if name == "TEST_REPORT" and line.startswith("## 5. "):
+            story.append(PageBreak())
         if line.startswith("# "):
             story.append(Paragraph(html.escape(line[2:]), styles["Title"]))
         elif line.startswith("## "):
@@ -51,5 +58,5 @@ def build(name="REPORT"):
 
 
 if __name__ == "__main__":
-    for name in ("REPORT", "SPMP", "TEST_REPORT", "OPERATIONS"):
+    for name in ("REPORT", "SPMP", "TEST_REPORT", "OPERATIONS", "VM_VALIDATION"):
         build(name)

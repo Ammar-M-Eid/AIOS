@@ -1,0 +1,13 @@
+# Reproduce the Ubuntu 26.10 control trials
+
+Use a new disposable x86-64 VMware Workstation guest. The launcher starts a privileged fixture and powers off automatically even on failure. Never attach an existing disk, network adapter, shared folder or physical device. Keep the serial log private. No installer or persistent Ubuntu root is needed.
+
+1. From a clean Linux checkout with Python 3.14, xorriso, Cargo, Rust and locked dependencies available, run `sh tools/vmware/build.sh /path/to/ubuntu-26.10-desktop-amd64.iso /new/lab/launcher.iso`. Use a local ISO. The script checks equality with the tested image by SHA-256. Verify publisher authenticity independently. Use LF shell scripts. This native build recipe is an alternative to the cached extraction and static musl binaries used for the recorded run.
+2. In that fresh lab folder use VMware's virtual disk manager with `vmware-vdiskmanager -c -s 512MB -a lsilogic -t 0 scratch.vmdk`. The template connects this blank disk over SATA. Copy controls.vmx.template as controls.vmx and replace UBUNTU_ISO with the absolute desktop ISO path. Keep both CDs connected at power-on. Inspect hardware before startup.
+3. Run `vmrun -T ws start /path/to/controls.vmx nogui`. Wait for shutdown. The BIOS launcher uses the same kernel and initramfs plus a temporary overlay. Cloud init, the serial login and ldconfig service are masked for the live test. The service delegates CPU, memory and I/O. Root prepares the leaf, enables IOCost for the scratch disk and assigns only the selected knob to UID 61002. UID 61001 runs policy and watchdog. Group 61003 permits socket access and permit reads.
+4. Check the guest version, kernel, AIOS_CONTROL_PASS, both test summaries and AIOS_LAB_PASS in a single fresh serial file. Run `python3 tools/vmware/results.py aios-serial.log`. Compare with [the recorded run](../../documentation/gp1-final/VM_VALIDATION.md). A missing marker, failed test or unreadable result requires investigation. Do not infer success from shutdown.
+5. Keep failed runs separate. Use a fresh folder and disk for another trial. If the guest hangs, stop only that disposable VM and discard its state. Never transplant its delegation or IOCost configuration to the host.
+
+Hosted CI runs `python3 -B -m unittest tools.vmware.test_results` to compare the sanitized serial excerpt with VM_RESULTS.json and reject malformed cases. It does not operate VMware.
+
+The input is an explicit, short-lived proposal against a sleeping process. The suite checks kernel state and restoration. Weight fairness, memory pressure relief, throughput and model inference require separate experiments.

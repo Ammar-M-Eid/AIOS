@@ -2,7 +2,7 @@
 
 Draft for team review | CSE493 / AIE493 | 2026–2027
 
-This report describes the proposed AIOS Linux user-space resource optimizer and the evidence available on 24 December 2026. Build 23b6a4f runs a Linux collector, independent watchdog, dashboard and Rust mutex detector. The separate resource-control adapter has passed file-backed tests. Target Ubuntu 24.04 validation, model evaluation and controlled actuation remain open. The team must confirm the approved GP1 scope and review this draft against the original course form before submission.
+This report describes the proposed AIOS Linux user-space resource optimizer and the evidence available on 26 December 2026. Build 23b6a4f runs a Linux collector, independent watchdog, dashboard and Rust mutex detector. The separate actuator passed six kernel control and rollback trials on Ubuntu 26.10. Models remain deferred. The team must confirm the approved GP1 scope and review this draft against the original course form before submission.
 
 ## 1. Requirements listing and analysis
 
@@ -40,7 +40,7 @@ Figure: documentation/gp1-final/LIVE.png | Figure 3. Live observation of two thr
 
 In a 45-frame Linux session, 41 frames showed the same circular wait. In a separate 20-frame ordinary session, 16 showed no cycle and none reported a cycle. Both ended with unknown after publication stopped. Neither issued a control permit. These are repeated observations of two scenarios [7].
 
-The suite passed 24 Python tests and nine Rust tests. Six Rust cases exercised the disconnected resource adapter through files and sockets, including refusal to restore a changed target. The adapter supports CPU weight, memory high and I/O weight. Actual kernel enforcement, recovery under external interference and workload benefit remain unverified.
+The suite passed 24 Python tests and nine Rust tests. Six Rust cases exercised the disconnected resource adapter through files and sockets, including refusal to restore a changed target. The adapter supports CPU weight, memory high and I/O weight. The VMware run verified CPU and device weights from 100 to 150 and back, plus a memory.high threshold from max to 128 MiB and back. The normal lease was two seconds. Each resource also recovered early after a deliberate audit failure triggered watchdog revocation. See VM_VALIDATION.pdf and VM_RESULTS.json. External interference and workload benefit remain open.
 
 One WSL run sampled the observer ten times over 9.718 seconds. It averaged 1.303% of one CPU and reached 27,896 KiB peak RSS [9]. This measurement excludes the browser, lock publisher and detector. The proposed overhead limits still require repeated paired trials on the intended guest.
 

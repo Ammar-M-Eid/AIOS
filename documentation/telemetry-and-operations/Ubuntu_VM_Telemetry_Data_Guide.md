@@ -2,7 +2,7 @@
 
 *A guide to the one minute passive sample*
 
-This guide explains the Ubuntu environment record, collector settings, sample formats, field names, units, acronyms, and observed results from the 13 November 2026 VMware capture. The collector produced 61 host snapshots and 19,276 process rows in 60 seconds. The minute showed low guest-wide CPU use after the marked warm-up sample, stable available memory, and very small pressure-counter changes. It was a passive sample on Ubuntu 26.04.1, not an AIOS run, an Ubuntu 24.04 validation, or a controlled benchmark.
+This guide explains the Ubuntu environment record, collector settings, sample formats, field names, units, acronyms, and observed results from the 13 November 2026 VMware capture. The collector produced 61 host snapshots and 19,276 process rows in 60 seconds. The minute showed low guest-wide CPU use after the marked warm-up sample, stable available memory, and very small pressure-counter changes. It was a passive sample on Ubuntu 26.04.1, not an AIOS run, an Ubuntu 26.10 validation, or a controlled benchmark.
 
 ## 1 What was captured
 
@@ -39,7 +39,7 @@ Integrity values: telemetry.jsonl SHA-256 is 8cd652235a0d6429c9f41b2bb5c651339dd
 
 | Ubuntu output | Observed value | Meaning and limit |
 | --- | --- | --- |
-| Distribution | Ubuntu 26.04.1 LTS (Resolute) | The guest operating system used for this capture. The project design target remains Ubuntu 24.04 LTS, so this is not target-version validation. |
+| Distribution | Ubuntu 26.04.1 LTS (Resolute) | The guest operating system used for this capture. The project design target remains Ubuntu 26.10, so this is not target-version validation. |
 | Kernel | Linux 7.0.0-43-generic, x86_64 | The guest's Linux kernel build and 64-bit x86 architecture. |
 | systemd | 259.5-0ubuntu3.4 | The service and system manager version installed in the guest. This does not mean AIOS services were installed or running. |
 | Python and psutil | Python 3.14.4; psutil 7.1.0 | Runtime and library used by the read-only collector. |
@@ -123,7 +123,7 @@ Across all 61 host rows, available memory changed by 389,120 bytes (about 380 Ki
 
 ### What we cannot conclude
 
-- Ubuntu 24.04 compatibility: the guest is Ubuntu 26.04.1 and runs a different kernel, systemd, Python and psutil build.
+- Ubuntu 26.10 compatibility: the guest is Ubuntu 26.04.1 and runs a different kernel, systemd, Python and psutil build.
 - Collector overhead: host CPU includes the whole guest and the collector. No matched run with collection off was made, and the collector's own RAM/CPU was not isolated.
 - Behavior under workload: the minute was not a controlled load test and did not include labeled application behavior or a repeated baseline.
 - Core reservation or pinning: the 2-CPU topology is only what VMware presents to this guest. No CPU affinity or quota was applied or tested.
@@ -131,7 +131,7 @@ Across all 61 host rows, available memory changed by 389,120 bytes (about 380 Ki
 
 ### Recommended next evidence
 
-- Repeat the same read-only capture on the specified Ubuntu 24.04 target and retain its environment and checksum metadata.
+- Repeat the same read-only capture on the specified Ubuntu 26.10 target and retain its environment and checksum metadata.
 - To estimate collector cost, compare repeated matched runs with collection off and on, under both idle and approved representative workloads. Record collector-process CPU/RSS, host CPU/memory, PSI, and run-to-run variation.
 - Keep missing-data reasons explicit in future records, especially for per-process I/O counters, so unavailable, denied and unsupported values can be distinguished.
 - Keep resource-control experiments separate. Do not enable cgroup, priority or CPU-placement actions until bounds, ownership, rollback and safety checks have been reviewed and tested on the target host.

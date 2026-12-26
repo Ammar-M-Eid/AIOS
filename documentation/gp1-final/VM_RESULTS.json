@@ -1,0 +1,74 @@
+[
+  {
+    "resource": "cpu",
+    "control": "cpu.weight",
+    "device": "-",
+    "initial": "100",
+    "applied": "150",
+    "restored": "100",
+    "fault": false,
+    "observed_ms": 2010.6,
+    "revoke_to_restore_ms": null,
+    "journal_clear": true
+  },
+  {
+    "resource": "cpu",
+    "control": "cpu.weight",
+    "device": "-",
+    "initial": "100",
+    "applied": "150",
+    "restored": "100",
+    "fault": true,
+    "observed_ms": 307.4,
+    "revoke_to_restore_ms": 0.2,
+    "journal_clear": true
+  },
+  {
+    "resource": "memory",
+    "control": "memory.high",
+    "device": "-",
+    "initial": "max",
+    "applied": "134217728",
+    "restored": "max",
+    "fault": false,
+    "observed_ms": 1989.1,
+    "revoke_to_restore_ms": null,
+    "journal_clear": true
+  },
+  {
+    "resource": "memory",
+    "control": "memory.high",
+    "device": "-",
+    "initial": "max",
+    "applied": "134217728",
+    "restored": "max",
+    "fault": true,
+    "observed_ms": 407.6,
+    "revoke_to_restore_ms": 76.7,
+    "journal_clear": true
+  },
+  {
+    "resource": "io",
+    "control": "io.weight",
+    "device": "8:0",
+    "initial": "100",
+    "applied": "150",
+    "restored": "100",
+    "fault": false,
+    "observed_ms": 1999.0,
+    "revoke_to_restore_ms": null,
+    "journal_clear": true
+  },
+  {
+    "resource": "io",
+    "control": "io.weight",
+    "device": "8:0",
+    "initial": "100",
+    "applied": "150",
+    "restored": "100",
+    "fault": true,
+    "observed_ms": 314.2,
+    "revoke_to_restore_ms": 25.6,
+    "journal_clear": true
+  }
+]

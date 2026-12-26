@@ -1,5 +1,7 @@
 # AIOS Software Engineering Presentation — final QA record
 
+**26 December 2026 update.** [Ubuntu 26.10 validation](../gp1-final/VM_VALIDATION.md) covers six control and rollback trials. Earlier design and capture statements below retain their original scope.
+
 **Revision:** v5, 19 November 2026<br>
 **Canonical presentation:** [`AIOS_Software_Engineering_Presentation_Final_2026-11-19_University_Rubric_v5_Updated_C4.pptx`](AIOS_Software_Engineering_Presentation_Final_2026-11-19_University_Rubric_v5_Updated_C4.pptx)<br>
 **SHA-256:** `0bebdd6e09819877582b35aa722d9c887d5c05cc7eb5a16c94c331a2354ef8f1`<br>
@@ -23,8 +25,8 @@ The visible story covers the research question, Linux baselines and prior work, 
 
 ## Verification limits and scope
 
-Native PowerPoint rendering and native font rendering were not verified. Visual review used Artifact Tool renders. The package and layout checks establish file structure and slide geometry, not font fidelity, model accuracy, safe live actuation, Ubuntu 24.04 support, or workload benefit. The three detail sequence images intentionally show focused excerpts; the complete source sequence is available on slide 10 and in the editable diagram package.
+Native PowerPoint rendering and native font rendering were not verified. Visual review used Artifact Tool renders. The package and layout checks establish file structure and slide geometry, not font fidelity, model accuracy, safe live actuation, Ubuntu 26.10 support, or workload benefit. The three detail sequence images intentionally show focused excerpts; the complete source sequence is available on slide 10 and in the editable diagram package.
 
 The estimate covers the full proposed monitor → process → predict → decide → bounded-act product across CPU, RAM, and supported I/O. The whole-product baseline is 133–195 person-days; provisional remaining work from Sprint 5 is 95–160 person-days. For five contributors through the internal 9 May target, assumed capacity is 150–210 person-days (nominal 180). The low-capacity case is 10 days below the high remaining estimate and the nominal case has 20 days of headroom. The exact GP2 deadline and member availability remain unconfirmed; 31 May is sensitivity only. No PERT calculation or quantified contingency reserve is claimed.
 
-The target is a bounded Ubuntu 24.04 research demonstrator. `OBSERVE_ONLY` is the default. Each resource actuator needs its own authorization, capability, bounds, read-back, audit, and recovery gate. `memory.max`, process termination, multi-host operation, and broad production hardening are out of scope. The retained Ubuntu 26.04.1 passive capture supports collection/provenance only, not target support, prediction quality, safe live actuation, or benefit.
+The target is a bounded Ubuntu 26.10 research demonstrator. `OBSERVE_ONLY` is the default. Each resource actuator needs its own authorization, capability, bounds, read-back, audit, and recovery gate. `memory.max`, process termination, multi-host operation, and broad production hardening are out of scope. The retained Ubuntu 26.04.1 passive capture supports collection/provenance only, not target support, prediction quality, safe live actuation, or benefit.

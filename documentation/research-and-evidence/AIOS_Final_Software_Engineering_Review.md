@@ -1,11 +1,13 @@
 # AIOS Final Software Engineering Review
 
+**26 December 2026 update.** [Ubuntu 26.10 validation](../gp1-final/VM_VALIDATION.md) covers six control and rollback trials. Earlier design and capture statements below retain their original scope.
+
 **Review date:** 19 November 2026<br>
 **Review basis:** university rubric and template in `00_Source_References`, current SRS and traceability, active C4 and non-C4 diagrams, research/evidence artifacts, team task/dependency snapshot, current schedule, and final presentation.
 
 ## Readiness summary
 
-The deliverable set now presents a consistent proposed CPU, RAM, and supported I/O resource-optimizer design. It distinguishes existing artifacts and observed passive collection from proposed services and controls. It does not establish an integrated product, Ubuntu 24.04 validation, model accuracy, safe live actuation, local user demand, or workload benefit.
+The deliverable set now presents a consistent proposed CPU, RAM, and supported I/O resource-optimizer design. It distinguishes existing artifacts and observed passive collection from proposed services and controls. It does not establish an integrated product, Ubuntu 26.10 validation, model accuracy, safe live actuation, local user demand, or workload benefit.
 
 The SRS is version 2.1 with 52 hierarchical leaf requirements and a detailed traceability register. The behavior package links 18 use cases, 19 user stories, and sequence views. No legacy-ID crosswalk is part of the active requirements baseline.
 
@@ -45,7 +47,7 @@ The proposed control boundary keeps people and the dashboard read-only, separate
 
 1. Confirm team availability, accountabilities, supervisor-approved scope, and the exact GP2 assessment date.
 2. Ratify or revise the remaining-work range after checking the task board; preserve the difference between forecast and committed scope.
-3. Confirm the local-need research method, consent/ethics path, and authorized Ubuntu 24.04 host/data access.
+3. Confirm the local-need research method, consent/ethics path, and authorized Ubuntu 26.10 host/data access.
 4. Agree the physical schema, inference payload, retention/migration policy, audit-chain handling, and resource-specific policy with the relevant owners.
 5. Freeze telemetry fields and event labels before model comparison.
 6. Integrate and measure the monitor/predict/policy path in `OBSERVE_ONLY`; consider each writer only after its independent safety gate is reviewed and evidenced.

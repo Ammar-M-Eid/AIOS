@@ -12,7 +12,7 @@ System_Boundary(aios, "AIOS") {
   ContainerDb(telemetry, "Telemetry & Read-Projection Store", "SQLite", "Bounded samples, freshness metadata, read models")
   ContainerDb(audit, "Audit Store", "SQLite · separate database", "Append-only hash-chain audit events and action evidence")
 }
-System_Ext(host, "Ubuntu 24.04 host", "procfs · PSI · cgroups v2")
+System_Ext(host, "Ubuntu 26.10 host", "procfs · PSI · cgroups v2")
 Rel($index="01", collector, host, "Reads host telemetry", "procfs / PSI", $tags="dashed")
 Rel($index="02", collector, telemetry, "Appends accepted samples", "SQLite", $tags="dashed")
 Rel($index="03", policy, telemetry, "Reads bounded process context", "SQLite", $tags="dashed")

@@ -150,6 +150,10 @@ def capabilities():
         q,
         "os",
     )
+    values["project_target"] = "Ubuntu 26.10"
+    values["target_release"] = (
+        values["os"].split()[:2] == ["Ubuntu", "26.10"] if values["os"] else None
+    )
     return values
 
 

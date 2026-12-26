@@ -31,6 +31,6 @@ Relationships use dashed, directed arrows as an explicit project convention. Arr
 
 ## Safety boundary and evidence status
 
-The collector and dashboard are read-only. The actuator is the only proposed host-resource writer. `OBSERVE_ONLY` is the default. Candidate cgroup v2 controls are CPU `cpu.weight`, RAM `memory.high`, and supported I/O `io.weight` or `io.max`, each behind a separate capability and safety gate. These diagrams describe a proposed design; they do not prove integrated implementation, Ubuntu 24.04 validation, safe live actuation, or workload benefit.
+The collector and dashboard are read-only. The actuator is the only proposed host-resource writer. `OBSERVE_ONLY` is the default. Candidate cgroup v2 controls are CPU `cpu.weight`, RAM `memory.high`, and supported I/O `io.weight` or `io.max`, each behind a separate capability and safety gate. These diagrams describe a proposed design; they do not prove integrated implementation, Ubuntu 26.10 validation, safe live actuation, or workload benefit.
 
 See the [C4 notation and relationship review](AIOS_C4_Notation_and_Relationship_Review.md), [supporting diagram guide](../uml-and-supporting-diagrams/AIOS_Diagram_Guide.pdf), and [final engineering review](../../research-and-evidence/AIOS_Final_Software_Engineering_Review.md). The authoritative working copies are under `11_C4_Architecture` in the A: project workspace.

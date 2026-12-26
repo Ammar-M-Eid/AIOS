@@ -4,12 +4,14 @@ permissions:
   contents: read
 jobs:
   observer:
+    # Hosted compatibility runner. Target qualification uses Ubuntu 26.10 in VMware.
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - run: python3 -B -m unittest tools.vmware.test_results
       - run: cargo test --locked --offline
       - run: cargo build --release --locked --offline
       - run: install -m 755 target/release/deadlock gp1_demo/deadlock

@@ -1,0 +1,21 @@
+#!/bin/sh
+# Run on Linux or Ubuntu WSL from the project root with the verified Ubuntu desktop ISO.
+set -eu
+iso="${1:?give the path to ubuntu-26.10-desktop-amd64.iso}"
+dest="${2:?give a new launcher.iso output path}"
+test ! -e "$dest"
+digest=19efc38dde60055b192526bfbba075ac1da23992f1b006ddd41cbd30db0d9b0c
+printf '%s  %s\n' "$digest" "$iso" | sha256sum -c -
+stage=$(mktemp -d)
+trap 'rm -rf -- "$stage"' EXIT
+xorriso -osirrox on -indev "$iso" -extract /boot/grub "$stage/grub" -extract /casper/initrd "$stage/initrd" -extract /casper/vmlinuz "$stage/vmlinuz"
+cargo build --release --locked
+install -m 755 target/release/deadlock gp1_demo/deadlock
+cargo test --locked --manifest-path actuator/Cargo.toml --message-format=json > "$stage/tests"
+cargo build --release --locked --manifest-path actuator/Cargo.toml --message-format=json > "$stage/build"
+binary(){
+    python3 -c 'import json,sys
+items=[json.loads(line) for line in sys.stdin if line.startswith("{")]
+print(next(i["executable"] for i in items if i.get("executable") and i.get("target",{}).get("name")=="aios-actuator"))' < "$1"
+}
+python3 -B tools/vmware/build_helper.py "$stage" "$dest" "$(binary "$stage/tests")" "$(binary "$stage/build")"

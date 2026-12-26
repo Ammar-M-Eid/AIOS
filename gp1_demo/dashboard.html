@@ -108,7 +108,7 @@ async function tick(){
  if(!f.host)throw Error();
  data=f;
  if(view===3)events=await get('audit');if(!caps.os)caps=await get('capabilities');
- put('mode',friendly(f.mode)+' / READ ONLY');put('meta',caps.os+' · '+new Date(f.utc).toLocaleString());
+ put('mode',friendly(f.mode)+' / READ ONLY');put('meta',caps.os+' · Target '+caps.project_target+' · '+new Date(f.utc).toLocaleString());
  put('health',friendly(f.state).toUpperCase());el('health').classList.toggle('warn',f.state!=='ready');
  put('cpu',pct(f.host.cpu_pct.cpu));put('cpuNote',f.host.procs_running+' runnable · '+f.host.procs_blocked+' blocked');
  const m=f.host.memory_bytes;put('ram',pct(m?100*(1-m.MemAvailable/m.MemTotal):null));
