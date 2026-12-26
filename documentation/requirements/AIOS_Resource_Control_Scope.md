@@ -1,6 +1,8 @@
 # AIOS CPU, RAM, and I/O Control Scope
 
-**Status:** proposed product scope for the Ubuntu 24.04 research demonstrator. `OBSERVE_ONLY` remains the default. This document defines the intended resource boundary; it is not evidence that live controls are implemented, enabled, or validated.
+**26 December 2026 update.** [Ubuntu 26.10 validation](../gp1-final/VM_VALIDATION.md) covers six control and rollback trials. Earlier design and capture statements below retain their original scope.
+
+**Status:** proposed product scope for the Ubuntu 26.10 research demonstrator. `OBSERVE_ONLY` remains the default. This document defines the intended resource boundary; it is not evidence that live controls are implemented, enabled, or validated.
 
 ## Product statement
 

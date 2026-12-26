@@ -1,5 +1,9 @@
 # AIOS
 
+Ubuntu 26.10 is the project target. In an isolated VMware guest the Rust actuator changed and restored cpu.weight, memory.high and per-device io.weight. All six trials passed, including one watchdog fault per resource. The normal service stays read-only. AI integration is deferred.
+
+[Guest results](documentation/gp1-final/VM_VALIDATION.pdf) | [Measured values](documentation/gp1-final/VM_RESULTS.json) | [Repeat the test](tools/vmware/README.md) | [Resume work](prompts/RESUME.md)
+
 ## Run the live service
 
 After the [Linux build](documentation/gp1-final/OPERATIONS.md), launch `python3 -B -m gp1_demo.defense --cycle` or `./tools/defense.ps1 -Cycle` on Windows with Ubuntu WSL. Open http://127.0.0.1:8765. Repeat without the cycle switch for the negative case.
@@ -18,4 +22,4 @@ Linux observation and cooperative deadlock detection run independently of AI. St
 - [Dataset evidence and benchmark commands](documentation/gp1-final/DATA_EVIDENCE.md)
 - [Project context](ai-context/STATUS.md) and [agent instructions](AGENTS.md)
 
-The final university template and target-host validation remain pending. The report is a draft for team review.
+The private final template and evaluation forms have been reviewed. The final deck and team sign-off remain open. The report is a draft for team review.

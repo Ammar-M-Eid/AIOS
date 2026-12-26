@@ -12,7 +12,7 @@ This review applies C4 semantics to the service-oriented AIOS architecture. C4 d
 | Container | Deployable applications and data stores inside the system, plus external systems | Six service processes plus telemetry and audit stores; remaining relations are in focused container views |
 | Component | Components inside one selected container | Six separate views: actuator, collector, inference, policy, watchdog, dashboard |
 | Dynamic | Ordered interactions for a scenario | One representative telemetry-to-action path; not a substitute for static architecture |
-| Deployment | Software containers mapped to deployment nodes | Proposed Ubuntu 24.04 single-host profile |
+| Deployment | Software containers mapped to deployment nodes | Proposed Ubuntu 26.10 single-host profile |
 
 The active diagrams follow the earlier service-oriented baseline and do not group components into horizontal layers. A composite whole-system component map and the later functional-only experiment are historical artifacts under `qa_render/`, not active C4 views.
 

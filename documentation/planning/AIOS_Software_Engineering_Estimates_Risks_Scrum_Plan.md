@@ -1,5 +1,7 @@
 # AIOS Software Engineering — Full-Product Estimate, Risk Register, and Scrum Plan
 
+**26 December 2026 update.** [Ubuntu 26.10 validation](../gp1-final/VM_VALIDATION.md) covers six control and rollback trials. Earlier design and capture statements below retain their original scope.
+
 **Revision:** Deadline-fit reforecast, 17 November 2026  
 **Status:** Detailed estimate and risk companion. The controlling Scrum roles, capacity rules, 16-sprint calendar, risk scoring, Definition of Done and course alignment are in `06_Project_Management/AIOS_Software_Project_Management_Plan.docx`. The official GP2 final date and team availability remain unconfirmed; 9 May is an internal target and 31 May is sensitivity only.  
 **Planning evidence:** Team Notion “To Dos” page, read 15 November 2026; project SRS, architecture, safety notes, evidence register, and Ubuntu collection evidence. Notion provides task ownership and dependencies, but no calendar due dates, measured velocity, or effort history.
@@ -8,7 +10,7 @@
 
 **Yes, this revision estimates the final monitor → process → predict → decide → safely act product.** The previous 79–106 person-day estimate was for a recommendation-only prototype; it did not include completing the resource actuators. It is superseded by this full-product estimate.
 
-The estimate covers a **single-host, Ubuntu 24.04 research demonstrator** that:
+The estimate covers a **single-host, Ubuntu 26.10 research demonstrator** that:
 
 1. Monitors CPU, memory, and I/O pressure and relevant host/cgroup/process telemetry.
 2. Validates, normalizes, stores, and exposes the telemetry through a read-only dashboard/API.
@@ -48,16 +50,16 @@ Before approving a contingency, the Developers should estimate optimistic, most-
 
 ## 2.1 Remaining-work reforecast and five-person deadline fit — 17 November 2026
 
-The **133–195 person-day** range above remains the bottom-up estimate for the complete product from project start, including bounded CPU, RAM and supported I/O control. It cannot by itself answer whether the remaining calendar is sufficient because the team has no completed-effort or velocity ledger. The table below is a provisional, evidence-informed re-estimate of work still open from **Sprint 5 (23 November 2026)**. It is a planning range, not a measured estimate at completion, statistical confidence interval, PERT result, or team-approved commitment. Existing requirements, diagrams, a read-only collector, dashboard wireframe, and passive Ubuntu VM capture are documentary/design evidence; they do not establish integrated implementation, target Ubuntu 24.04 validation, predictors, live actuation, or safety results.
+The **133–195 person-day** range above remains the bottom-up estimate for the complete product from project start, including bounded CPU, RAM and supported I/O control. It cannot by itself answer whether the remaining calendar is sufficient because the team has no completed-effort or velocity ledger. The table below is a provisional, evidence-informed re-estimate of work still open from **Sprint 5 (23 November 2026)**. It is a planning range, not a measured estimate at completion, statistical confidence interval, PERT result, or team-approved commitment. Existing requirements, diagrams, a read-only collector, dashboard wireframe, and passive Ubuntu VM capture are documentary/design evidence; they do not establish integrated implementation, target Ubuntu 26.10 validation, predictors, live actuation, or safety results.
 
 | Remaining work package | Person-days | Evidence and remaining work |
 |---|---:|---|
 | Product framing, requirements and threat decisions | 5–10 | Draft SRS, scope and design exist; team/supervisor acceptance, workload, target-host and research decisions remain. |
-| Data contracts, datasets, labels and baselines | 10–20 | Schema draft and passive VM sample exist; authorized Ubuntu 24.04 data, labels, run-safe splits and baseline evidence remain. |
+| Data contracts, datasets, labels and baselines | 10–20 | Schema draft and passive VM sample exist; authorized Ubuntu 26.10 data, labels, run-safe splits and baseline evidence remain. |
 | Integrated monitoring, processing, storage and read-only dashboard | 15–25 | Read-only collector and wireframe exist; integrated adapters, processing, persistence, query views and target checks are not evidenced. |
 | CPU, RAM and I/O predictors with offline evaluation | 15–30 | No per-resource predictor or held-out target evaluation is evidenced; build baselines, compare candidates and report data limits. |
 | Policy service and bounded CPU/RAM/I/O actuation | 20–30 | Architecture is specified; live writes are not evidenced. Implement and separately gate `cpu.weight`, `memory.high`, and supported `io.weight`/`io.max`. |
-| Integration, Ubuntu 24.04 deployment, safety tests and rollback | 25–35 | End-to-end integration, authorized target validation, fault handling, read-back, audit and recovery evidence remain. |
+| Integration, Ubuntu 26.10 deployment, safety tests and rollback | 25–35 | End-to-end integration, authorized target validation, fault handling, read-back, audit and recovery evidence remain. |
 | Final evidence, report, review, demo and handoff | 5–10 | Design documents and GP1 deck exist; final results, report, measured claims and GP2 demonstration remain. |
 | **Remaining base range** | **95–160** | Provisional; team ratification required. No PERT calculation and no quantified contingency reserve. |
 
@@ -92,7 +94,7 @@ Sprints are proposed two-week increments from 28 September 2026 through 9 May 20
 | **4 — 9–22 Nov 2026** | Present a credible GP1 midterm. | Rubric-mapped design/problem evidence, timed rehearsal and feedback; fixed midterm 19 Nov. |
 | **5 — 23 Nov–6 Dec 2026** | Close the first-term research package. | Draft with objectives, literature, methodology and starting implementation evidence. |
 | **6 — 7–20 Dec 2026** | Freeze the shared evidence contract. | Dataset/schema inspection, units, labels, privacy, run IDs and splits reviewed. |
-| **7 — 21 Dec 2026–3 Jan 2027** | Secure target-data readiness. | Approved Ubuntu 24.04 access/workload plan or a documented blocker and advisory fallback. |
+| **7 — 21 Dec 2026–3 Jan 2027** | Secure target-data readiness. | Approved Ubuntu 26.10 access/workload plan or a documented blocker and advisory fallback. |
 | **8 — 4–17 Jan 2027** | Build the validated monitor path. | Read-only adapters, quality/freshness/identity checks and repeatable target sample. |
 | **9 — 18–31 Jan 2027** | Make monitoring inspectable. | Bounded persistence and query-only health/history views; overhead measured. |
 | **10 — 1–14 Feb 2027** | Establish per-resource prediction baselines. | CPU/memory/I/O held-out-run metrics and leakage checks, or documented data limits. |
@@ -123,7 +125,7 @@ These qualitative likelihood/impact labels are initial judgments (H = high, M = 
 | Dataset lacks PSI, run IDs, useful labels or a relevant workload | H / H | Schemas cannot support the agreed event definition or target horizon. | Inspect schemas in Sprint 2; collect safe local data where feasible; mark mismatched public data as auxiliary; narrow claims. **Hana, Noreen.** |
 | Evaluation leakage or unstable labels exaggerate performance | M / H | Related samples cross splits; preprocessing uses test data; labels vary by run. | Split by complete run; train transformations only on training data; blind final test; report event-level metrics. **Hany, all AI owners.** |
 | Unsafe or unauthorized privileged write | M / VH | Model can bypass policy; stale identity; unapproved cgroup; write lacks verified recovery. | `OBSERVE_ONLY` default; strict allow-list/auth/bounds; read-back, audit, rollback; negative and fault tests; no process killing or `memory.max`. **Mazen, Ammar.** |
-| Ubuntu kernel/controller/device does not support an assumed control | M / H | Expected cgroup files or semantics absent or differ on target. | Capability-detect on Ubuntu 24.04; test each controller/device; pin contract; unsupported operation returns recommendation. **Ammar, resource owners.** |
+| Ubuntu kernel/controller/device does not support an assumed control | M / H | Expected cgroup files or semantics absent or differ on target. | Capability-detect on Ubuntu 26.10; test each controller/device; pin contract; unsupported operation returns recommendation. **Ammar, resource owners.** |
 | Action is supported but harms workload or causes oscillation | M / VH | Repeated reversals, worse latency/throughput, growing pressure or recovery. | Stage one resource at a time; cooldown/hysteresis and action limits; matched workload baseline; monitor recovery; disable on guardrail breach. **AI owners, Mazen, Ammar.** |
 | Telemetry/prediction contract drifts during parallel work | M / H | Units, timestamps, null semantics, identity or payload fields diverge. | Version schema before training; shared fixtures and contract review; integration checks at each merge. **Ammar and all AI owners.** |
 | Audit, watchdog, or recovery fails during restart/disk pressure | M / H | Missing audit event, stale recovery state, WAL growth or uncertain previous value. | Define fail-closed behavior; bounded storage/rotation; restart and disk-failure tests; surface degraded state; retain immutable run manifests. **Ammar, Mazen.** |

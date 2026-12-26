@@ -15,7 +15,7 @@ This folder records what the project has researched, measured, and reviewed. It 
 
 ## Evidence boundaries
 
-The retained Ubuntu 26.04.1 VMware capture is passive collector evidence. It does not validate Ubuntu 24.04 compatibility, an integrated inference/policy/actuation path, model quality, safe live actions, local market demand, or workload benefit. No participant responses or market-size estimates are supplied. The project design remains proposed; candidate CPU, RAM, and supported I/O controls require separate target-host and safety evidence.
+The retained Ubuntu 26.04.1 VMware capture is passive collector evidence. It does not validate Ubuntu 26.10 compatibility, an integrated inference/policy/actuation path, model quality, safe live actions, local market demand, or workload benefit. No participant responses or market-size estimates are supplied. The project design remains proposed; candidate CPU, RAM, and supported I/O controls require separate target-host and safety evidence.
 
 ## Published-source context capture
 

@@ -1,9 +1,11 @@
 # AIOS telemetry and shared prediction interface
 
+**26 December 2026 update.** [Ubuntu 26.10 validation](../gp1-final/VM_VALIDATION.md) covers six control and rollback trials. Earlier design and capture statements below retain their original scope.
+
 **Proposed draft for team agreement.** Model internals and exact API contracts remain with the team.
 
 ## Target and collection
-- Target Ubuntu 24.04 LTS, as stated in the technical deep dive.
+- Target Ubuntu 26.10, as stated in the technical deep dive.
 - Python/psutil and read-only procfs PSI; optional fixed eBPF only after security review.
 - Candidate cadence 1 second, following the technical example; measure overhead and confirm with AI owners.
 - Include RFC 3339 UTC and monotonic nanoseconds, run ID, opaque host alias and boot ID.

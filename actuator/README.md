@@ -1,5 +1,7 @@
 # Rust lab actuator
 
+Ubuntu 26.10 is the project target. In an isolated VMware guest the Rust actuator changed and restored cpu.weight, memory.high and per-device io.weight. All six trials passed, including one watchdog fault per resource. The normal service stays read-only. AI integration is deferred. See [test conditions](../documentation/gp1-final/VM_VALIDATION.md).
+
 A Linux-only experimental adapter for an already delegated cgroup v2 leaf. It is absent from default startup, the research harness and the monitoring service. Tests use temporary files and socket pairs. No host limits should be changed until delegation, authority, bounds, idle behavior and recovery are independently reviewed in a disposable VM.
 
 ## Contract

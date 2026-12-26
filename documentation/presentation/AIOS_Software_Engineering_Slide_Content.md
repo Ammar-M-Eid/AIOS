@@ -1,5 +1,7 @@
 # AIOS Software Engineering Presentation — slide and speaker guide
 
+**26 December 2026 update.** [Ubuntu 26.10 validation](../gp1-final/VM_VALIDATION.md) covers six control and rollback trials. Earlier design and capture statements below retain their original scope.
+
 **Presentation:** `AIOS_Software_Engineering_Presentation_Final_2026-11-19_University_Rubric_v5_Updated_C4.pptx`<br>
 **Audience:** GP1 midterm committee<br>
 **Talk timing:** 16:05 planned presentation + 3:55 Q&A<br>
@@ -17,7 +19,7 @@ All architecture, sequence, and evaluation plans are **proposed** unless a slide
 
 | 1 | AIOS — research hypothesis | Introduce the question: can a guarded Linux agent act earlier on resource pressure? State the answer is not yet known. | University cover. Team: Ammar · Mazen · Hana · Hany · Noreen. Supervisor: Prof. Dr. Ahmed Younes. |
 | 2 | Linux exposes pressure; the benefit remains open | Explain PSI and configured systemd responses as a baseline. AIOS value must be measured against it. | Linux PSI documentation; research question and talk route. |
-| 3 | Monitor all resources; gate each control separately | Frame the product path across CPU, RAM, and I/O. `OBSERVE_ONLY` is default; control requires separate approved checks. | Resource scope and safety boundaries; proposed Ubuntu 24.04 research demonstrator. |
+| 3 | Monitor all resources; gate each control separately | Frame the product path across CPU, RAM, and I/O. `OBSERVE_ONLY` is default; control requires separate approved checks. | Resource scope and safety boundaries; proposed Ubuntu 26.10 research demonstrator. |
 | 4 | AIOS must show added value over the configured baseline | Compare Linux controls, prior systems, and the proposed research layer. Related work guides design; it does not prove AIOS novelty or benefit. | PSI/cgroup v2, systemd and Kubernetes documents; Alicherry & Gopinath, Redline, Caladan. Literature-search scope is stated on slide. |
 | 5 | Candidate users and local needs remain unvalidated | Describe candidate operating contexts and identify local needs as evidence still to collect. | Use-case picture; candidate market-context table. No interviews or survey responses are claimed. |
 | 6 | C4 system context | Identify the actors, AIOS boundary, Ubuntu host and external host interfaces. | C4 context diagram picture. |
@@ -26,7 +28,7 @@ All architecture, sequence, and evaluation plans are **proposed** unless a slide
 | 9 | Use C4 for architecture, UML for behavior, DFD for data | Explain why each notation is used for its intended view and how the diagrams complement each other. | Notation comparison and sources. |
 | 10 | Every proposed resource action follows one guarded path | Trace collection, validation, inference, decision, policy admission, authenticated local IPC, target revalidation, bounded write/read-back, audit and recovery. | Original authenticated-action sequence picture; not rebuilt from slide shapes. |
 | 11 | Requirements turn safety claims into checks | Describe SRS v2.1 and planned negative/fault checks. Make clear the tests are not reported as executed. | 52 hierarchical leaf requirements and acceptance cases. |
-| 12 | Dataset plan: target-host runs are primary candidate | Separate the retained passive capture, planned Ubuntu 24.04 runs, auxiliary public traces, and synthetic pipeline stress. No evaluation set is claimed as selected. | Dataset sources and their roles; passive capture proves collection/provenance only. |
+| 12 | Dataset plan: target-host runs are primary candidate | Separate the retained passive capture, planned Ubuntu 26.10 runs, auxiliary public traces, and synthetic pipeline stress. No evaluation set is claimed as selected. | Dataset sources and their roles; passive capture proves collection/provenance only. |
 | 13 | Evaluate cost and benefit before enabling control | Compare no AIOS, observe-only, and reviewed-control conditions. Measure workload result, overhead, safety, freshness and data quality. | Proposed matched evaluation design; thresholds require team agreement. |
 | 14 | Three gates control design through evaluation | Present scope/contract agreement, observe-only integration, then evaluation after safety tests and workload benchmarks. | Three delivery gates; dates/owners require confirmation. |
 | 15 | Software design keeps change at the edges | Explain Ports and Adapters, repositories, policy strategy, and watchdog fail-safe boundaries. | Design-pattern / SOLID diagram. |
@@ -62,7 +64,7 @@ Use these after the main talk when a question needs a closer technical view. The
 
 - Keep the architecture and component diagrams labeled as proposed design. Do not imply model accuracy, product integration, safe live writes, or performance improvement without run evidence.
 - Explain `p95` as the 95th percentile of foreground-task latency; report CPU, memory, and supported I/O together with throughput, controller overhead, data freshness, safety outcomes, and confidence intervals.
-- The retained Ubuntu 26.04.1 VM capture has 61 host samples and 19,276 process rows. It supports a collection/provenance claim only; Ubuntu 24.04 target runs remain planned.
+- The retained Ubuntu 26.04.1 VM capture has 61 host samples and 19,276 process rows. It supports a collection/provenance claim only; Ubuntu 26.10 target runs remain planned.
 - The estimate is for the full bounded monitor → process → predict → decide → act product. It is not only a CPU prototype estimate. The internal 9 May target and five-person availability assumptions are not supervisor-confirmed; 31 May is sensitivity only.
 - No PERT calculation or quantified contingency reserve is included. Reforecast after two Sprints with verified Done work.
 - The default remains `OBSERVE_ONLY`. CPU, RAM, and supported I/O actions have distinct authorization and recovery gates. No `memory.max`, process termination, or human action-approval path is proposed.

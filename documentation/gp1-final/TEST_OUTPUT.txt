@@ -51,3 +51,29 @@ test tests::unresolved_lease_blocks_overwrite ... ok
 test tests::watchdog_loss_restores ... ok
 
 test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+26 December 2026 | Ubuntu 26.10 VMware | 76036bb | selected serial lines
+AIOS_LAB_BEGIN
+VERSION_ID="26.10"
+Linux 7.3.0-9-generic
+Python 3.14.8
+AIOS_CONTROLLERS cpu io memory pids
+AIOS_APPLIED cpu-normal 150
+AIOS_RESULT {"resource":"cpu","control":"cpu.weight","device":"-","initial":"100","applied":"150","restored":"100","fault":false,"observed_ms":2010.6,"revoke_to_restore_ms":null,"journal_clear":true}
+AIOS_APPLIED cpu-fault 150
+AIOS_RESULT {"resource":"cpu","control":"cpu.weight","device":"-","initial":"100","applied":"150","restored":"100","fault":true,"observed_ms":307.4,"revoke_to_restore_ms":0.2,"journal_clear":true}
+AIOS_APPLIED memory-normal 134217728
+AIOS_RESULT {"resource":"memory","control":"memory.high","device":"-","initial":"max","applied":"134217728","restored":"max","fault":false,"observed_ms":1989.1,"revoke_to_restore_ms":null,"journal_clear":true}
+AIOS_APPLIED memory-fault 134217728
+AIOS_RESULT {"resource":"memory","control":"memory.high","device":"-","initial":"max","applied":"134217728","restored":"max","fault":true,"observed_ms":407.6,"revoke_to_restore_ms":76.7,"journal_clear":true}
+AIOS_COST 8:0 enable=1 ctrl=auto rpct=0.00 rlat=250000 wpct=0.00 wlat=250000 min=1.00 max=10000.00
+AIOS_APPLIED io-normal 150
+AIOS_RESULT {"resource":"io","control":"io.weight","device":"8:0","initial":"100","applied":"150","restored":"100","fault":false,"observed_ms":1999.0,"revoke_to_restore_ms":null,"journal_clear":true}
+AIOS_COST 8:0 enable=1 ctrl=auto rpct=0.00 rlat=250000 wpct=0.00 wlat=250000 min=1.00 max=10000.00
+AIOS_APPLIED io-fault 150
+AIOS_RESULT {"resource":"io","control":"io.weight","device":"8:0","initial":"100","applied":"150","restored":"100","fault":true,"observed_ms":314.2,"revoke_to_restore_ms":25.6,"journal_clear":true}
+AIOS_CONTROL_PASS
+Ran 24 tests in 9.629s
+OK
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+AIOS_LAB_PASS

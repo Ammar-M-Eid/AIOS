@@ -18,18 +18,18 @@ ID,Requirement,Release scope,Source or planned specification,Verification limit
 1.5.1,Per-Process Decision Outcome,Service implementation,gp1_demo/runtime.py,See TEST_REPORT.md. Independent watchdog in service mode
 1.5.2,Policy Admission Guard,Service implementation,gp1_demo/runtime.py,See TEST_REPORT.md. Independent watchdog in service mode
 1.5.3,Safe OBSERVE_ONLY Startup,Observer only,gp1_demo/observe.py,"Functional coverage only, formal acceptance pending"
-1.5.4,Resource-Specific Bounded Controls,Lab implementation,actuator/src/main.rs,File and socket tests only. Live guest approval pending
-1.5.5,Prohibited and Unsupported Action Denial,Lab implementation,actuator/src/main.rs,File and socket tests only. Live guest approval pending
-1.6.1,Local Actuator IPC,Lab implementation,actuator/src/main.rs,File and socket tests only. Live guest approval pending
-1.6.2,Peer Credential Authentication,Lab implementation,actuator/src/main.rs,File and socket tests only. Live guest approval pending
-1.6.3,Pre-Write Target and Policy Revalidation,Lab implementation,actuator/src/main.rs,File and socket tests only. Live guest approval pending
-1.6.4,Capture Apply and Verify Control,Lab implementation,actuator/src/main.rs,File and socket tests only. Live guest approval pending
-1.6.5,Guarded Write-Failure Restoration,Lab implementation,actuator/src/main.rs,File and socket tests only. Live guest approval pending
+1.5.4,Resource-Specific Bounded Controls,Lab implementation,actuator/src/main.rs,Unit cases plus Ubuntu 26.10 integration. See VM_VALIDATION.md for exercised paths only
+1.5.5,Prohibited and Unsupported Action Denial,Lab implementation,actuator/src/main.rs,Unit cases plus Ubuntu 26.10 integration. See VM_VALIDATION.md for exercised paths only
+1.6.1,Local Actuator IPC,Lab implementation,actuator/src/main.rs,Unit cases plus Ubuntu 26.10 integration. See VM_VALIDATION.md for exercised paths only
+1.6.2,Peer Credential Authentication,Lab implementation,actuator/src/main.rs,Unit cases plus Ubuntu 26.10 integration. See VM_VALIDATION.md for exercised paths only
+1.6.3,Pre-Write Target and Policy Revalidation,Lab implementation,actuator/src/main.rs,Unit cases plus Ubuntu 26.10 integration. See VM_VALIDATION.md for exercised paths only
+1.6.4,Capture Apply and Verify Control,Lab implementation,actuator/src/main.rs,Unit cases plus Ubuntu 26.10 integration. See VM_VALIDATION.md for exercised paths only
+1.6.5,Guarded Write-Failure Restoration,Lab implementation,actuator/src/main.rs,Unit cases plus Ubuntu 26.10 integration. See VM_VALIDATION.md for exercised paths only
 1.7.1,Correlated Security and Action Audit,Service implementation,gp1_demo/runtime.py,See TEST_REPORT.md. Independent watchdog in service mode
 1.7.2,Tamper-Evident Audit Chain,Observer only,gp1_demo/storage.py,"Functional coverage only, formal acceptance pending"
 1.7.3,Independent Safety Watchdog,Service implementation,gp1_demo/runtime.py,See TEST_REPORT.md. Independent watchdog in service mode
 1.7.4,Fail-Closed Watchdog Response,Service implementation,gp1_demo/runtime.py,See TEST_REPORT.md. Independent watchdog in service mode
-1.7.5,Identity-Checked Fallback Restoration,Lab implementation,actuator/src/main.rs,File and socket tests only. Live guest approval pending
+1.7.5,Identity-Checked Fallback Restoration,Lab implementation,actuator/src/main.rs,Unit cases plus Ubuntu 26.10 integration. See VM_VALIDATION.md for exercised paths only
 1.8.1,Read-Only Operational Projection,Observer only,gp1_demo/web.py,"Functional coverage only, formal acceptance pending"
 1.8.2,No Dashboard Control Surface,Observer only,gp1_demo/web.py,"Functional coverage only, formal acceptance pending"
 1.8.3,Visible Telemetry Quality States,Observer only,gp1_demo/web.py,"Functional coverage only, formal acceptance pending"
@@ -37,8 +37,8 @@ ID,Requirement,Release scope,Source or planned specification,Verification limit
 1.9.2,Optional CPU Affinity Profile,Inactive example,deploy/aios-monitor.service.d/placement.conf.example,Host-specific settings pending
 1.9.3,Optional AIOS CPU Quota Profile,Inactive example,deploy/aios-monitor.service.d/placement.conf.example,Host-specific settings pending
 1.9.4,Explicit Host Prerequisite Reporting,Observer only,gp1_demo/telemetry.py,"Functional coverage only, formal acceptance pending"
-2.1.1,Least-Privilege Actuator Permissions,Lab implementation,actuator/src/main.rs,File and socket tests only. Live guest approval pending
-2.1.2,Process and Interface Separation,Lab implementation,actuator/src/main.rs,File and socket tests only. Live guest approval pending
+2.1.1,Least-Privilege Actuator Permissions,Lab implementation,actuator/src/main.rs,Unit cases plus Ubuntu 26.10 integration. See VM_VALIDATION.md for exercised paths only
+2.1.2,Process and Interface Separation,Lab implementation,actuator/src/main.rs,Unit cases plus Ubuntu 26.10 integration. See VM_VALIDATION.md for exercised paths only
 2.1.3,Audit Integrity Actuation Lockout,Service implementation,gp1_demo/runtime.py,See TEST_REPORT.md. Independent watchdog in service mode
 2.2.1,Fail-Safe Deny on Invalid Evidence,Service implementation,gp1_demo/runtime.py,See TEST_REPORT.md. Independent watchdog in service mode
 2.2.2,Preserve Linux Native Control,Observer only,gp1_demo/observe.py,"Functional coverage only, formal acceptance pending"

@@ -1,5 +1,7 @@
 # Linux software engineering release
 
+Ubuntu 26.10 is the project target. In an isolated VMware guest the Rust actuator changed and restored cpu.weight, memory.high and per-device io.weight. All six trials passed, including one watchdog fault per resource. The normal service stays read-only. AI integration is deferred. See [test conditions](../documentation/gp1-final/VM_VALIDATION.md).
+
 Start with the [multi-process service and live defense guide](../documentation/gp1-final/OPERATIONS.md). The commands below describe the smaller standalone observer. The optional [lab actuator](../actuator/README.md) is separate and disconnected by default.
 
 This GP1 build runs without a model. Python reads procfs, stores samples and serves a local dashboard. Rust checks the enrolled application's mutex wait graph. The observer has no actuator, policy writer or model endpoint.
@@ -51,6 +53,6 @@ The observer permits 1–600 samples and up to 64 requested PIDs. SQLite retains
 
 ## Verification record
 
-On Ubuntu 26.04.1 WSL2, Rust 1.100.1 passed three graph tests. The Python suite ran as an unprivileged account. The live fixture produced an observed two-thread cycle in three frames. The suite checked resource fields, the dashboard and four API routes, rejected POST, simulated expiry and detected an edited audit payload. These are functional tests. Target Ubuntu 24.04, workload impact, overhead budgets, systemd deployment and independent watchdog recovery remain open. No stress workload, kernel write or AI execution is required.
+On Ubuntu 26.04.1 WSL2, Rust 1.100.1 passed three graph tests. The Python suite ran as an unprivileged account. The live fixture produced an observed two-thread cycle in three frames. The suite checked resource fields, the dashboard and four API routes, rejected POST, simulated expiry and detected an edited audit payload. These are functional tests. Workload impact, overhead budgets and permanent service deployment remain open. No stress workload, kernel write or AI execution is required.
 
 The original four-sample fallback remains available through python3 -B -m gp1_demo --samples 4 --interval 0.5. Its saved JSON predates the Rust integration and contains no lock evidence.
