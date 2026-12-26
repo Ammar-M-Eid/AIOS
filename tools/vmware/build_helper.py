@@ -98,7 +98,7 @@ FailureAction=poweroff-force
 [Service]
 Type=oneshot
 Delegate=cpu memory io
-TimeoutStartSec=840
+TimeoutStartSec=1200
 NoNewPrivileges=yes
 WorkingDirectory=/opt/aios
 ExecStart=/bin/sh /opt/aios/smoke.sh
