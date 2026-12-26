@@ -1,5 +1,9 @@
 # Status
 
+PR 3 merged at 7852836. Continue on gp1-defense-evidence or its merged successor on gp1-final-readiness. Read [the defense checklist](../documentation/gp1-final/SUBMISSION.md) and [experiment record](../documentation/gp1-final/DATA_EVIDENCE.md). The private Defense-Review folder beside the checkout holds the editable final-template deck, notes and PDF. The deck passed a 22-page render review. The unprivileged WSL rehearsal passed 26 Python checks and both live cases. Three guest evidence checks passed separately. Six private archive hashes matched. Four complete trials yielded 501 samples and two incomplete memory runs remain excluded.
+
+Next confirm names, contributions, presentation date, Q&A time and approved scope with the team. Rehearse together on the presentation machine. The private template and archives stay off GitHub. Keep the normal service in observation mode. Defer AI models.
+
 Ubuntu 26.10 is the project target. In an isolated VMware guest the Rust actuator changed and restored cpu.weight, memory.high and per-device io.weight. All six trials passed, including one watchdog fault per resource. The normal service stays read-only. AI integration is deferred. See [guest evidence](../documentation/gp1-final/VM_VALIDATION.md).
 
 The [control branch review](https://github.com/Ammar-M-Eid/AIOS/pull/3) targets gp1-final-readiness. Use the [restart prompt](../prompts/RESUME.md) and [Graphify procedure](GRAPH.md) after cloning. Runner 76036bb includes the two missing guest test imports. The full guest run passed six control trials, 24 Python tests and six Rust actuator tests. WSL checks passed 24 Python, three detector and six actuator tests. The Python service refused root and passed as an unprivileged account.

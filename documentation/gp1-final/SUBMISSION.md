@@ -1,0 +1,54 @@
+# Defense package and final checks
+
+Use [the read-only runbook](OPERATIONS.md), [experiment record](VM_VALIDATION.md) and [defense questions](REHEARSAL.md) for the discussion.
+
+The restricted working folder on the preparation PC is `Defense-Review` beside the repository checkout. It contains AIOS-GP1.pptx and AIOS-GP1.pdf. Both have 22 slides. The editable copy uses the original university theme and includes speaker notes. The midterm roster supplies provisional cover names. The team lead should verify spelling, course code, supervisor and assignments. Keep the template and populated copies private.
+
+## Speaking plan
+
+The proposed talk takes 24 minutes. Reserve six minutes for questions. The speaker roles describe parts of the talk. Record actual assignments and durations at the team rehearsal.
+
+| Slide | Topic | Speaking role | Seconds |
+|---|---|---|---|
+| 1 | AIOS | Opening | 25 |
+| 2 | What the demonstration covers | Opening | 25 |
+| 3 | Outline | Opening | 25 |
+| 4 | Why did the editor freeze? | Opening | 55 |
+| 5 | What Linux can tell us | Research | 55 |
+| 6 | Low CPU use can hide a circular wait | Research | 50 |
+| 7 | How we chose the measurements | Research | 65 |
+| 8 | Who would use AIOS? | Research | 40 |
+| 9 | Which questions can each tool answer? | Research | 60 |
+| 10 | How AIOS fits into a Linux workstation | Design | 55 |
+| 11 | What each user needs | Design | 45 |
+| 12 | Which requirements take priority? | Design | 65 |
+| 13 | How a sample becomes evidence | Design | 70 |
+| 14 | Service boundaries and data flow | Design | 100 |
+| 15 | Which data fits each question? | Data | 45 |
+| 16 | Six trial archives passed the hash check | Data | 60 |
+| 17 | How we built the prototype | Implementation | 70 |
+| 18 | Two threads wait for each other | Demo | 260 |
+| 19 | AIOS restored three settings in six Ubuntu 26.10 trials | Evaluation | 155 |
+| 20 | What we learned and what GP2 will test | Evaluation | 75 |
+| 21 | References | Evaluation | 30 |
+| 22 | Thank you | Team | 10 |
+
+## Before submission
+
+- [ ] Team lead confirms the defense date D, the Q&A allocation, approved scope and team roster. Record the report deadline as D minus five days.
+- [ ] Each member supplies dated work links and an explanation of one reviewed decision. Record reviewer, alternatives, chosen action and follow-up in the private team record.
+- [ ] Report owner compares [the five sections](REPORT.pdf) with the course form, verifies references and obtains supervisor review. Submit the approved PDF and retain the receipt.
+- [ ] Demo operator runs the [two scenarios](OPERATIONS.md) under an ordinary account on the presentation device. Use [the recorded dashboard](LIVE.png) and [the six guest readings](VM_VALIDATION.pdf) as the offline fallback.
+- [ ] Presentation owner opens the PPTX and PDF offline on the projector. Open the private Design.pdf for use cases, data flow, entity relationships and watchdog recovery. These four views describe the proposed architecture. Rehearse speaker changes and log actual minutes, questions and follow-ups in [the rehearsal record](REHEARSAL.md).
+
+## Review history
+
+At merged revision 7852836 the observer demonstrated a cycle and ordinary locking again in WSL. The isolated Ubuntu 26.10 result remains tied to runner 76036bb. See [test history](TEST_REPORT.md). The first PowerPoint render overlapped three figures. The corrected export separated figure and copy on slides 10, 14 and 18. The private PDF renders all 22 pages and the editable file carries 22 notes sections.
+
+## Private copy verification
+
+Use SHA-256 on the team review copies before presenting.
+
+- AIOS-GP1.pptx `f4710a7f02a29939a409419633a5176c7c002c97447d0b8baf4df300eb6ccb5e`
+- AIOS-GP1.pdf `04264a17ffad2182fc100ade4dc8b51e0a3bb4cbd581ece93cf53daba7c8038c`
+- Design.pdf `9920d31d60c279637b223fd7f51b93e3cbdd75c4446f3404a00a872748446e1c`

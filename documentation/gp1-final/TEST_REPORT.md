@@ -41,3 +41,8 @@ Revision 76036bb passed six real cgroup trials, 24 Python checks and six actuato
     io.weight    audit      100        150      100     314.2      25.6
 
 Total runs from observed application to observed restoration and journal clearance. Lag starts at detected revocation. Polling resolution is approximately 25 ms.
+
+## 6. Defense rehearsal and archive checks
+On 26 December 2026, the defense branch based on 7852836 passed 26 Python tests under an ordinary account on Ubuntu 26.04.1 WSL2. The two additional tests cover collector manifests and archive inspection. All three VM evidence checks passed separately. The observer collected four read-only samples at 0.5 second intervals. The two commands in section 2 reproduced 41 cycle frames out of 45 and 16 ordinary frames out of 20. Both verified the audit chain, expired stale evidence and withheld permission. The timings cover software execution only.
+
+The inventory reader previously expected entries and raised KeyError on the collector's trials array. The new schema 1 path matched six digests and checked CSV dimensions, monotonic order and label metadata. See DATA_EVIDENCE.md. The Ubuntu 26.10 test counts in section 5 belong to that guest build.
