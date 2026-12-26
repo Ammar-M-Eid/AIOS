@@ -11,3 +11,9 @@ Use a new disposable x86-64 VMware Workstation guest. The launcher starts a priv
 Hosted CI runs `python3 -B -m unittest tools.vmware.test_results` to compare the sanitized serial excerpt with VM_RESULTS.json and reject malformed cases. It does not operate VMware.
 
 The input is an explicit, short-lived proposal against a sleeping process. The suite checks kernel state and restoration. Weight fairness, memory pressure relief, throughput and model inference require separate experiments.
+
+## Contended workload extension
+
+The two-argument build selects the six-control smoke suite. To reproduce the [workload pilot](../../research/WORKLOAD_PLAN.md), add `--study` after the output filename in step 1. Use an authorized offline disposable guest with the exact two-vCPU template. The scratch disk is the sole disk. The workload launcher checks its size before opening it read-only. CPU workers share the second virtual processor. The memory trial uses a 64 MiB starting memory.high to investigate relief under a constrained budget. The candidate raises it to 128 MiB. The I/O case uses direct reads. Each trial tears down its own cgroups.
+
+A study boot takes several minutes. Inspect the serial file for one control pass, one study pass, both test summaries and the final lab pass. Run `python -B -m tools.vmware.study_results SERIAL_PATH` from the repository root. Keep output private until it has passed schema and publication review. Keep the journal and logs of failed boots in the private lab folder. A powered-off guest by itself establishes no verdict. The independent report uses 45 aggregate rows from one completed boot. Compare the paired changes across blocks, including cases where the gate declined to act.
