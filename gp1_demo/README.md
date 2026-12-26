@@ -1,5 +1,7 @@
 # Linux software engineering release
 
+[Ubuntu 26.10 contention study](../research/WORKLOAD_RESULTS.md) covers real CPU hashing, memory reclaim and direct I/O. Six unloaded and three loaded recovery checks passed. The policy gate stayed closed in all nine D trials.
+
 Ubuntu 26.10 is the project target. In an isolated VMware guest the Rust actuator changed and restored cpu.weight, memory.high and per-device io.weight. All six trials passed, including one watchdog fault per resource. The normal service stays read-only. AI integration is deferred. See [test conditions](../documentation/gp1-final/VM_VALIDATION.md).
 
 Start with the [multi-process service and live defense guide](../documentation/gp1-final/OPERATIONS.md). The commands below describe the smaller standalone observer. The optional [lab actuator](../actuator/README.md) is separate and disconnected by default.

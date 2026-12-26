@@ -1,8 +1,10 @@
 # AIOS research and engineering review
 
-[Download the nine-page research report](AIOS-Research.pdf)
+[Ubuntu 26.10 workload results](WORKLOAD_RESULTS.md) cover 45 guest cases. A fixed CPU setting merits replication. The gate abstained in all nine paired policy trials. All three resources recovered under load after an audit fault.
 
-**Keep the Rust cycle detector for enrolled locks. Use Linux pressure readings to explain resource contention. Require a measured application slowdown before recommending a resource change.** That last gate is a proposal for the next study. The daily service runs in observation mode.
+[Read the workload report](workload/Ubuntu-26.10.pdf) and [the earlier nine-page research review](AIOS-Research.pdf).
+
+**Keep the Rust cycle detector for enrolled locks. Use Linux pressure readings to explain resource contention. Require a measured application slowdown before recommending a resource change.** The guest tested the gate and exposed missed memory deadlines. See the workload study for its limitations. The daily service runs in observation mode.
 
 This review starts at [the defense revision](https://github.com/Ammar-M-Eid/AIOS/tree/1267e80). The experiments use archived trials, synthetic lock graphs and a read-only observer. Ubuntu 26.10 remains the deployment target. The timings for the detector and observer come from WSL2.
 
@@ -10,7 +12,7 @@ This review starts at [the defense revision](https://github.com/Ammar-M-Eid/AIOS
 |---|---|---|
 | Does the detector find the expected cycles? | Agreement with an independent graph library on 775 of 775 snapshots. | Keep the specialized implementation for one blocking wait per thread. |
 | Which sensor detects a stall? | Both CPU trials reached 100% busy. The two I/O runs already differed before load. | Use short and smoothed readings for diagnosis. A universal threshold would be premature. |
-| What did the VM control trials establish? | Six changes restored the original settings. The target slept. | Preserve rollback checks. Measure application latency and throughput separately. |
+| What happens to performance under load? | The fixed CPU weight cut paired p95 by 12.96% against observation. Higher memory.high raised p95 by 93.36%. | Retain observation. Repeat CPU with matched instrumentation. |
 | How expensive is observation? | Five fresh launches used a median of 1.114% of one CPU. | Measure the full service under the intended workload before setting an overhead budget. |
 
 ## Evidence

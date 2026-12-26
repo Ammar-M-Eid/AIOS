@@ -1,5 +1,7 @@
 # Software engineering review
 
+[Ubuntu 26.10 workload results](WORKLOAD_RESULTS.md) cover 45 guest cases. A fixed CPU setting merits replication. The gate abstained in all nine paired policy trials. All three resources recovered under load after an audit fault.
+
 Reviewed the defense baseline and the changes on research-evaluation. This is a code and experiment review. It covers the read-only observer, Rust detector, private inventory and isolated actuator. The [reading list](SOURCES.md) includes four engineering books. Findings below identify the behavior checked and the evidence still required.
 
 ## Corrections made in this branch
@@ -10,7 +12,7 @@ Reviewed the defense baseline and the changes on research-evaluation. This is a 
 | High for evidence integrity. A missing trial file could pass hash validation. | The validator compared a missing digest and a JSON null. Both became Python None. The new case returned true before the fix. | [Inventory validation](../tools/validate_inventory.py) requires a file digest before equality. [Four inventory tests](../tests/test_inventory.py) cover absence, tampering, time order and paths. |
 | Medium for measurement. Previously waited-for child CPU time entered the numerator. | [The old measurement](../documentation/gp1-final/MEASUREMENT.json) ran in a fresh process. Reuse in a harness could count unrelated completed children [16]. | [Measurement helper](../gp1_demo/measure.py) subtracts the previous user and system values. [Five fresh processes](observer.json) isolate the peak RSS high-water mark, which cannot be subtracted. Run these serially. The fixed port must be free. |
 
-The regression cases use observable interfaces, following chapter 12 of *Software Engineering at Google* [12]. The Rust fixture uses ordinary temporary files. The historical VM evidence applies to the fixture at f778523. The stricter parser has local and CI test coverage. Requalification on Ubuntu 26.10 remains a separate lab step.
+The regression cases use observable interfaces, following chapter 12 of *Software Engineering at Google* [12]. The Rust fixture uses ordinary temporary files. The historical VM evidence applies to the fixture at f778523. The stricter parser has local and CI test coverage. The Ubuntu 26.10 workload boot now includes the malformed permit regression and all seven Rust tests passed.
 
 ## Review by design principle
 
@@ -36,4 +38,4 @@ The watchdog sleeps one second between checks. The actuator treats permits at le
 
 ## Verification boundary
 
-The branch passed 29 Python discovery cases in an ordinary WSL account, three evidence checks separately and seven Rust actuator fixture cases. The graph comparison separately exercised the detector binary. [CI configuration](../.github/workflows/observer.yml) builds the detector, runs its unit tests and runs both live fixtures. The optional NetworkX dependency belongs to research only. The pilot never changes cgroup settings. Existing [guest evidence](../documentation/gp1-final/VM_VALIDATION.md) covers ordinary expiry and audit failure. It leaves process death, external writes, independently measured workload benefit and long-duration overhead open.
+The branch passed 29 Python discovery cases in an ordinary WSL account, three evidence checks separately and seven Rust actuator fixture cases. The graph comparison separately exercised the detector binary. [CI configuration](../.github/workflows/observer.yml) builds the detector, runs its unit tests and runs both live fixtures. The optional NetworkX dependency belongs to research only. The original archive pilot runs offline. The later VMware experiment changed guest settings on isolated cgroups. Existing [guest evidence](../documentation/gp1-final/VM_VALIDATION.md) covers ordinary expiry and audit failure. It leaves process death, external writes, independently measured workload benefit and long-duration overhead open.

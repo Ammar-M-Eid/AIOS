@@ -23,3 +23,7 @@ CPU and I/O weights express relative shares. The I/O fixture enabled IOCost on d
 
 ## Reproduction and failure history
 The first boot lacked HOME for numeric accounts and the kernel rejected device weights with IOCost disabled. The next passed the six controls but omitted two Python utility imports. The corrected run passed both suites. Unrelated SSSD socket dependencies failed during live boot. Shutdown reported busy mounts after the final pass marker and the VM powered off. See tools/vmware/README.md, VM_RESULTS.json and TEST_OUTPUT.txt. Kernel reference at https://docs.kernel.org/admin-guide/cgroup-v2.html
+
+## Loaded follow-up
+
+The later 45-case boot repeated the six controller checks using the updated permit parser. Each expiry and audit case restored its value. Foreground latency, missed deadlines and competing jobs now appear in research/WORKLOAD_RESULTS.md. Three loaded watchdog interruptions also passed. The original cases above retain their own measurements. The 44-row prefix and a second matrix with a subsequent import error are documented separately in research/WORKLOAD_PLAN.md.

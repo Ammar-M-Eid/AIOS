@@ -40,13 +40,15 @@ Figure: documentation/gp1-final/LIVE.png | Figure 3. Live observation of two thr
 
 In a 45-frame Linux session, 41 frames showed the same circular wait. In a separate 20-frame ordinary session, 16 showed no cycle and none reported a cycle. Both ended with unknown after publication stopped. Neither issued a control permit. These are repeated observations of two scenarios [7].
 
-The earlier suite passed 24 Python tests and nine Rust tests. The WSL rehearsal on the defense branch added two passing collector inventory tests [12]. Six Rust cases exercised the disconnected resource adapter through files and sockets, including refusal to restore a changed target. The adapter supports CPU weight, memory high and I/O weight. The VMware run verified CPU and device weights from 100 to 150 and back, plus a memory.high threshold from max to 128 MiB and back. The normal lease was two seconds. Each resource also recovered early after a deliberate audit failure triggered watchdog revocation. See VM_VALIDATION.pdf and VM_RESULTS.json. External interference and workload benefit remain open.
+The earlier suite passed 24 Python tests and nine Rust tests. The WSL rehearsal on the defense branch added two passing collector inventory tests [12]. Six Rust cases exercised the disconnected resource adapter through files and sockets, including refusal to restore a changed target. The adapter supports CPU weight, memory high and I/O weight. The VMware run verified CPU and device weights from 100 to 150 and back, plus a memory.high threshold from max to 128 MiB and back. The normal lease was two seconds. Each resource also recovered early after a deliberate audit failure triggered watchdog revocation. See VM_VALIDATION.pdf and VM_RESULTS.json. The follow-up workload experiment tested delay and useful work under contention [13]. Independent confirmation and competing-writer recovery remain open.
 
 One WSL run sampled the observer ten times over 9.718 seconds. It averaged 1.303% of one CPU and reached 27,896 KiB peak RSS [9]. This measurement excludes the browser, lock publisher and detector. The proposed overhead limits still require repeated paired trials on the intended guest.
 
 The Linux documentation warns that I/O wait ticks may decrease [10]. Rising idle ticks can mask the decrease. The collector now rejects the affected interval and resumes on the next valid pair. A regression test verifies both outcomes.
 
-We rechecked all six local trial hashes and CSV structures [12]. The CPU and I/O control and stall pairs contain 501 samples in four complete runs. Both memory runs were incomplete. We excluded their 66 samples. Each complete condition has only one run, so independent evaluation requires more captures. AI model integration and evaluation are deferred. Prior conversion checks [8] concern representation precision and storage. No project model accuracy, forecasting performance or workload improvement is claimed.
+We rechecked all six local trial hashes and CSV structures [12]. The CPU and I/O control and stall pairs contain 501 samples in four complete runs. Both memory runs were incomplete. We excluded their 66 samples. Each complete condition has only one run, so independent evaluation requires more captures. AI model integration and evaluation are deferred. Prior conversion checks [8] concern representation precision and storage. The measurements below concern system behavior only.
+
+Across 36 comparison arms on Ubuntu 26.10, we scheduled 1,080 responses. A fixed CPU weight of 150 lowered median paired p95 by 12.96 percent relative to observation with at least 95.58 percent background work retained. Memory p95 increased 93.36 percent. Direct I/O varied across boots. The pressure rule issued no lease in nine comparisons. Three deliberately faulted leases restored under load. We keep observation as the default while we test whether the CPU result replicates [13].
 
 ## 5. Adopted software ethics
 
@@ -81,3 +83,5 @@ Retain source attribution and check licenses before reusing third-party code, da
 [11] ACM Code of Ethics, sections 1.2, 1.3 and 1.6, https://www.acm.org/code-of-ethics
 
 [12] AIOS collector inventory, DATA_EVIDENCE.md and tools/validate_inventory.py, 26 December 2026. Private archives retained locally.
+
+[13] AIOS Ubuntu 26.10 paired workload study, research/WORKLOAD_RESULTS.md and research/workload/results.json, 26 December 2026.

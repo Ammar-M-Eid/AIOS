@@ -8,6 +8,10 @@
 
 A lease passed through the real Rust actuator only for an eligible D arm or a loaded recovery exercise. A separate lab administrator installed the fixed candidate in C. The CPU and I/O weights rose from 100 to 150. The memory trial raised the foreground soft threshold from 64 to 128 MiB. Its starting point already constrained the application. The everyday dashboard has no write endpoint. No AI model ran.
 
+## Decision and evidence
+
+The Rust permit checks, journal and control readbacks passed on the new guest. Six expiry and audit cases plus three interrupted loaded cases cover the recovery paths. A fixed CPU change retained at least 95.58% of competing work. Doubling the memory threshold cut high events in the first block but more than doubled that block's p95. The pressure-only rule alerted on twelve stable-response windows. No D arm issued a proposal during the main experiment. The selected delivery mode is observation with a separate, opt-in device lab.
+
 ## Service and background results
 
 The foreground worker issued real CPU hashing, buffered reads with hashing and direct device I/O. An independent worker competed alongside it. We planned one arrival every 50 ms and charged waiting time to the response. Each cell below is the median p95 across three blocks. Each arm and resource supplies 90 evaluation requests. The rightmost columns compare the fixed candidate in C with the observed baseline in B within each block. A runs the original configuration under contention. D runs the gated lab service.

@@ -85,3 +85,7 @@ Record the actual date, participants, segment times, questions, feedback and ass
 | Date | Speakers | Actual talk / Q&A | Question or issue | Owner and due date |
 |---|---|---|---|---|
 | Pending | Pending | Pending | Pending | Pending |
+
+## Explaining the measured outcome
+
+Open research/workload/paired.png. Read the CPU change against the observed case and then against the unmonitored default. Explain the difference in the two comparisons. In the pressure-gated arm every eligible setting stayed at its initial value. The newly qualified actuator restored all three controls during forced audit failures under load. The I/O sign reversed across boots. Explain why this favors continued observation and why a trial with an external writer is still needed.

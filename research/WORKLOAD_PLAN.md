@@ -1,5 +1,7 @@
 # Ubuntu 26.10 workload pilot
 
+[Completed study](WORKLOAD_RESULTS.md) and [all three blocks](workload/MEASUREMENTS.md). Use this plan for reproducibility. The preselected gate is experimental.
+
 The December pilot is exploratory. It tests the pressure and progress rule from [the protocol](PROTOCOL.md) and rehearses recovery on a single isolated guest. It can reject a bad default. Confirmation requires new boots and an application owner's budget.
 
 ## Frozen settings
@@ -38,6 +40,6 @@ One deadline or pressure window cannot establish a resource cause. The delay con
 
 The second workload boot completed all 36 comparison arms plus the six diagnostic cases and two loaded fault cases. The final I/O test timed out before the actor's candidate value was observed. The harness refused to print its success marker. A timeout does not establish a failed restoration because the requested setting was never observed. The diagnostic prefix is preserved in [incomplete.json](workload/incomplete.json). Never concatenate boots. Run the full sequence with a new disk and the worker identity set at launch. Use the [offline checker](../tools/vmware/study_results.py) to verify the exact arm order, counter coverage, application gates and readbacks.
 
-The timing clock starts after control readback or abstention. The 25 ms budget and background floor are engineering assumptions for this experiment. The p95 comparison uses the 29th order statistic of 30 responses. Window p99 would equal the maximum, so the record uses counts over 100 ms instead. The 35 ms delay is a mechanism check. Artificial sleep may coincide with real contention. Report gate activations on those cases as a warning against causal interpretation.
+The work window begins after the fixture observes the setting or abstains. The 10 ms scheduling margin is separate from service response time. The 25 ms budget and background floor are engineering assumptions for this experiment. The p95 comparison uses the 29th order statistic of 30 responses. Window p99 would equal the maximum, so the record uses counts over 100 ms instead. The 35 ms delay is a mechanism check. Artificial sleep may coincide with real contention. Report gate activations on those cases as a warning against causal interpretation.
 
 The third boot completed the 45 cases and printed the study pass marker. The subsequent Python test loader failed to import research.pressure because the auxiliary CD omitted that file. These workload rows are in [packaging-failure.json](workload/packaging-failure.json). The suite stopped before the Rust tests. The fourth image includes the missing module, keeps the same study protocol and launches both workload processes under the policy UID. The final analysis includes a cross-boot check to expose run-to-run differences.

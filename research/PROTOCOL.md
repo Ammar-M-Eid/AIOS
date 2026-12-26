@@ -1,8 +1,10 @@
 # Next comparison on the Ubuntu 26.10 guest
 
+[Ubuntu 26.10 workload results](WORKLOAD_RESULTS.md) cover 45 guest cases. A fixed CPU setting merits replication. The gate abstained in all nine paired policy trials. All three resources recovered under load after an audit fault.
+
 ## Decision to test
 
-Can a simple observer identify sustained loss of useful work at a lower false-alarm rate than a utilization threshold? Can a separately approved actuator improve foreground latency while keeping background work within budget? These are separate experiments. The second depends on a safe first stage. Both are proposals. The archived results in [the pilot](COMPARISON.md) supply no additional independent runs.
+Can a simple observer identify sustained loss of useful work at a lower false-alarm rate than a utilization threshold? Can a separately approved actuator improve foreground latency while keeping background work within budget? These are separate experiments. The second depends on a safe first stage. The initial workload pilot is documented above. The longer independent confirmation remains proposed. The archived results in [the pilot](COMPARISON.md) supply no additional independent runs.
 
 ## Stage A. Observation and labeling
 
@@ -14,7 +16,7 @@ Can a simple observer identify sustained loss of useful work at a lower false-al
 
 ## Stage B. Only in a separately authorized isolated guest
 
-Use the [VM runbook](../tools/vmware/README.md) as the boundary. The current fixture sleeps and requires a separately reviewed workload harness. Never run workload or fault injection on the development host.
+Use the [VM runbook](../tools/vmware/README.md) as the boundary. The new study enables busy workers separately from the sleeping control suite. Use the approved fixture boundary for any later replication. Never run workload or fault injection on the development host.
 
 | Arm | Configuration | Effect estimated |
 |---|---|---|
