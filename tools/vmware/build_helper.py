@@ -57,7 +57,7 @@ def build(src, output, rust_tests, release, stage):
     (grub / "grub.cfg").unlink()
     (grub / "grub.cfg").write_text("""set timeout=0
 menuentry "AIOS lab (no installation)" {
-    linux /kernel boot=casper nopersistent fsck.mode=skip systemd.unit=multi-user.target systemd.mask=ldconfig.service systemd.mask=serial-getty@ttyS0.service systemd.mask=cloud-init.target aios.smoke noprompt console=tty0 console=ttyS0,115200n8 ---
+    linux /kernel boot=casper nopersistent fsck.mode=skip systemd.unit=multi-user.target systemd.mask=ldconfig.service systemd.mask=serial-getty@ttyS0.service systemd.mask=cloud-init.target aios.smoke aios.study noprompt console=tty0 console=ttyS0,115200n8 ---
     initrd /initrd /lab.cpio
 }
 """)
@@ -72,6 +72,7 @@ menuentry "AIOS lab (no installation)" {
             if f.suffix in (".py", ".json", ".html"):
                 payload["aios-lab/" + f.as_posix()] = (0o100644, f.read_bytes())
     payload["aios-lab/gp1_demo/deadlock"] = (0o100755, Path("gp1_demo/deadlock").read_bytes())
+    payload["aios-lab/study.py"] = (0o100644, Path("tools/vmware/study.py").read_bytes())
     payload["aios-lab/controls.py"] = (0o100644, Path("tools/vmware/controls.py").read_bytes())
     payload["aios-lab/smoke.sh"] = (
         0o100755,
@@ -91,7 +92,7 @@ FailureAction=poweroff-force
 [Service]
 Type=oneshot
 Delegate=cpu memory io
-TimeoutStartSec=180
+TimeoutStartSec=840
 NoNewPrivileges=yes
 WorkingDirectory=/opt/aios
 ExecStart=/bin/sh /opt/aios/smoke.sh

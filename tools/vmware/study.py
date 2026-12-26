@@ -1,0 +1,293 @@
+"""Bounded, guest-only scheduling experiment. Invoked by the guarded smoke fixture."""
+import hashlib
+import json
+import mmap
+import os
+import random
+import signal
+import sqlite3
+import sys
+import time
+from pathlib import Path
+
+clock = time.monotonic_ns
+MIB = 1 << 20
+STEP = 50_000_000
+SEED = 2610493
+
+
+def worker(group, role, resource, pipe, commands, disk, uid, gid):
+    # Charge allocations to the correct leaf before warming up.
+    service = Path("/proc/self/cgroup").read_text().strip().split("::")[1]
+    if (not service.endswith("/aios-smoke.service/supervisor")
+            or group.parent != Path("/sys/fs/cgroup") / service.lstrip("/").rsplit("/",1)[0]
+            or (uid, gid) != (61001, 61003) or set(os.listdir("/sys/class/net")) != {"lo"}):
+        raise RuntimeError("unrecognized delegated leaf")
+    (group / "cgroup.procs").write_text(str(os.getpid()))
+    signal.alarm(60)
+    os.setgroups([])
+    os.setgid(gid)
+    os.setuid(uid)
+    if resource == "cpu":
+        os.sched_setaffinity(0, {1})
+    size = 4096 if role == "front" else 65536
+    buf = mmap.mmap(-1, size)
+    data = bytes(256 * 1024)
+    if resource == "memory":
+        resident = bytearray((52 if role == "front" else 96) * MIB)
+        chunk = bytes(4 * MIB)
+
+    def job(i):
+        if resource == "cpu":
+            hashlib.pbkdf2_hmac("sha256", data, b"lab", 22000 if role == "front" else 2500)
+        elif resource == "memory":
+            if role == "front":
+                # Fault pages, copy a 16 MiB request buffer and release it.
+                with mmap.mmap(-1, 16 * MIB) as work:
+                    for j in range(4):
+                        work[j*len(chunk):(j+1)*len(chunk)] = chunk
+                    hashlib.sha256(work).digest()
+            else:
+                offset = (i % 24) * len(chunk)
+                resident[offset:offset+len(chunk)] = chunk
+        else:
+            for j in range(8 if role == "front" else 1):
+                offset = ((i * 17 + j * 19) % 4096) * 65536
+                if os.preadv(disk, [buf], offset) != size:
+                    raise IOError("short scratch read")
+
+    print("ready", file=pipe, flush=True)
+    for line in commands:
+        start, duration, delay = map(int, line.split())
+        end = start + duration
+        count = 0
+        if role == "front":
+            readings = []
+            for due in range(start, end, STEP):
+                wait = due - clock()
+                if wait > 0:
+                    time.sleep(wait / 1e9)
+                issue = clock()
+                if delay:
+                    time.sleep(.035)
+                job(count)
+                readings.append([issue-start, clock()-start])
+                count += 1
+            print(json.dumps(readings), file=pipe, flush=True)
+        else:
+            time.sleep(max(0, start-clock()) / 1e9)
+            while clock() < end:
+                job(count)
+                count += 1
+            print(count, file=pipe, flush=True)
+
+
+def spawn(group, role, resource, disk, uid, gid, children):
+    import subprocess
+    # The child receives only inherited pipes and the read-only scratch descriptor.
+    p = subprocess.Popen([sys.executable, "-B", __file__, group, role, resource,
+                          str(disk), str(uid), str(gid)], stdin=subprocess.PIPE,
+                         stdout=subprocess.PIPE, pass_fds=(disk,) if disk >= 0 else (),
+                         text=True)
+    children.append(p)
+    if p.stdout.readline().strip() != "ready":
+        raise RuntimeError("worker startup")
+    return p
+
+
+def psi(group, resource):
+    line = (group / (resource + ".pressure")).read_text().splitlines()[0]
+    return int(line.split("total=")[1])
+
+
+def now_stats(group):
+    return {k:int(v) for k,v in map(str.split, (group / "cpu.stat").read_text().splitlines())}
+
+
+def window(front, back, group, rival, resource, count, delay=False):
+    import math
+    duration = count * STEP
+    before = psi(group, resource)
+    t = clock()
+    prev = now_stats(group)
+    start = t + 10_000_000
+    for p in (front, back):
+        if p:
+            p.stdin.write(f"{start} {duration} {int(delay)}\n")
+            p.stdin.flush()
+    readings = json.loads(front.stdout.readline())
+    work = int(back.stdout.readline()) if back else 0
+    elapsed = clock() - t
+    stalls = psi(group, resource) - before
+    cpu = now_stats(group)["usage_usec"]-prev["usage_usec"]
+    times = sorted((finish-i*STEP)/1e6 for i, (issue,finish) in enumerate(readings))
+    if len(times) != count or stalls < 0 or cpu < 0:
+        raise RuntimeError("invalid counters")
+    return dict(n=count, p50=round(times[math.ceil(.50*count)-1],3),
+                p95=round(times[math.ceil(.95*count)-1],3),
+                missed=sum(v>25 for v in times), late=sum(v>100 for v in times),
+                queue_ms=round(max(a-i*STEP for i,(a,b) in enumerate(readings))/1e6,3),
+                drained_ms=round(max(0,readings[-1][1]-duration)/1e6,3),
+                jobs=work, psi=round(100000*stalls/elapsed,3),
+                cpu=round(100000*cpu/elapsed,3))
+
+
+def compare(lab, resource, block, arm, fault=False, idle=False, delayed=False):
+    tag = f"{resource}-{block}-{arm}"
+    root, base = lab.root, lab.BASE
+    fg, bg = [root / (tag+x) for x in ("-fg","-bg")]
+    fg.mkdir()
+    bg.mkdir()
+    children = []
+    fd = -1
+    print("STUDY_START", tag, flush=True)
+
+    def launch(uid, *cmd):
+        import subprocess
+        p = subprocess.Popen(cmd, user=uid, group=lab.GID, extra_groups=[],
+                             env=dict(os.environ, HOME=str(home)), stdin=subprocess.DEVNULL)
+        children.append(p)
+        return p
+
+    try:
+        knob, value, low, high = {
+            "cpu": ("cpu.weight",150,90,160),
+            "io": ("io.weight",150,90,160),
+            "memory": ("memory.high",128*MIB,64*MIB,256*MIB),
+        }[resource]
+        device = "-"
+        prop = fg / knob
+        if resource == "io":
+            device = Path("/sys/block/sda/dev").read_text().strip()
+            lab.require(device == "8:0" and "enable=1" in (lab.CG/"io.cost.qos").read_text(),
+                        "IOCost required")
+            fd = os.open("/dev/sda", os.O_RDONLY | os.O_DIRECT)
+            for leaf in (fg,bg):
+                (leaf/knob).write_text(f"{device} 100\n")
+        if resource == "memory":
+            prop.write_text(str(64*MIB))
+        def read():
+            if resource == "io":
+                return next(x.split()[1] for x in prop.read_text().splitlines()
+                            if x.split()[0] == device)
+            return prop.read_text().strip()
+        def fixed(v):
+            prop.write_text((device+" " if resource=="io" else "")+str(v)+"\n")
+            lab.require(read()==str(v),"fixed readback")
+        original = read()
+        front = spawn(fg, "front", resource, fd, lab.POLICY, lab.GID, children)
+        back = None if idle else spawn(bg, "back", resource, fd, lab.POLICY, lab.GID, children)
+        if arm in ("B","D","F"):
+            home = lab.directory(base/tag,lab.POLICY,0o700)
+            permits = lab.directory(base/(tag+"-health"), lab.POLICY,0o750)
+            proposal = home / "proposal.json"
+            permit = permits / "permit"
+            features = home / "features.json"
+            cmd = [sys.executable,"-B","-m","gp1_demo.service"]
+            args = []
+            if arm in ("D","F"):
+                private = lab.directory(base/(tag+"-actor"),lab.ACT,0o750)
+                sock = private / "actuator.sock"
+                ticks = Path(f"/proc/{front.pid}/stat").read_text().rsplit(")",1)[1].split()[19]
+                os.chown(prop,lab.ACT,lab.GID)
+                actor = launch(lab.ACT,"./aios-actuator","--lab",private,permit,str(lab.POLICY),
+                               fg,str(front.pid),ticks,resource,str(low),str(high),device)
+                lab.until(sock.exists)
+                args = ["--proposal",proposal,"--actuator",sock]
+            observer = launch(lab.POLICY,*cmd,"collect","--home",home,"--export","--pid",
+                              str(front.pid),"--interval","0.4","--count","80",*args)
+            lab.until(features.exists)
+            monitor = launch(lab.POLICY,*cmd,"watch","--home",home,"--permit-dir",permits)
+            lab.until(permit.exists)
+        def run(n):
+            return window(front,back,fg,bg,resource,n,delayed)
+        def overhead():
+            total = 0
+            if arm in ("B","D","F"):
+                for child in (observer,monitor):
+                    stat = Path(f"/proc/{child.pid}/stat").read_text().rsplit(")",1)[1].split()
+                    total += int(stat[11])+int(stat[12])
+            return total
+        a, b = run(8),run(8)
+        gate = all(x["missed"] >= 2 and x["psi"] >= 1 for x in (a,b))
+        info = dict(resource=resource,block=block,arm=arm,prior=original,
+                    pre=[a,b],gate=gate,applied=False)
+        if arm=="C":
+            fixed(value)
+            info["applied"]=True
+        if (arm=="D" and gate) or fault:
+            sample = json.loads(features.read_bytes())
+            req = {k:sample[k] for k in ("version","run","mono_ns")}
+            req.update(resource=resource,value=value,pid=front.pid,start_ticks=int(ticks))
+            proposal.write_text(json.dumps(req))
+            lab.until(lambda:read()==str(value),4)
+            seen=clock()
+            info["applied"]=True
+        info["setting"]=read()
+        if fault:
+            with sqlite3.connect(home/"audit.sqlite3") as db:
+                lab.require(db.execute("UPDATE events SET payload='{}' WHERE id=1").rowcount==1,"audit")
+        tick = overhead()
+        info["work"]=run(30)
+        info["service_cpu_ms"]=round(1000*(overhead()-tick)/os.sysconf("SC_CLK_TCK"),1)
+        info["peak_kib"]=int((fg/"memory.peak").read_text())//1024
+        info["high_events"]=int(dict(line.split() for line in (fg/"memory.events").read_text().splitlines())["high"])
+        if resource=="io":
+            info["disk_ops"] = sum(int(pair.split("=")[1]) for line in (fg/"io.stat").read_text().splitlines()
+                                   if line.split()[0]==device for pair in line.split() if pair.startswith("rios="))
+            lab.require(info["disk_ops"]>0,"missing direct IO")
+        if arm=="C":
+            fixed(original)
+        if arm in ("D","F") and info["applied"]:
+            lab.until(lambda:read()==original and not (private/"pending").exists(),4)
+            log = (private/"leases.log").read_text()
+            lab.require("VERIFIED " in log and "RESTORED " in log and
+                        ("completed=false" if fault else "completed=true") in log,"lease failure")
+            lab.require(not fault or not permit.exists(),"permit still present")
+        info["restored"]=read()
+        lab.require(info["restored"]==original and front.poll() is None,"rollback")
+        if arm in ("B","D","F"):
+            lab.require(observer.poll() is None and monitor.poll() is None,"monitor stopped")
+        info["oom"]=int(dict(line.split() for line in (fg/"memory.events").read_text().splitlines())["oom"])
+        lab.require(not info["oom"],"unexpected OOM")
+        print("AIOS_WORK",json.dumps(info,separators=(",",":")),flush=True)
+    finally:
+        for child in reversed(children):
+            if child.poll() is None:
+                child.terminate()
+            child.wait(timeout=5)
+        if fd >= 0:
+            os.close(fd)
+        fg.rmdir()
+        bg.rmdir()
+
+
+def suite(lab):
+    lab.require(os.cpu_count()==2 and Path("/sys/block/sda/size").read_text().strip()=="1048576",
+                "unexpected guest sizing")
+    print("STUDY_ENV",os.cpu_count(),Path("/sys/block/sda/queue/scheduler").read_text().strip(),
+          Path("/proc/meminfo").read_text().splitlines()[:2])
+    rng=random.Random(SEED)
+    errors=[]
+    for resource in ("cpu","memory","io"):
+        plans=[(0,"solo"),(0,"delay")]
+        for block in range(1,4):
+            plans.extend((block,arm) for arm in rng.sample("ABCD",4))
+        plans.append((0,"F"))
+        for block,arm in plans:
+            try:
+                compare(lab,resource,block,arm,arm=="F",arm=="solo",arm=="delay")
+            except Exception:
+                import traceback
+                traceback.print_exc()
+                errors.append([resource,block,arm])
+                break
+    lab.require(not errors,str(errors))
+    print("AIOS_STUDY_PASS",flush=True)
+
+
+if __name__=="__main__":
+    if "aios.study" not in Path("/proc/cmdline").read_text().split() or os.getuid()!=0:
+        sys.exit("isolated guest only")
+    worker(Path(sys.argv[1]),sys.argv[2],sys.argv[3],os.fdopen(1,"w"),sys.stdin,
+           int(sys.argv[4]),int(sys.argv[5]),int(sys.argv[6]))
