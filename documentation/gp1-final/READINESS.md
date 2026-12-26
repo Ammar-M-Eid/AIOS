@@ -1,5 +1,7 @@
 # GP1 final readiness
 
+See [the submission checklist](SUBMISSION.md) for the private template, speaker timing and open approvals. The read-only WSL technical rehearsal reproduced both lock scenarios. The [collector review](DATA_EVIDENCE.md) verified six hashes and four complete trials.
+
 Ubuntu 26.10 is the project target. In an isolated VMware guest the Rust actuator changed and restored cpu.weight, memory.high and per-device io.weight. All six trials passed, including one watchdog fault per resource. The normal service stays read-only. AI integration is deferred. See [guest evidence](VM_VALIDATION.md).
 
 ## Service release 23b6a4f
@@ -7,7 +9,7 @@ Ubuntu 26.10 is the project target. In an isolated VMware guest the Rust actuato
 The live defense launcher runs separate collector, watchdog and HTTP processes. Nine Rust and 24 Python tests passed locally. Two finite Linux runs demonstrated a real blocking cycle and ordinary locking. At that earlier milestone the actuator used files and sockets. Inference remains disconnected. See the operating guide, test report and SPMP in documentation/gp1-final. Use the service launcher for the defense. Earlier observer counts describe previous builds.
 
 
-Audit date 24 December 2026. Baseline `db1f886da04a5d4c9b763e31a5b8615e5461b3ac` on `gp1-final-readiness`. Working branch `gp1-evidence-readiness`. See [rubric traceability](RUBRIC_TRACEABILITY.csv) for individual criteria and template topics.
+Audit date 24 December 2026. Baseline `db1f886da04a5d4c9b763e31a5b8615e5461b3ac` on `gp1-final-readiness`. Current defense branch `gp1-defense-evidence` from merge 7852836. See [rubric traceability](RUBRIC_TRACEABILITY.csv) for individual criteria and template topics.
 
 ## Earlier engineering review
 
@@ -27,7 +29,7 @@ Readiness is partial. The repository contains substantial design and planning ev
 | Teamwork, 4 | Unverified | [Traceability](../requirements/Ammar_Requirements_Traceability.csv) | Dated contributions and collective decisions needed |
 | Report, 6 | Partial | [Draft source](REPORT.md), [PDF](REPORT.pdf) | Team review and exact form alignment pending |
 | Prototype and experiments, 10 | Partial | [Service test report](TEST_REPORT.pdf), [data evidence](DATA_EVIDENCE.md) | WSL observer and Ubuntu 26.10 control trials. No validated model or benefit |
-| Presentation, 10 | Partial | [Storyboard and rehearsal](REHEARSAL.md) | Template reviewed. Deck population and live rehearsal pending |
+| Presentation, 10 | Partial | [Storyboard and rehearsal](REHEARSAL.md) | [Private deck rendered and timed](SUBMISSION.md). Team rehearsal and device check pending |
 
 Statuses describe the cited artifact or evidence, not awarded marks. VERIFIED in the traceability file means the named design source exists and was inspected; it does not establish implementation or academic acceptance. Owner roles are proposed and require confirmation.
 
@@ -35,7 +37,7 @@ Statuses describe the cited artifact or evidence, not awarded marks. VERIFIED in
 
 The proposed system is a Linux user-space optimizer for CPU, memory and I/O pressure. The [resource scope](../requirements/AIOS_Resource_Control_Scope.md) defines separate gates. Start in OBSERVE_ONLY. The demo reads procfs and produces a summary without changing controls. The read-only demo performs no actuation. The separate control experiment uses a sleeping workload.
 
-The prompt cites historical collector tests and six archived trials. Those artifacts were not present on this branch. The local working tree contained a collector module, reused for the demo, but its original upstream revision was not established. The prior ChatGPT conversation is a report of conversion experiments; its underlying notebook and data were not available here. See [data evidence](DATA_EVIDENCE.md).
+A private collector inventory check verified all six archive hashes and four completed CPU and I/O runs. The two memory runs remain incomplete. The local working tree contained a collector module, reused for the demo, but its original upstream revision was not established. The prior ChatGPT conversation is a report of conversion experiments; its underlying notebook and data were not available here. See [data evidence](DATA_EVIDENCE.md).
 
 ## Earlier verification
 
