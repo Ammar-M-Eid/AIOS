@@ -1,5 +1,9 @@
 # AIOS — GP1 final-semester defense readiness and execution prompt for Codex
 
+## ubuntu-ram-tail | from dfab27c
+
+The deadline regression study is frozen in research/RAM_WINDOW_PLAN.md. Verify last series with tools.vmware.test_deadlines. Keep three boots in order and both reference arms. Inspect controls, hashes, timings and every copy ratio. Scores pending. Keep automatic control disabled and defer models and slides.
+
 ## 27 December 2026 | ubuntu-ram-deadlines above ubuntu-ram-window
 
 Use this task branch and verify HEAD against origin. Earlier stop points below describe closed series. Study launcher a0541d4 completed all three reserved Ubuntu 26.10 guest boots in order. [Read the results](../research/RAM_DEADLINES.md) and [replay](../tools/vmware/deadlines.py) every block with python3 -B -m tools.vmware.deadlines research/ram-window/deadline/boot-{1,2,3}.txt. Run python3 -B -m unittest tools.vmware.test_deadlines and python tools/local_graph.py --check. Refresh the private Graphify index after staging changes.

@@ -3,7 +3,7 @@
 from math import isfinite
 
 
-def eligible(resource, history):
+def eligible(resource, history, *, near_budget=False):
     """Treat missing, inconsistent or reset evidence as ineligible."""
     if (
         resource not in ("cpu", "memory", "io")
@@ -32,4 +32,15 @@ def eligible(resource, history):
                 return False
         elif pressure < 1 or misses < 2:
             return False
-    return sum(w["active_misses"] for w in history) >= 2
+    total = sum(w["active_misses"] for w in history)
+    if near_budget and resource == "memory" and total == 1:
+        # Only the opt-in guest profile has a fixed 25 ms service budget.
+        # In an eight-response history p95 is the maximum response time.
+        for w in history:
+            tail = w.get("p95")
+            if (type(tail) not in (int, float) or not 20 <= tail <= 10_000
+                    or (tail > 25.001 and not w["missed"])
+                    or (tail < 25 and w["missed"])):
+                return False
+        return True
+    return total >= 2

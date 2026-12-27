@@ -48,7 +48,7 @@ def archive(entries):
     return data
 
 
-def build(src, output, rust_tests, release, stage, study=False, reclaim=False, ram_window=False, peer_lane=False, reserve_peer=False, deadlines=False):
+def build(src, output, rust_tests, release, stage, study=False, reclaim=False, ram_window=False, peer_lane=False, reserve_peer=False, deadlines=False, tail=False):
     if output.exists():
         raise FileExistsError(output)
     grub = stage / "boot/grub"
@@ -85,6 +85,10 @@ menuentry "AIOS lab (no installation)" {
         if not reserve_peer:
             raise ValueError("deadlines require --reserve-peer")
         config = config.replace(" aios.reserve_peer ", " aios.reserve_peer aios.deadlines ")
+    if tail:
+        if not deadlines:
+            raise ValueError("tail study requires --deadlines")
+        config = config.replace(" aios.deadlines ", " aios.deadlines aios.tail ")
     if not study:
         config = config.replace(" aios.study ", " ")
     (grub / "grub.cfg").write_text(config)
@@ -179,6 +183,7 @@ if __name__ == "__main__":
     parser.add_argument("--peer-lane", action="store_true", help="separate worker vCPUs in both arms")
     parser.add_argument("--reserve-peer", action="store_true", help="reserve guest CPU 1 for the matched peer")
     parser.add_argument("--deadlines", action="store_true", help="same RAM request with a burst-scoped workspace")
+    parser.add_argument("--tail", action="store_true", help="test corroborated RAM pressure and private mapping")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as folder:
-        build(args.extracted, args.output, args.rust_tests, args.release, Path(folder), args.study, args.reclaim, args.ram_window, args.peer_lane, args.reserve_peer, args.deadlines)
+        build(args.extracted, args.output, args.rust_tests, args.release, Path(folder), args.study, args.reclaim, args.ram_window, args.peer_lane, args.reserve_peer, args.deadlines, args.tail)
