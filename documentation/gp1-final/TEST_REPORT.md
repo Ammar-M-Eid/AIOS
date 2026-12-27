@@ -46,3 +46,12 @@ Total runs from observed application to observed restoration and journal clearan
 On 26 December 2026, the defense branch based on 7852836 passed 26 Python tests under an ordinary account on Ubuntu 26.04.1 WSL2. The two additional tests cover collector manifests and archive inspection. All three VM evidence checks passed separately. The observer collected four read-only samples at 0.5 second intervals. The two commands in section 2 reproduced 41 cycle frames out of 45 and 16 ordinary frames out of 20. Both verified the audit chain, expired stale evidence and withheld permission. The timings cover software execution only.
 
 The inventory reader previously expected entries and raised KeyError on the collector's trials array. The new schema 1 path matched six digests and checked CSV dimensions, monotonic order and label metadata. See DATA_EVIDENCE.md. The Ubuntu 26.10 test counts in section 5 belong to that guest build.
+
+## 7. Rollback during workload execution
+
+The 26 December 2026 study on a fresh Ubuntu 26.10 VMware live guest passed the 45-case workload suite. It also passed 29 Python tests and seven Rust actuator tests. These included malformed watchdog input. The six original cases repeated on the new image. For CPU, memory and I/O, restoration after recorded permit withdrawal took 25.5, 40.7 and 77.3 ms respectively. The harness polled approximately every 25 ms.
+
+Three extra audit faults occurred during active work. All three restored the prior setting and cleared the pending journal. Loaded recovery records establish final state. They supply no separate timing. An earlier boot completed the workload matrix and then failed the Python import check. Adding research/pressure.py to the launcher closed that packaging defect. See research/workload/guest.txt and research/WORKLOAD_RESULTS.md for details.
+
+
+The marker AIOS_LAB_PASS followed AIOS_STUDY_PASS on the qualified boot. The independent evidence checks compare the typed aggregate rows with their public transcript, verify shuffled order and deadline windows, reject invalid settings and recompute each matched effect. The 44-row pilot fails the completion check by design.

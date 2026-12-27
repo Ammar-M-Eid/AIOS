@@ -1,5 +1,7 @@
 # Software engineering defense
 
+[Ubuntu 26.10 workload results](../../research/WORKLOAD_RESULTS.md) cover 45 guest cases. A fixed CPU setting merits replication. The gate abstained in all nine paired policy trials. All three resources recovered under load after an audit fault.
+
 Open [the VM test record](VM_VALIDATION.md) alongside [the readings](VM_RESULTS.json). Trace one fault from audit mutation through permit removal to restoration. Explain why memory.high returns to max and why the I/O trial needs an explicit scratch-device weight.
 
 **What we can demonstrate.** On a single Linux guest we observe resource use, identify circular waits in an enrolled application and explain when the evidence expires. The system leaves scheduling and recovery to Linux and the application owner. Inference is disconnected.

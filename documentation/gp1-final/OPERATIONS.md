@@ -47,3 +47,9 @@ The staged verification completed successfully. The deployment unit expects a de
 The model handoff is file-based. With explicit --export, features.json is replaced atomically with the latest version, run, boot, monotonic time, UTC time, host, quality, processes and omitted count. A proposal must match the previous run and timestamp and contain only version, run, mono_ns, pid, start_ticks, resource and value. Inputs are bounded and expire. Normal run mode can only recommend. The separate lab collection path requires an explicit socket, proposal and one PID. No AI model is bundled.
 
 Review actuator/README.md before any isolated experiment. The Rust adapter accepts only a delegated lab group and a distinct policy identity. It supports cpu.weight, memory.high and device-specific io.weight. No io.max adapter is supplied. A two-second lease and ten-second cooldown do not eliminate crash risk. A pending journal blocks restart. Do not clear it until an authorized operator has verified identity, current values and recovery.
+
+## 6. Replaying the workload evidence
+
+Use research/workload/MEASUREMENTS.md and the offline checks in tools/vmware/README.md for the workload discussion. The study uses separate guest-only settings. The standard service remains in observation mode. The completed boot verified journal clearance and settings after injected audit faults on busy targets. A lost actor or an external writer still needs operator review.
+
+Study reproduction requires an explicit --study launcher build using tools/vmware/README.md. For an offline rehearsal open research/workload/paired.png. The live case uses a fresh guest and a disposable read-only scratch target. Do not apply these settings to the presentation host.

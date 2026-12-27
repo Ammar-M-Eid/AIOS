@@ -1,5 +1,7 @@
 # GP1 gap backlog
 
+[Ubuntu 26.10 contention study](../../research/WORKLOAD_RESULTS.md) covers real CPU hashing, memory reclaim and direct I/O. Six unloaded and three loaded recovery checks passed. The policy gate stayed closed in all nine D trials.
+
 Completed on 26 December 2026. Reviewed the four private course files and ran [six control trials](VM_VALIDATION.md) under Ubuntu 26.10.
 
 Release 23b6a4f delivered two live Linux scenarios, watchdog and dashboard processes, a Rust lab adapter with isolated tests, a service runbook, an SPMP and test evidence. See [test results](TEST_REPORT.md). The P2 control gate below concerns actual host qualification. AI work is deferred by the project owner.
@@ -19,3 +21,5 @@ Owners are proposed roles pending team confirmation. Dates depend on the confirm
 | P2 | Qualify additional workloads and devices | Separate owner/security approval | Repeat under contention and interruption with independent benefit and recovery measurements | GP2 owners |
 
 Review progress at each actual team meeting. Record decisions and blockers with dates. No live control is authorized by this backlog.
+
+Completed the [bounded paired workload pilot](../../research/WORKLOAD_RESULTS.md). Further qualification requires larger independent traces, a matched observation arm and independently instrumented restart and ownership tests. The delivery decision remains observation by default.

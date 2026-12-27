@@ -1,5 +1,7 @@
 # GP1 final readiness
 
+[Ubuntu 26.10 workload results](../../research/WORKLOAD_RESULTS.md) cover 45 guest cases. A fixed CPU setting merits replication. The gate abstained in all nine paired policy trials. All three resources recovered under load after an audit fault.
+
 See [the submission checklist](SUBMISSION.md) for the private template, speaker timing and open approvals. The read-only WSL technical rehearsal reproduced both lock scenarios. The [collector review](DATA_EVIDENCE.md) verified six hashes and four complete trials.
 
 Ubuntu 26.10 is the project target. In an isolated VMware guest the Rust actuator changed and restored cpu.weight, memory.high and per-device io.weight. All six trials passed, including one watchdog fault per resource. The normal service stays read-only. AI integration is deferred. See [guest evidence](VM_VALIDATION.md).

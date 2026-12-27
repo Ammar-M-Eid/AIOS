@@ -1,8 +1,14 @@
 # Status
 
-## Research checkpoint
+## Ubuntu 26.10 workload checkpoint
 
-PR 5 merged at 851f71a. Start from research-evaluation or its merged successor on gp1-final-readiness. Check the branch PR and CI. Read [the research index](../research/README.md), [software review](../research/SOFTWARE_REVIEW.md) and [next experiment](../research/PROTOCOL.md). The detector matched 775 synthetic graphs. One pair per resource limits the CPU and I/O pilot. Keep the two incomplete memory recordings excluded. Recheck the stricter watchdog permit parser in a future approved Ubuntu 26.10 guest. Local checks passed 29 Python discovery tests, three evidence tests and seven Rust actuator cases. Keep the next handoff current in both prompts, STATUS and Graphify.
+Use branch ubuntu-workload-study or its merged successor against gp1-final-readiness. It builds on research-evaluation PR 6. Verify Git state and [PR 7](https://github.com/Ammar-M-Eid/AIOS/pull/7) checks. Read [the primary report](../research/WORKLOAD_RESULTS.md), [data dictionary](../research/workload/README.md) and [lab runbook](../tools/vmware/README.md).
+
+The final guest at 89f9289 completed 45 cases, 29 Python tests and seven Rust actuator cases. It verified six sleeping-target expiry and rollback cases plus three loaded journal recoveries after controlled audit corruption. Earlier attempts include a missing group prefix, a worker timeout, 44 of 45 rows and an image missing a Python dependency. Keep the earlier matrices separate. The stricter permit regression now passes inside the guest. The VM powered down.
+
+The fixed CPU candidate reduced median block p95 12.96% against observation. The gated arm abstained in 9/9 comparisons. Its I/O variation cannot be credited to control. Memory and I/O need more independent evidence. Keep the daily service read-only. AI models stay deferred. Next run matched observer configurations with independent workload traces. The current evidence does not cover hard crashes, external writers or long-term deployment. Retain normal safety checks and Ubuntu 26.10 as the target. Refresh both prompts, STATUS and Graphify before publication.
+
+## Previous research checkpoint
 
 ## Earlier defense checkpoint
 

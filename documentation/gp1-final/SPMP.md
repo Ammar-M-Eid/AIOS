@@ -1,5 +1,7 @@
 # AIOS Software Project Management Plan
 
+The workload study passed 45 guest cases. The operations owner should retain observation as the release default. The next research milestone requires matched monitoring, independently shuffled boots and peer throughput review. Use research/WORKLOAD_RESULTS.md to inspect latency and rollback.
+
 26 December 2026. The two WSL scenarios passed. Use SUBMISSION.md for the private deck review, timing and approvals.
 
 ## 1. Product, users and release boundary

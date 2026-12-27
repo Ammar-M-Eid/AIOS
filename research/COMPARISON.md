@@ -1,5 +1,7 @@
 # Which conclusions survive comparison with published work?
 
+[Ubuntu 26.10 workload results](WORKLOAD_RESULTS.md) cover 45 guest cases. A fixed CPU setting merits replication. The gate abstained in all nine paired policy trials. All three resources recovered under load after an audit fault.
+
 The strongest result is cycle membership on a restricted graph. The weakest assumption is that a busy resource identifies a blocked application. All comparisons below refer to the [source register](SOURCES.md).
 
 ## 1. Pressure during CPU and I/O trials

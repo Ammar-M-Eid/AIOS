@@ -153,3 +153,7 @@ if __name__ == "__main__":
                 failures.append([resource, fault])
     require(not failures, str(failures))
     print("AIOS_CONTROL_PASS")
+
+    if "aios.study" in Path("/proc/cmdline").read_text().split():
+        import study
+        study.suite(sys.modules[__name__])
