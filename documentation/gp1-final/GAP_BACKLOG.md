@@ -1,5 +1,10 @@
 # GP1 gap backlog
 
+**RAM deadlines on three new Ubuntu 26.10 boots.** The revised worker missed 120 of 810 deadlines. In the same study the previous controller missed 446 and observation missed 751. The previous reserved series recorded 235/810. The revised worker retained at least 80% of the observation arm's background work in 9/9 blocks. Its minimum was 90.43% (7,287 of 8,058 copies). Median paired p95 fell 97.96% against observation. The predeclared study passed. This result covers a cooperating synthetic worker on reserved guest CPUs.
+
+[Nine-block comparison](../../research/RAM_DEADLINES.md) · [One-page results](../../research/ram-window/deadline/RAM-deadlines.pdf) · [Replay data](../../research/ram-window/deadline/summary.json)
+
+
 **RAM result under verified guest kernel reservation.** With guest CPU 1 reserved, median paired p95 fell 96.69% over all 90 responses. The competing worker retained at least 80% of its reference jobs in 9/9 pairs. Its worst result was 81.34%. The experiment passed the predeclared lab test. This condition enrolls the competing worker on a dedicated guest vCPU. Normal operation remains read-only.
 
 [Full study](../../research/RAM_RESERVED_RESULTS.md) · [All job counts](../../research/ram-window/reserved/summary.json) · [Two-page review](../../research/ram-window/reserved/RAM-window.pdf)
@@ -37,3 +42,7 @@ Completed the [bounded paired workload pilot](../../research/WORKLOAD_RESULTS.md
 ## RAM lease follow-up
 
 The [qualification run](../../research/RAM_WINDOW_PLAN.md) covers foreground and peer timing, healthy expiry and a loaded audit fault. Review a different working set, a cold restart during a lease and a competing writer on an independent host before any wider action. Include deadline misses, peer job counts and memory headroom.
+
+## Deadline gate follow-up
+
+Boot 2 block 3 accounted for 61 misses after the pressure gate declined R. In block 1 of that guest, R received a lease and still missed 47. The 25 ms target starts at each scheduled arrival. Admission time precedes the burst. Evaluate an independent host and nonzero content. Preserve safety checks, record early counters and queue delay separately, and compare eligibility without admitting a write from a lone slow sample.

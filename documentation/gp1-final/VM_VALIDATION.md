@@ -55,3 +55,11 @@ With guest CPU 1 reserved, median paired p95 fell 96.69% over all 90 responses. 
 All nine loaded audit faults restored in 888.34 to 997.99 ms after observed application. The monitor observed permit loss to recovery in 0.21 to 76.68 ms. The 54 idle CPU, RAM and I/O expiry and watchdog cases restored their settings. The six-second RAM profile covered the complete request train for all admitted cases. Watchdog readback was verified independently of the response clock. This environment covers three guest restarts per profile on one physical host. The default system remains in read-only mode. Use research/RAM_RESERVED_RESULTS.md for the latest pair counts, journals and peer budget.
 
 The Rust socket restart test was added after the scored launchers were built. It passed under WSL in a nine-case actor test. Repeat that start path on the presentation appliance before issuing a new lab enrollment.
+
+## Reserved CPU deadline trials
+
+Three additional Ubuntu 26.10 boots of a0541d4 on one host each ran three B/D/R blocks and one loaded fault. Each guest had two CPUs, a blank 512 MiB disk, 3072 MiB RAM and no network. All tests passed in each guest, including the ninth Rust restart case.
+
+The revised worker R missed 120 of 810 deadlines. In the same blocks the previous controller D missed 446 and observation B missed 751. The previous reserved series recorded 235/810. R retained at least 80% of B's background work in 9/9 blocks. Its minimum was 90.43% (7,287 of 8,058 copies). Median paired p95 fell 97.96% against observation. The predeclared study passed.
+
+All 18 CPU, memory and disk expiry and audit tests restored their original settings and cleared their journals. Three loaded RAM audit failures restored memory.high in 916.72 to 1019.09 ms from observed application. The observed permit-loss interval to restoration was 25.48 to 101.25 ms.

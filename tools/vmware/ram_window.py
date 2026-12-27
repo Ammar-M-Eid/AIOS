@@ -8,13 +8,14 @@ from statistics import median
 from .matched import RESERVATION, parse
 
 
-def replay(path, *, peer_lane=False, reserve_peer=False):
+def replay(path, *, peer_lane=False, reserve_peer=False, deadlines=False):
     return parse(
         path.read_text(encoding="utf8", errors="replace"),
         reclaim=True,
         ram_window=True,
         peer_lane=peer_lane,
         reserve_peer=reserve_peer,
+        deadlines=deadlines,
     )
 
 
@@ -70,6 +71,8 @@ def evaluate(boots):
     """Use one vote per block, with an independent peer floor in each block."""
     if len(boots) != 3 or len({q["seed"] for q in boots}) != 3:
         raise ValueError("need three distinct starts")
+    if any(len(b["trials"]) != 7 for b in boots):
+        raise ValueError("use deadline replay for three-arm blocks")
     profiles = {"peer_cpu" in t for boot in boots for t in boot["trials"]}
     if len(profiles) != 1:
         raise ValueError("mixed scheduling profiles")

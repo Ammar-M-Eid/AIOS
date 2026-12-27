@@ -81,6 +81,10 @@ A third scheduling condition changed the guest launch to reduce competing schedu
 
 An independent review identified confusing proposal outcomes and old browser details during disconnection. The runtime now records a bounded rejection reason for each affected decision window, displays collection termination separately from evidence age and removes obsolete mutex details after a failed refresh. The Linux tests and browser checks appear in the review record [16].
 
+A follow-up tested a worker that reuses a bounded mapping during an admitted lease [18]. B observed, D retained the previous controller and R added buffer reuse. The revised worker missed 120 of 810 deadlines. In the same study the previous controller missed 446 and observation missed 751. The previous reserved series recorded 235/810. R retained at least 80 percent of B's background work in 9/9 blocks. Its minimum was 90.43 percent (7,287 of 8,058 copies). The median paired p95 change against B was -97.96 percent. The predeclared study passed. R applied in 8/9 blocks and D applied in 5/9. Every abstention counts. Boot 2 block 3 accounted for 61 misses after the pressure gate declined R. In block 1 of that guest, R received a lease and still missed 47. The 25 ms target starts at each scheduled arrival. Admission time precedes the burst.
+
+All 18 CPU, memory and disk expiry and audit tests restored their original settings and cleared their journals. Three loaded RAM audit failures restored memory.high in 916.72 to 1019.09 ms from observed application. The observed permit-loss interval to restoration was 25.48 to 101.25 ms. Each guest also passed all nine actuator tests. The benefit depends on worker participation and guest processor enrollment.
+
 ## 5. Adopted software ethics
 
 Following the ACM Code of Ethics principles on harm, honesty and privacy [11], the design favors data minimization, informed host-owner authorization, safety and transparent reporting. The demonstration uses an opt-in application, aliases lock identities and deletes temporary records on exit. The underlying collector can read process identifiers; restrict raw outputs and retention to the approved environment. Do not publish identifiable telemetry.
@@ -126,3 +130,5 @@ The research log records bibliographic evidence. The new source and rights regis
 [16] Review of revision 30e2cdb against the engineering branch, documentation/gp1-final/REVIEW_RESPONSE.md.
 
 [17] Final lab placement study, research/RAM_RESERVED_RESULTS.md, three starts and 1,620 scheduled responses, nine randomized comparisons and three loaded failures.
+
+[18] RAM deadline comparison, research/RAM_DEADLINES.md, research/ram-window/deadline and tools/vmware/deadlines.py, 27 December 2026.

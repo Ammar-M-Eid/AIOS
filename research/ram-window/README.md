@@ -54,3 +54,12 @@ The RAM job log contains aggregate response counts and quantiles. The parser rep
 [Kernel data](reserved/summary.json) · [Latency and work](reserved/RAM-window.pdf) · [First](reserved/boot-1.txt) · [Second](reserved/boot-2.txt) · [Third](reserved/boot-3.txt)
 
 The shared launcher had SHA-256 cd8d23cc8063db360c1ab2c38d2d1ce3d97caf2a237c9c1248dbfd3ba273347d. Every actor in these nine boots came from the eight-case bundle. After those images were frozen the Unix endpoint restart check added a ninth Linux component test. Keep the machine verdict and its actual test markers. The parser rejects a nine-case claim without the restart result. Include the corresponding test name in any future excerpt from that build.
+
+## Deadline comparison
+
+Replay the three new B/D/R guest logs from the repository root. The historical reference is reconstructed from the reserved directory. [Results and scope](../RAM_DEADLINES.md) include the concurrent treatment and all fault checks.
+
+    python3 -B -m tools.vmware.deadlines research/ram-window/deadline/boot-{1,2,3}.txt
+    python3 -B -m unittest tools.vmware.test_deadlines
+
+Compare parsed JSON with [the saved summary](deadline/summary.json). Use Bash for brace expansion or list the three files individually in boot order.

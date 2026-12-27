@@ -95,3 +95,12 @@ With guest CPU 1 reserved, median paired p95 fell 96.69% over all 90 responses. 
 All nine loaded audit faults restored in 888.34 to 997.99 ms after observed application. The monitor observed permit loss to recovery in 0.21 to 76.68 ms. The 54 idle CPU, RAM and I/O expiry and watchdog cases restored their settings. The six-second RAM profile covered the complete request train for all admitted cases. Watchdog readback was verified independently of the response clock. This environment covers three guest restarts per profile on one physical host. The default system remains in read-only mode. Use research/RAM_RESERVED_RESULTS.md for the latest pair counts, journals and peer budget.
 
 The Rust socket restart test was added after the scored launchers were built. It passed under WSL in a nine-case actor test. Repeat that start path on the presentation appliance before issuing a new lab enrollment.
+
+## 11. Replay the deadline series
+
+The new launcher a0541d4 passed 31 Python cases and nine Rust actuator tests on each guest, including socket restart. Run the offline comparison from the repository root in Bash. Its earlier reserved reference uses a separate three-guest history. The updated arm missed 120 of 810 deadlines and the weakest peer completed 7,287 of 8,058 copies. A loaded audit fault must return memory.high to 64 MiB and clear the pending journal before two seconds. Inspect every block in research/RAM_DEADLINES.md.
+
+Only the enrolled guest worker cooperated. After the Rust actuator verified a 64 to 160 MiB memory.high lease, the foreground reused a 4 MiB mapping across the scheduled burst. Ordinary service stays in observation mode. Compare summary.json with the output below. The validator reads three transcripts, checks rollback, digests, placement, seeds and mapping counts, then scores each floor before rounding.
+
+    python3 -B -m tools.vmware.deadlines research/ram-window/deadline/boot-{1,2,3}.txt
+    python3 -B -m unittest tools.vmware.test_deadlines

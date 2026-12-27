@@ -1,5 +1,10 @@
 # Defense package and final checks
 
+**RAM deadlines on three new Ubuntu 26.10 boots.** The revised worker missed 120 of 810 deadlines. In the same study the previous controller missed 446 and observation missed 751. The previous reserved series recorded 235/810. The revised worker retained at least 80% of the observation arm's background work in 9/9 blocks. Its minimum was 90.43% (7,287 of 8,058 copies). Median paired p95 fell 97.96% against observation. The predeclared study passed. This result covers a cooperating synthetic worker on reserved guest CPUs.
+
+[Nine-block comparison](../../research/RAM_DEADLINES.md) · [One-page results](../../research/ram-window/deadline/RAM-deadlines.pdf) · [Replay data](../../research/ram-window/deadline/summary.json)
+
+
 For the latest software evidence use the [matched results](../../research/MATCHED_RESULTS.md), [test record](TEST_REPORT.md) and [control readbacks](VM_VALIDATION.md). The older workload exhibits describe the pilot.
 
 Use [the read-only runbook](OPERATIONS.md), [experiment record](VM_VALIDATION.md) and [defense questions](REHEARSAL.md) for the discussion.

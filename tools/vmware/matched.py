@@ -17,14 +17,14 @@ ARMS = "ABCD"
 HOME = Path(__file__).resolve().parents[2] / "research" / "matched"
 
 
-def order(seed, *, reclaim=False, ram_window=False):
+def order(seed, *, reclaim=False, ram_window=False, deadlines=False):
     if type(seed) is not int or not 0 <= seed < 2**31:
         raise ValueError("bad experiment seed")
     rng = random.Random(seed)
     sequence = rng.sample(list(RESOURCES), 3)
     if ram_window:
         for block in range(1, 4):
-            for arm in rng.sample("BD", 2):
+            for arm in (rng.sample("BDR", 3) if deadlines else rng.sample("BD", 2)):
                 yield "memory", block, arm
         yield "memory", 0, "F"
         return
@@ -79,15 +79,24 @@ def check_window(w, n, solo):
                 raise ValueError("incompatible percentile")
 
 
-def validate(seed, trials, *, reclaim=False, ram_window=False, peer_lane=False):
+def matrix_size(reclaim, ram_window, deadlines):
+    if ram_window:
+        return 10 if deadlines else 7
+    return 15 if reclaim else 45
+
+
+def validate(
+    seed, trials, *, reclaim=False, ram_window=False, peer_lane=False, deadlines=False
+):
+    if deadlines and not peer_lane:
+        raise ValueError("deadlines require peer placement")
+    digest = None
     if peer_lane and not ram_window:
         raise ValueError("peer placement requires RAM window")
-    if not isinstance(trials, list) or len(trials) != (
-        7 if ram_window else 15 if reclaim else 45
-    ):
+    if not isinstance(trials, list) or len(trials) != matrix_size(reclaim, ram_window, deadlines):
         raise ValueError("unexpected matrix size")
     for r, (kind, block, arm) in zip(
-        trials, order(seed, reclaim=reclaim, ram_window=ram_window)
+        trials, order(seed, reclaim=reclaim, ram_window=ram_window, deadlines=deadlines)
     ):
         keys = {
             "resource",
@@ -142,10 +151,24 @@ def validate(seed, trials, *, reclaim=False, ram_window=False, peer_lane=False):
         if r["oom"] or not r["peak_kib"] or not r.get("disk_ops", 1):
             raise ValueError("workload failed")
         for win, count in zip([*r["pre"], r["work"]], (8, 8, 90)):
+            if deadlines and count == 90:
+                if not isinstance(win, dict):
+                    raise ValueError("missing scored burst")
+                win = win.copy()
+                proof = win.pop("checksum", None)
+                maps = win.pop("mappings", None)
+                uses_buffer = arm in ("R", "F") and r["applied"]
+                if type(maps) is not int or maps != (1 if uses_buffer else 270):
+                    raise ValueError("wrong mapping count")
+                if not isinstance(proof, str) or not re.fullmatch("[0-9a-f]{64}", proof):
+                    raise ValueError("missing workload digest")
+                if digest is not None and proof != digest:
+                    raise ValueError("unequal work")
+                digest = proof
             check_window(win, count, arm == "solo")
         old = all(x["missed"] >= 2 and x["psi"] >= 1 for x in r["pre"])
         rule = eligible(kind, r["pre"])
-        changed = arm in ("C", "F") or (arm == "D" and rule) or (arm == "A" and old)
+        changed = arm in ("C", "F") or (arm in ("D", "R") and rule) or (arm == "A" and old)
         before, after = (
             ("67108864", "167772160" if ram_window else "134217728")
             if kind == "memory"
@@ -182,7 +205,7 @@ def check_recovery(row, changed, prior, leased):
             raise ValueError("lease failed to cover burst or expire")
     elif duration is not None:
         raise ValueError("unrequested lease")
-    expected = leased if changed and row["arm"] == "D" else prior
+    expected = leased if changed and row["arm"] in ("D", "R") else prior
     if row["end_setting"] != expected:
         raise ValueError("wrong value at burst end")
 
@@ -191,7 +214,7 @@ RESERVATION = "AIOS_PEER_RESERVE isolated=1 nohz_full=1"
 
 
 def parse(
-    text, *, reclaim=False, ram_window=False, peer_lane=False, reserve_peer=False
+    text, *, reclaim=False, ram_window=False, peer_lane=False, reserve_peer=False, deadlines=False
 ):
     text = re.sub(r"\x1b(?:\[[0-9;]*m|\(B)", "", text)
     if text.count("AIOS_RECLAIM_CHECK") != int(reclaim):
@@ -215,6 +238,15 @@ def parse(
         < text.index("AIOS_RAM_WINDOW")
     ):
         raise ValueError("unverified scheduling domain or tick enrollment")
+    if text.count("AIOS_DEADLINE_BURST") != int(deadlines) or (
+        deadlines and (
+            not reserve_peer
+            or not text.index(RESERVATION)
+            < text.index("AIOS_DEADLINE_BURST")
+            < text.index("AIOS_RAM_WINDOW")
+        )
+    ):
+        raise ValueError("unexpected deadline mode")
     controls = extract(text)
     labels = (
         "AIOS_LAB_BEGIN",
@@ -237,7 +269,7 @@ def parse(
         or not re.search(r"^OK\s*$", text, re.MULTILINE)
         or not rust_success
         or not re.search(r"Ran 31 tests in [0-9.]+s", text)
-        or text.count("AIOS_MATCH ") != (7 if ram_window else 15 if reclaim else 45)
+        or text.count("AIOS_MATCH ") != matrix_size(reclaim, ram_window, deadlines)
     ):
         raise ValueError("incomplete guest tests")
     if reclaim and not text.index("AIOS_MATCHED ") < text.index(
@@ -269,6 +301,8 @@ def parse(
         != (rust_success.group(1) == "9")
     ):
         raise ValueError("restart test and suite version disagree")
+    if deadlines and rust_success.group(1) != "9":
+        raise ValueError("expected restart coverage")
     seed = int(text.split("AIOS_MATCHED ")[1].splitlines()[0])
     trial_text = text.split("AIOS_MATCHED ")[1].split("AIOS_MATCH_PASS")[0]
     trials = [
@@ -278,7 +312,10 @@ def parse(
         not 1800 <= c["observed_ms"] < 2500 for c in controls if not c["fault"]
     ):
         raise ValueError("default lease outside lab band")
-    validate(seed, trials, reclaim=reclaim, ram_window=ram_window, peer_lane=peer_lane)
+    validate(
+        seed, trials, reclaim=reclaim, ram_window=ram_window,
+        peer_lane=peer_lane, deadlines=deadlines,
+    )
     record = dict(seed=seed, controls=controls, trials=trials)
     if reserve_peer:
         record["reservation"] = RESERVATION
