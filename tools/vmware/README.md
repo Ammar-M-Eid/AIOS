@@ -49,3 +49,7 @@ Run the following offline after the three boots and compare paired output with [
     python3 -B -m unittest tools.vmware.test_ram_window
 
 B and D both run the ordinary monitoring services. D steps from 64 to 160 MiB only when the two pre-windows pass. Block zero F forces the same profile and corrupts a disposable audit entry. The recovery counter uses the first observed permit absence and the first joint observation of baseline and cleared journal. A zero or very short lag is possible when polling spans both events. Compare the total lease time against the two-second fault budget as well.
+
+### Optional peer enrollment
+
+Append `--peer-lane` after `--ram-window` for the separate follow-up. It applies equal placement to both arms in a two-vCPU guest. The foreground, monitor, collector and actuator use CPU 0. The busy copy loop uses CPU 1. Recheck both worker masks before and after the scored burst. Abort on any difference. Counts remain uncapped. Keep this launch separate from default guest scheduling. Use the additional `--peer-lane` argument to tools.vmware.ram_window for these transcripts. See [frozen constraints](../../research/RAM_WINDOW_PLAN.md).

@@ -48,7 +48,7 @@ def archive(entries):
     return data
 
 
-def build(src, output, rust_tests, release, stage, study=False, reclaim=False, ram_window=False):
+def build(src, output, rust_tests, release, stage, study=False, reclaim=False, ram_window=False, peer_lane=False):
     if output.exists():
         raise FileExistsError(output)
     grub = stage / "boot/grub"
@@ -69,6 +69,10 @@ menuentry "AIOS lab (no installation)" {
         if not reclaim:
             raise ValueError("RAM window requires --study --reclaim")
         config = config.replace(" aios.reclaim ", " aios.reclaim aios.ram_window ")
+    if peer_lane:
+        if not ram_window:
+            raise ValueError("peer lane requires --ram-window")
+        config = config.replace(" aios.ram_window ", " aios.ram_window aios.peer_lane ")
     if not study:
         config = config.replace(" aios.study ", " ")
     (grub / "grub.cfg").write_text(config)
@@ -160,6 +164,7 @@ if __name__ == "__main__":
     parser.add_argument("--study", action="store_true", help="include bounded guest workloads")
     parser.add_argument("--reclaim", action="store_true", help="separate memory-only working set challenge")
     parser.add_argument("--ram-window", action="store_true", help="paired RAM leases only")
+    parser.add_argument("--peer-lane", action="store_true", help="separate worker vCPUs in both arms")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as folder:
-        build(args.extracted, args.output, args.rust_tests, args.release, Path(folder), args.study, args.reclaim, args.ram_window)
+        build(args.extracted, args.output, args.rust_tests, args.release, Path(folder), args.study, args.reclaim, args.ram_window, args.peer_lane)

@@ -15,6 +15,7 @@ from gp1_demo.pressure_gate import eligible
 
 clock = time.monotonic_ns
 MIB = 1 << 20
+PEER_LANE = "aios.peer_lane" in Path("/proc/cmdline").read_text().split()
 STEP = 50_000_000
 SEED = 2610493
 
@@ -33,6 +34,11 @@ def worker(group, role, resource, pipe, commands, disk, uid, gid):
         raise RuntimeError("unrecognized delegated leaf")
     if resource == "cpu":
         os.sched_setaffinity(0, {1})
+    if PEER_LANE:
+        if resource != "memory" or role not in ("front", "back"):
+            raise RuntimeError("unexpected peer lane workload")
+        # The same placement applies to observation, foreground relief and faults.
+        os.sched_setaffinity(0, {1 if role == "back" else 0})
     size = 4096 if role == "front" else 65536
     buf = mmap.mmap(-1, size)
     data = bytes(256 * 1024)
@@ -332,6 +338,22 @@ def compare(
             )
             lab.until(permit.exists)
 
+        def verify_workers():
+            lab.require(
+                os.sched_getaffinity(front.pid) == {0}
+                and os.sched_getaffinity(back.pid) == {1},
+                "worker placement drift",
+            )
+
+        if PEER_LANE:
+            verify_workers()
+            # Keep competing jobs off the per-arm instrumentation CPU.
+            for child in (actor, observer, monitor):
+                os.sched_setaffinity(child.pid, {0})
+                lab.require(
+                    os.sched_getaffinity(child.pid) == {0}, "instrument placement"
+                )
+
         def run(n):
             return window(front, back, fg, bg, resource, n, delayed)
 
@@ -409,6 +431,17 @@ def compare(
         info["service_cpu_ms"] = round(
             1000 * (overhead() - tick) / os.sysconf("SC_CLK_TCK"), 1
         )
+        if PEER_LANE:
+            verify_workers()
+            lab.require(
+                all(
+                    os.sched_getaffinity(child.pid) == {0}
+                    for child in (actor, observer, monitor)
+                ),
+                "instrument placement drift",
+            )
+            info["front_cpu"] = 0
+            info["peer_cpu"] = 1
         if ram_window:
             info["end_setting"] = read()
             info["end_ms"] = round((clock() - decision_start) / 1e6, 2)
@@ -503,6 +536,9 @@ def suite(lab):
         print("AIOS_RECLAIM_CHECK", flush=True)
         resources = ["memory"]
     ram_window = "aios.ram_window" in Path("/proc/cmdline").read_text().split()
+    if PEER_LANE:
+        lab.require(ram_window, "missing RAM profile")
+        print("AIOS_PEER_LANE", flush=True)
     if ram_window:
         lab.require(resources == ["memory"], "window requires reclaim")
         print("AIOS_RAM_WINDOW", flush=True)
