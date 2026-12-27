@@ -1,8 +1,18 @@
 # AIOS — GP1 final-semester defense readiness and execution prompt for Codex
 
+## Research checkpoint
+
+PR 5 merged at 851f71a. Start from research-evaluation or its merged successor on gp1-final-readiness. Check the branch PR and CI. Read [the research index](../research/README.md), [software review](../research/SOFTWARE_REVIEW.md) and [next experiment](../research/PROTOCOL.md). The detector matched 775 synthetic graphs. One pair per resource limits the CPU and I/O pilot. Keep the two incomplete memory recordings excluded. Recheck the stricter watchdog permit parser in a future approved Ubuntu 26.10 guest. Local checks passed 29 Python discovery tests, three evidence tests and seven Rust actuator cases. Keep the next handoff current in both prompts, STATUS and Graphify.
+
+## Earlier defense checkpoint
+
+PR 3 merged at 7852836. The defense branch merged through PR 5. Read [the defense checklist](../documentation/gp1-final/SUBMISSION.md) and [experiment record](../documentation/gp1-final/DATA_EVIDENCE.md). The private Defense-Review folder beside the checkout holds the editable final-template deck, notes and PDF. The deck passed a 22-page render review. The unprivileged WSL rehearsal passed 26 Python checks and both live cases. Three guest evidence checks passed separately. Six private archive hashes matched. Four complete trials yielded 501 samples and two incomplete memory runs remain excluded.
+
+Next confirm names, contributions, presentation date, Q&A time and approved scope with the team. Rehearse together on the presentation machine. The private template and archives stay off GitHub. Keep the normal service in observation mode. Defer AI models.
+
 ## Current checkpoint | 26 December 2026
 
-Use [the restart prompt](RESUME.md) and ai-context/STATUS.md before the historical audit below. Work on gp1-ubuntu2610-controls against gp1-final-readiness. Ubuntu 26.10 is the project target. See tools/vmware/README.md and documentation/gp1-final/VM_VALIDATION.md for the isolated control path and evidence. Preserve observer defaults and defer all AI models. Update both prompts and refresh the local Graphify index at every handoff.
+Use [the restart prompt](RESUME.md) and ai-context/STATUS.md before the historical audit below. The earlier control branch merged through PR 3. Ubuntu 26.10 is the project target. See tools/vmware/README.md and documentation/gp1-final/VM_VALIDATION.md for the isolated control path and evidence. Preserve observer defaults and defer all AI models. Update both prompts and refresh the local Graphify index at every handoff.
 
 Revision 76036bb passed six real control and restoration cases, 24 Python tests and six Rust actuator tests inside VMware. The three standalone detector tests also passed in WSL. Start from PR 3 and verify its current state. Keep guest configuration evidence separate from performance claims.
 

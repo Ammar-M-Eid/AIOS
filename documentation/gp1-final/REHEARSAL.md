@@ -9,7 +9,7 @@ The live defense launcher runs separate collector, watchdog and HTTP processes. 
 
 Use the [six-minute engineering demonstration](SOFTWARE_DEFENSE.md) across the design and demo segments below.
 
-Working storyboard for the final template. The private 22-slide university template was reviewed. Map this storyboard into the supplied layouts and retain university branding. Presenter assignments below are roles only, pending team agreement.
+Working storyboard for the final template. The private 22-slide university template was reviewed. Use the populated [slide sequence and timings](SUBMISSION.md) for the rehearsal. The earlier storyboard below provides additional talking points. Presenter assignments below are roles only, pending team agreement.
 
 ## Proposed 30-minute run
 
@@ -54,13 +54,13 @@ Assume 24 minutes of talk and 6 minutes of questions until the committee confirm
 | Conclusions | GP2 gate sequence | Identify open work and approvals |
 | References and questions | Source register | Answer from evidence |
 
-Use the [slide content source](../presentation/AIOS_Software_Engineering_Slide_Content.md) for midterm visuals only. The final template governs layout. Add speaker notes and keep text below half the slide area. Check the presentation device and keep the sanitized WSL output offline.
+Use the [slide content source](../presentation/AIOS_Software_Engineering_Slide_Content.md) for midterm visuals only. The final template governs layout. Use the notes in the editable deck and keep the diagrams available for zooming. Check the presentation device and keep the sanitized WSL output offline.
 
 ## Questions and answers
 
 **What does PSI measure?** Time tasks are stalled due to resource contention, aggregated over a window. A current PSI average is an observation. A forecast needs a future target and causal inputs.
 
-**What is implemented?** The service runs a collector, watchdog and dashboard as separate processes. The independent lab adapter is disconnected. Rust detects circular waits for enrolled mutexes. It ran on Ubuntu 26.04.1 WSL2. Show VM_RESULTS.json for the Ubuntu 26.10 kernel trials. Workload benefit and model performance remain unknown.
+**What is implemented?** The service runs a collector, watchdog and dashboard as separate processes. The isolated guest connected the actuator only for bounded trials. Rust detects circular waits for enrolled mutexes. It ran on Ubuntu 26.04.1 WSL2. Show VM_RESULTS.json for the Ubuntu 26.10 kernel trials. Workload benefit and model performance remain unknown.
 
 **How do you establish a deadlock?** Trace each waiting thread to the owner of its exclusive blocking mutex. In the bounded fixture, each of two threads holds the lock the other needs. Show both edges under Mutex evidence and explain the unknown state after expiry. High CPU or I/O pressure alone does not establish a deadlock.
 
@@ -70,7 +70,7 @@ Use the [slide content source](../presentation/AIOS_Software_Engineering_Slide_C
 
 **What if a controller is unavailable?** Keep the action recommendation-only. Each resource requires its own capability and authorization checks.
 
-**How is recovery guarded?** Capture the prior value for the same verified target, read back the action and restore only under a reviewed recovery gate. This remains proposed for the target system.
+**How is recovery guarded?** Capture the prior value for the same verified target, read back the action and restore only under a reviewed recovery gate. Six Ubuntu 26.10 trials demonstrated recovery on lease expiry or audit failure. Crash recovery needs separate evidence.
 
 **What privacy risks remain?** Process identifiers and resource patterns can be sensitive. Restrict access and retention, omit command lines and review consent with the host owner.
 
@@ -80,4 +80,8 @@ Use the [slide content source](../presentation/AIOS_Software_Engineering_Slide_C
 
 ## Rehearsal record
 
-Record the actual date, participants, segment times, questions, feedback and assigned changes after each rehearsal. No rehearsal or approval has been recorded here.
+Record the actual date, participants, segment times, questions, feedback and assigned changes after each rehearsal. The 26 December WSL technical rehearsal passed both live cases. Record the team delivery separately.
+
+| Date | Speakers | Actual talk / Q&A | Question or issue | Owner and due date |
+|---|---|---|---|---|
+| Pending | Pending | Pending | Pending | Pending |

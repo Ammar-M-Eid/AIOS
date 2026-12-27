@@ -12,7 +12,17 @@ The [Ubuntu 26.10 VM trials](VM_VALIDATION.md) measure control behavior. They su
 | Process-level | Historical passive Ubuntu 26.04 VMware capture reports 61 host and 19,276 process records | Raw capture absent here; identity and access restrictions apply |
 | WSL demo | Four live read-only samples on Ubuntu 26.04.1 WSL2 | No labels, training or target-host evidence |
 
-The prompt reports six ZIP hashes matched in a previous local review, four complete CPU/I/O control or stall trials and two incomplete memory trials. The original manifest and archives are unavailable in this clone. Completion of a trial does not establish a deadlock. Keep incomplete trials separate. A deadlock label needs independent lock and progress evidence.
+On 26 December 2026 the local schema 1 collector manifest matched all six SHA-256 digests. Run `python -B tools/validate_inventory.py --inspect PATH_TO_MANIFEST` on the private collector export. All six ZIPs passed CRC checks. Each CSV had 308 columns, consistent row widths, increasing monotonic timestamps and zero gaps over 1.5 seconds. Resource, condition and status matched the embedded labels.
+
+| Resource | Control samples | Stall samples | Decision |
+|---|---:|---:|---|
+| CPU | 124 | 124 | Complete pair |
+| I/O | 128 | 125 | Complete pair |
+| Memory | 32 | 34 | Quarantine both incomplete runs |
+
+The four complete runs contain 501 samples. Each condition has one run per resource. A separate run per condition is needed for independent evaluation. The two memory archives lack both probe records. Their 66 samples stay outside the complete set. The check covers file consistency. Units, pressure causes, privacy clearance and training eligibility require owner review.
+
+ Completion of a trial does not establish a deadlock. Keep incomplete trials separate. A deadlock label needs independent lock and progress evidence.
 
 ## Reported representation experiment
 

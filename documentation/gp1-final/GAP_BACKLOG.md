@@ -9,11 +9,11 @@ Owners are proposed roles pending team confirmation. Dates depend on the confirm
 | Priority | Work | Dependency | Acceptance | Owner |
 |---|---|---|---|---|
 | P0 | Confirm scope, date and forms | Supervisor and team | Record approved scope denominator, date, form versions and Q&A allocation | Team lead |
-| P0 | Inventory resource data | Owner access | Hashes, schema, units, quality, labels, host/run provenance and split manifest checked | Resource owners |
+| P0 | Inventory resource data | Owner access | Six hashes and CSV structures checked. Verify units, labels, owner permissions and independent runs | Resource owners |
 | P0 | Validate target demo | Authorized Ubuntu 26.10 host | Read-only command passes; capture environment and sanitized output | Collector owner |
 | Deferred | Evaluate resource models | Valid labels and grouped splits | Baseline and candidate evaluated on validation; reserve independent test and record cost | AI owners |
 | P0 | Complete report | Final report form and evidence | Five sections in reviewed PDF and editable source; verify links and claims | Report owner |
-| P0 | Populate final deck | Original final template | Editable PPTX in template, notes, visuals and evidence links; render and inspect | Presentation owner |
+| P0 | Review [private deck](SUBMISSION.md) | Team and device | Confirm roster, assigned notes and offline projector readability | Presentation owner |
 | P0 | Establish contribution evidence | Team records | Dated issues, reviews and decisions mapped to actual members | Team lead |
 | P1 | Rehearse and review ethics | Team availability | Timed run, question log, privacy/license review and offline demo fallback | Whole team |
 | P2 | Qualify additional workloads and devices | Separate owner/security approval | Repeat under contention and interruption with independent benefit and recovery measurements | GP2 owners |

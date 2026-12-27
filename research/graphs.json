@@ -1,0 +1,22 @@
+{
+  "networkx": "3.7",
+  "python": "3.14.4",
+  "kernel": "6.18.33.1-microsoft-standard-WSL2",
+  "matched": 775,
+  "cyclic": 646,
+  "acyclic": 129,
+  "ring_timings": {
+    "2": {
+      "median_ms": 5.777,
+      "p95_ms": 7.25
+    },
+    "128": {
+      "median_ms": 5.722,
+      "p95_ms": 7.376
+    },
+    "1024": {
+      "median_ms": 7.832,
+      "p95_ms": 9.152
+    }
+  }
+}

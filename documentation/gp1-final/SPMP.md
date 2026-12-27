@@ -1,5 +1,6 @@
 # AIOS Software Project Management Plan
-GP1 plan updated 26 December 2026. Engineering baseline 23b6a4f and VM runner 76036bb. Working plan for team approval. The previous November estimates remain historical inputs.
+
+26 December 2026. The two WSL scenarios passed. Use SUBMISSION.md for the private deck review, timing and approvals.
 
 ## 1. Product, users and release boundary
 The immediate deliverable is an unprivileged Linux observation service for an operator who needs to distinguish resource stalls from a circular mutex wait. The operator can inspect CPU, memory, disk, process and pressure evidence, inspect collection quality, and verify the local audit chain. The application owner must opt into lock reporting. The service records no command lines or usernames.

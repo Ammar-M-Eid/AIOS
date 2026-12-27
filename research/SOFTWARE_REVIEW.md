@@ -1,0 +1,39 @@
+# Software engineering review
+
+Reviewed the defense baseline and the changes on research-evaluation. This is a code and experiment review. It covers the read-only observer, Rust detector, private inventory and isolated actuator. The [reading list](SOURCES.md) includes four engineering books. Findings below identify the behavior checked and the evidence still required.
+
+## Corrections made in this branch
+
+| Finding and severity | Reproduction | Correction and verification |
+|---|---|---|
+| High for lab admission. A fresh permit with a third field passed the actuator check. | A temporary fixture wrote the correct run and timestamp followed by an extra token. Admission succeeded on the previous parser. | [Rust admission](../actuator/src/main.rs) now requires exactly two whitespace-delimited fields. [The regression](../actuator/src/tests.rs) failed before the fix and all seven cases passed after it. An extra token makes the file malformed. The protocol uses permit removal for revocation. |
+| High for evidence integrity. A missing trial file could pass hash validation. | The validator compared a missing digest and a JSON null. Both became Python None. The new case returned true before the fix. | [Inventory validation](../tools/validate_inventory.py) requires a file digest before equality. [Four inventory tests](../tests/test_inventory.py) cover absence, tampering, time order and paths. |
+| Medium for measurement. Previously waited-for child CPU time entered the numerator. | [The old measurement](../documentation/gp1-final/MEASUREMENT.json) ran in a fresh process. Reuse in a harness could count unrelated completed children [16]. | [Measurement helper](../gp1_demo/measure.py) subtracts the previous user and system values. [Five fresh processes](observer.json) isolate the peak RSS high-water mark, which cannot be subtracted. Run these serially. The fixed port must be free. |
+
+The regression cases use observable interfaces, following chapter 12 of *Software Engineering at Google* [12]. The Rust fixture uses ordinary temporary files. The historical VM evidence applies to the fixture at f778523. The stricter parser has local and CI test coverage. Requalification on Ubuntu 26.10 remains a separate lab step.
+
+## Review by design principle
+
+| Principle | Evidence in the repository | Remaining decision or verification |
+|---|---|---|
+| Separate utilization from saturation. Gregg, *Systems Performance*, chapter 2 [9] | [Collector](../gp1_demo/telemetry.py) preserves PSI, counters, warmup and quality flags. The [CPU experiment](COMPARISON.md) shows why busy time alone can be ambiguous. | Keep counter deltas beside smoothed readings. Add work completed and failure counts to the evaluation harness. |
+| Prevent circular waits. *Operating Systems, Three Easy Pieces*, chapter 32 [10] | [Mutex registry](../gp1_demo/diagnostics.py) snapshots exclusive waits under one condition lock. [Rust](../gp1_demo/deadlock.rs) checks conflicting evidence and follows wait chains. | Prefer a fixed acquisition order in team code. Keep the inverted pair confined to the bounded demo. Check stale evidence and missing publishers alongside the graph oracle. |
+| Monitor symptoms and saturation. *Site Reliability Engineering*, chapter 6 [11] | The [watchdog](../gp1_demo/runtime.py) checks freshness and the audit chain. The trial harness records restoration. | Record completed work, errors, throughput and request latency per run. Track missed sample deadlines and age at the point of decision. |
+| Least privilege and complete mediation [13] | [Actuator](../actuator/src/main.rs) checks the peer UID, target identity, lease freshness and value range. The guest delegates a selected file to a separate account. | A second writer could intervene between readback and restore. Use exclusive delegation and test concurrent modifications before wider use. Treat lost ownership as a reason for review. |
+| Durability across failures [14,15] | The actuator syncs the pending file and its parent before changing the setting. It removes the journal after verified restoration. [Storage](../gp1_demo/storage.py) has separate SQLite transactions. | An abrupt exit can leave a live kernel setting and pending journal. The next startup rejects unresolved state. A reviewer needs an independent recovery path. A hash chain stored beside its head detects inconsistency, with limited protection against wholesale replacement. |
+
+## Audit verification cost
+
+The watchdog sleeps one second between checks. The actuator treats permits at least three seconds old as stale. The verifier reads the chain from its first event on every invocation. A delay therefore consumes freshness margin. Replacing verification with a last-row check would miss the early-row corruption exercised in the VM.
+
+| Synthetic events | Median verification time in WSL2 |
+|---:|---:|
+| 100 | 0.148 ms |
+| 1,000 | 1.032 ms |
+| 10,000 | 10.222 ms |
+
+[Method](audit.py) and [output](audit.json). Run `python3 -B -m research.audit`. One warm-up and eleven timed full reads per size. The fixture creates small synthetic events in temporary SQLite storage with a valid chain. At 10,000 rows verification took about 1% of the one-second sleep interval. These warm reads exclude the remaining watchdog work and competing writes. The 100-fold increase in rows raised the median by roughly 69 times. Keep full verification for the current bounded demo. Before long-lived deployment, measure total watchdog duration and storage growth over a representative session. Investigate signed segment checkpoints only if measured delay or retention crosses an agreed budget. Preserve the original audit-fault case.
+
+## Verification boundary
+
+The branch passed 29 Python discovery cases in an ordinary WSL account, three evidence checks separately and seven Rust actuator fixture cases. The graph comparison separately exercised the detector binary. [CI configuration](../.github/workflows/observer.yml) builds the detector, runs its unit tests and runs both live fixtures. The optional NetworkX dependency belongs to research only. The pilot never changes cgroup settings. Existing [guest evidence](../documentation/gp1-final/VM_VALIDATION.md) covers ordinary expiry and audit failure. It leaves process death, external writes, independently measured workload benefit and long-duration overhead open.
