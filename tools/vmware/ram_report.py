@@ -14,9 +14,16 @@ TEAL = "#007d73"
 RUST = "#a84020"
 
 
-def build(peer_lane=False):
-    source = ROOT / "peer" if peer_lane else ROOT
-    runs = [replay(source / f"boot-{i}.txt", peer_lane=peer_lane) for i in range(1, 4)]
+def build(peer_lane=False, reserve_peer=False):
+    source = ROOT
+    if reserve_peer:
+        source = ROOT / "reserved"
+    elif peer_lane:
+        source = ROOT / "peer"
+    runs = [
+        replay(source / f"boot-{i}.txt", peer_lane=peer_lane, reserve_peer=reserve_peer)
+        for i in range(1, 4)
+    ]
     stats = evaluate(runs)
     pairs = [p for group in stats["boots"] for p in group]
     doc = Canvas(str(source / "RAM-window.pdf"), pagesize=(612, 792), invariant=1)
@@ -54,7 +61,9 @@ def build(peer_lane=False):
 
     heading(
         1,
-        "Separate vCPUs   /   Full-window RAM latency"
+        "Reserved guest CPU   /   Full RAM window"
+        if reserve_peer
+        else "Separate vCPUs   /   Full-window RAM latency"
         if peer_lane
         else "RAM latency over the full request window",
     )
@@ -199,7 +208,9 @@ def build(peer_lane=False):
         "What the memory counters show",
         f"Median high-event increments in B and admitted D were {median(r['work']['high_delta'] for r in b)} and {median(r['work']['high_delta'] for r in d)} respectively.",
         f"The largest observed foreground footprint under an admitted lease was {max(r['peak_kib'] for r in d) / 1024:.2f} MiB.",
-        "Both arms used the same worker placement. Guest CPU affinity leaves host scheduling outside our control."
+        "Each guest reported CPU 1 outside the scheduling domain and full tick suppression set for CPU 1."
+        if reserve_peer
+        else "Both arms used the same worker placement. Guest CPU affinity leaves host scheduling outside our control."
         if peer_lane
         else "The guest scheduler placed both workers freely. They share host caches and scheduling effects.",
         "An earlier pilot failed the timing check and one peer floor. Its data remain separate.",
@@ -218,3 +229,4 @@ def build(peer_lane=False):
 if __name__ == "__main__":
     build()
     build(peer_lane=True)
+    build(peer_lane=True, reserve_peer=True)

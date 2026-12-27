@@ -1,6 +1,10 @@
 # Rust lab actuator
 
-**Ubuntu 26.10 RAM control.** With separate guest CPUs, full-window p95 fell in 9/9 pairs. The median paired reduction was 95.56%. The competing worker kept at least 80% of its reference job count in 8/9 pairs. Its lowest ratio was 77.97%. This profile failed the screen. Default scheduling reduced median paired p95 by 94.04% and retained at least 80% of peer work in 8/9 pairs. Its weakest pair retained 65.30%. Service operation stays read-only.
+**RAM result under verified guest kernel reservation.** With guest CPU 1 reserved, median paired p95 fell 96.69% over all 90 responses. The competing worker retained at least 80% of its reference jobs in 9/9 pairs. Its worst result was 81.34%. The experiment passed the predeclared lab test. This condition enrolls the competing worker on a dedicated guest vCPU. Normal operation remains read-only.
+
+[Full study](../research/RAM_RESERVED_RESULTS.md) · [All job counts](../research/ram-window/reserved/summary.json) · [Two-page review](../research/ram-window/reserved/RAM-window.pdf)
+
+**Earlier scheduler studies.** With separate guest CPUs, full-window p95 fell in 9/9 pairs. The median paired reduction was 95.56%. The competing worker kept at least 80% of its reference job count in 8/9 pairs. Its lowest ratio was 77.97%. This profile failed the screen. Default scheduling reduced median paired p95 by 94.04% and retained at least 80% of peer work in 8/9 pairs. Its weakest pair retained 65.30%. Service operation stays read-only.
 
 [Two-page RAM comparison](../research/ram-window/peer/RAM-window.pdf) · [All nine guest CPU pairs](../research/RAM_PEER_RESULTS.md) · [Default scheduler](../research/RAM_WINDOW_RESULTS.md) · [Audit response](../documentation/gp1-final/REVIEW_RESPONSE.md)
 
@@ -21,7 +25,7 @@ The binary accepts a single explicit lab profile at startup. The argument order 
 
     aios-actuator --lab PRIVATE_DIR PERMIT POLICY_UID GROUP PID START_TICKS RESOURCE MIN MAX DEVICE
 
-- PRIVATE_DIR is a dedicated, persistent actuator-owned directory, mode 0750. The socket is actuator.sock, mode 0660. Use a dedicated shared group for the policy process. A pending journal prevents restart. Review the prior session, stale socket and any pending record before a restart.
+- PRIVATE_DIR is a dedicated, persistent actuator-owned directory, mode 0750. The socket is actuator.sock, mode 0660. Use a dedicated shared group for the policy process. A pending journal prevents restart. Review the prior session and any outstanding record before a restart. The current launcher takes an exclusive directory lock. A leftover socket must belong to that account, have one link and reject a connection before the actor compares the inode and removes it. Active listeners, symbolic links, ordinary files and unresolved state block launch.
 - PERMIT is the watchdog file. Start the standalone python3 -m gp1_demo.service watch command with --permit-dir pointing to a private, group-readable watchdog-owned directory. The permit file is named permit and is mode 0640. Use a dedicated group or setgid directory to grant the actuator read access. Keep the SQLite state directory private.
 - POLICY_UID is a distinct, non-root UID authenticated with SO_PEERCRED. The python3 -m gp1_demo.service collect command requires --actuator SOCKET, one --pid and --proposal FILE to opt into the lab protocol. A standalone watch must use the same state directory. Leave the collector disconnected from untrusted proposals.
 - GROUP is an existing canonical path beneath /sys/fs/cgroup with a leaf starting aios-lab-. PID must be the sole member. START_TICKS comes from proc stat field 22. No process movement, group creation or permission changes are performed.
@@ -43,3 +47,7 @@ Preconfigure exclusive ownership of a test group with no competing writers. proc
 The [new fixture](../research/RAM_WINDOW_PLAN.md) uses the dedicated startup flag `--lab-ram-window` in place of `--lab`. Only the trusted guest launcher selects this mode. A request cannot select its lease length. The Rust process requires a memory target, bounds of 67108864 and 167772160 bytes, the original value 67108864 and the requested value 167772160. Other combinations fail before the first control write. The foreground workload stays in its existing group.
 
 The six-second timer spans a 4.5 second scheduled burst. Identity, setting and health checks still run every 100 ms. Health loss triggers guarded early restoration. The ordinary lab keeps two seconds and the existing cooldown applies to both profiles. A permit or journal failure requires the same review as the original protocol. The six seconds are a timer budget. Scheduling and synchronous restoration can extend the observed time. Use observation for ordinary service.
+
+## Local restart test
+
+The socket recovery fixture in src/tests.rs binds a real Unix stream socket in a throwaway state directory. It asserts that a locked enrollment, listening socket, pending record, symlink and foreign file cannot be replaced. The owner can rebind a stopped socket when the journal is clean. This start-path change follows the original eight-test guest payload. Replay the prior transcripts using the documented frozen revisions. Keep ownership exclusive. The check cannot synchronize with an uncooperative process using the same UID.

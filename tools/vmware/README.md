@@ -53,3 +53,9 @@ B and D both run the ordinary monitoring services. D steps from 64 to 160 MiB on
 ### Optional peer enrollment
 
 Append `--peer-lane` after `--ram-window` for the separate follow-up. It applies equal placement to both arms in a two-vCPU guest. The foreground, monitor, collector and actuator use CPU 0. The busy copy loop uses CPU 1. Recheck both worker masks before and after the scored burst. Abort on any difference. Counts remain uncapped. Keep this launch separate from default guest scheduling. Use the additional `--peer-lane` argument to tools.vmware.ram_window for these transcripts. See [frozen constraints](../../research/RAM_WINDOW_PLAN.md).
+
+## Isolated guest scheduler comparison
+
+Use the placement qualification command and append `--reserve-peer` last. Its boot settings are transient. The Ubuntu kernel uses isolcpus=domain,managed_irq,1 irqaffinity=0 nohz_full=1 rcu_nocbs=1. Enroll only when both active kernel reports identify CPU 1 and both worker affinities match. These settings apply equally to B and D. They only change the disposable guest. Compare within that enrollment.
+
+Run `python3 -B -m tools.vmware.ram_window --peer-lane --reserve-peer` with the three public boot logs in launch order. A transcript for the first placement cannot substitute for verified domain separation. Keep the policy gate unchanged and preserve the 80 percent floor in each individual pair.

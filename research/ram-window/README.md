@@ -36,7 +36,7 @@ The [original memory test](../matched/README.md) used different settings and thr
 
 ## Revision record
 
-Pilot 2961c95. The first full series used cca7cce. The separate profile used 181e2da. The Rust binary and eight Rust actuator test cases were common to both images. All used the same locally verified ISO and a read-only scratch descriptor. The [builder](../../tools/vmware/build.sh) checks the distribution digest. Both auxiliary launchers came from cached, verified kernel and initrd extraction and the musl target. Media fingerprints identify the original launches. Local builds can differ because of timestamps and compiler choices.
+Pilot 2961c95. The first full series used cca7cce. The separate profile used 181e2da. The Rust binary and eight Rust actuator test cases were common to both images. All used the same verified local ISO and read-only access during measured jobs. The [builder](../../tools/vmware/build.sh) checks the distribution digest. Both auxiliary launchers came from cached, verified kernel and initrd extraction and the musl target. Media fingerprints identify the original launches. Local builds can differ because of timestamps and compiler choices.
 
 | Mode | Local launcher SHA-256 | Transcripts |
 |---|---|---|
@@ -44,3 +44,13 @@ Pilot 2961c95. The first full series used cca7cce. The separate profile used 181
 | Separate guest CPUs | c469aa91e7b2f4b39d532ad68a2734a2d389d9333197f50912a25e7303900b8f | [First](peer/boot-1.txt), [second](peer/boot-2.txt), [third](peer/boot-3.txt) |
 
 The RAM job log contains aggregate response counts and quantiles. The parser replays the gate, validates setting and restoration, tests the expected block order and checks six control records per guest. Individual arrival timestamps and individual permit reads stay private. Verify that the minimum peer outcome agrees with the raw jobs and check the explicit pass boolean. A workflow success means the evidence checks passed. The performance result has a separate pass field.
+
+## Kernel reservation follow-up
+
+[The final profile](../RAM_RESERVED_RESULTS.md) adds guest scheduling-domain isolation before policy sampling. There are three separate series and one incomplete engineering boot. Use 2a60976 for the kernel profile. Compare with the [frozen criteria](../RAM_WINDOW_PLAN.md) and verify both observation and policy groups in every transcript.
+
+    python3 -B -m tools.vmware.ram_window --peer-lane --reserve-peer research/ram-window/reserved/boot-1.txt research/ram-window/reserved/boot-2.txt research/ram-window/reserved/boot-3.txt
+
+[Kernel data](reserved/summary.json) · [Latency and work](reserved/RAM-window.pdf) · [First](reserved/boot-1.txt) · [Second](reserved/boot-2.txt) · [Third](reserved/boot-3.txt)
+
+The shared launcher had SHA-256 cd8d23cc8063db360c1ab2c38d2d1ce3d97caf2a237c9c1248dbfd3ba273347d. Every actor in these nine boots came from the eight-case bundle. After those images were frozen the Unix endpoint restart check added a ninth Linux component test. Keep the machine verdict and its actual test markers. The parser rejects a nine-case claim without the restart result. Include the corresponding test name in any future excerpt from that build.

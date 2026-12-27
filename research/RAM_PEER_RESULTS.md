@@ -1,5 +1,7 @@
 # RAM latency with separate guest CPU lanes
 
+The [subsequent guest reservation](RAM_RESERVED_RESULTS.md) used separate boots and the original scoring rule. The following results stay in their initial scheduling condition.
+
 **With separate guest CPUs, full-window p95 fell in 9/9 pairs. The median paired reduction was 95.56%. The competing worker kept at least 80% of its reference job count in 8/9 pairs. Its lowest ratio was 77.97%. This profile failed the screen.**
 
 In boot 3 block 2 we counted 4,859 background copies against 6,232. That pair needed at least 4,986 copies to qualify. Full-window latency in the same pair fell from 1,306.002 ms to 101.678 ms. The default-scheduling minimum was 65.30%. We cannot attribute the difference between series to placement because the host ran them at different times.

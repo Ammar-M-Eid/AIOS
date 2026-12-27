@@ -79,7 +79,7 @@ class Review(unittest.TestCase):
         )
         for changes, expected in [
             ({}, "validated"),
-            (dict(mono_ns=0), "stale"),
+            (dict(mono_ns=now-6_000_000_000), "stale"),
             (dict(start_ticks=2), "target_changed"),
             (dict(run="s"), "window_mismatch"),
             (dict(value=True), "malformed"),

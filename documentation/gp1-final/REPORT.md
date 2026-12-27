@@ -77,6 +77,8 @@ The isolated Rust memory profile now checks the exact starting point of 64 MiB b
 
 With separate guest CPUs, full-window 95th percentile latency fell in 9/9 pairs. The median paired reduction was 95.56 percent. The competing worker kept at least 80 percent of its reference job count in 8/9 pairs. Its lowest ratio was 77.97 percent. This profile failed the screen. In the weakest block the worker completed 4,859 jobs compared with 6,232. One peer loss disqualifies this setting for wider use. Loaded audit faults restored the original value and cleared the outstanding journal in all six scored boots.
 
+A third scheduling condition changed the guest launch to reduce competing scheduler and interrupt activity on virtual CPU 1 [17]. Both arms shared it. With guest CPU 1 reserved, median paired p95 fell 96.69 percent over all 90 responses. The competing worker retained at least 80 percent of its reference jobs in 9/9 pairs. Its worst result was 81.34 percent. The experiment passed the predeclared lab test. The admission rule triggered in 9/9 comparisons. The revised arm missed 235 of 810 deadlines compared with 777 in observation. In boot 1, block 3, the competing worker completed 6,990 of 8,593 baseline copies. At least 6,875 completions were needed. All nine loaded audit faults restored in 888.34 to 997.99 ms after observed application. The monitor observed permit loss to recovery in 0.21 to 76.68 ms. The 54 idle CPU, RAM and I/O expiry and watchdog cases restored their settings. Guest reservation needs a dedicated operator and matching hardware. This is an isolated feasibility test.
+
 An independent review identified confusing proposal outcomes and old browser details during disconnection. The runtime now records a bounded rejection reason for each affected decision window, displays collection termination separately from evidence age and removes obsolete mutex details after a failed refresh. The Linux tests and browser checks appear in the review record [16].
 
 ## 5. Adopted software ethics
@@ -122,3 +124,5 @@ The research log records bibliographic evidence. The new source and rights regis
 [15] AIOS full-window RAM comparison, research/RAM_WINDOW_RESULTS.md and research/RAM_PEER_RESULTS.md. Reproduce from research/ram-window.
 
 [16] Review of revision 30e2cdb against the engineering branch, documentation/gp1-final/REVIEW_RESPONSE.md.
+
+[17] Final lab placement study, research/RAM_RESERVED_RESULTS.md, three starts and 1,620 scheduled responses, nine randomized comparisons and three loaded failures.

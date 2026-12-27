@@ -187,7 +187,12 @@ def check_recovery(row, changed, prior, leased):
         raise ValueError("wrong value at burst end")
 
 
-def parse(text, *, reclaim=False, ram_window=False, peer_lane=False):
+RESERVATION = "AIOS_PEER_RESERVE isolated=1 nohz_full=1"
+
+
+def parse(
+    text, *, reclaim=False, ram_window=False, peer_lane=False, reserve_peer=False
+):
     text = re.sub(r"\x1b(?:\[[0-9;]*m|\(B)", "", text)
     if text.count("AIOS_RECLAIM_CHECK") != int(reclaim):
         raise ValueError("unexpected memory qualification mode")
@@ -199,6 +204,17 @@ def parse(text, *, reclaim=False, ram_window=False, peer_lane=False):
         "AIOS_PEER_LANE"
     ) < text.index("AIOS_RAM_WINDOW"):
         raise ValueError("misordered peer marker")
+    if text.count("AIOS_PEER_RESERVE") != int(reserve_peer) or (
+        reserve_peer and not peer_lane
+    ):
+        raise ValueError("mixed reservation settings")
+    if reserve_peer and (
+        RESERVATION not in text.splitlines()
+        or not text.index("AIOS_PEER_LANE")
+        < text.index(RESERVATION)
+        < text.index("AIOS_RAM_WINDOW")
+    ):
+        raise ValueError("unverified scheduling domain or tick enrollment")
     controls = extract(text)
     labels = (
         "AIOS_LAB_BEGIN",
@@ -211,10 +227,15 @@ def parse(text, *, reclaim=False, ram_window=False, peer_lane=False):
         labels, key=text.index
     ) != list(labels):
         raise ValueError("missing or out-of-order evidence")
+    rust_success = (
+        re.search(r"^test result: ok\. (8|9) passed; 0 failed", text, re.MULTILINE)
+        if ram_window
+        else "7 passed; 0 failed" in text
+    )
     if (
         "Traceback (most recent" in text
         or not re.search(r"^OK\s*$", text, re.MULTILINE)
-        or ("8 passed; 0 failed" if ram_window else "7 passed; 0 failed") not in text
+        or not rust_success
         or not re.search(r"Ran 31 tests in [0-9.]+s", text)
         or text.count("AIOS_MATCH ") != (7 if ram_window else 15 if reclaim else 45)
     ):
@@ -235,11 +256,19 @@ def parse(text, *, reclaim=False, ram_window=False, peer_lane=False):
     if (
         ram_window
         and len(
-            re.findall(r"^test result: ok\. 8 passed; 0 failed", text, re.MULTILINE)
+            re.findall(r"^test result: ok\. [89] passed; 0 failed", text, re.MULTILINE)
         )
         != 1
     ):
         raise ValueError("missing actuator test verdict")
+    if ram_window and (
+        (
+            "tests::refuse_live_or_ambiguous_socket_and_allow_clean_restart ... ok"
+            in text
+        )
+        != (rust_success.group(1) == "9")
+    ):
+        raise ValueError("restart test and suite version disagree")
     seed = int(text.split("AIOS_MATCHED ")[1].splitlines()[0])
     trial_text = text.split("AIOS_MATCHED ")[1].split("AIOS_MATCH_PASS")[0]
     trials = [
@@ -250,7 +279,10 @@ def parse(text, *, reclaim=False, ram_window=False, peer_lane=False):
     ):
         raise ValueError("default lease outside lab band")
     validate(seed, trials, reclaim=reclaim, ram_window=ram_window, peer_lane=peer_lane)
-    return dict(seed=seed, controls=controls, trials=trials)
+    record = dict(seed=seed, controls=controls, trials=trials)
+    if reserve_peer:
+        record["reservation"] = RESERVATION
+    return record
 
 
 def score(records):

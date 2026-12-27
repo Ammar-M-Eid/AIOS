@@ -81,3 +81,19 @@ The six scored boots passed 18 ordinary control expiries and 18 sleeping watchdo
 The engineering revision passed 31 Linux tests and the additional five tools.test_defense_review checks in WSL under nobody. A fixture submitted the same invalid document for three windows. Each produced a specific LEAVE reason, no submit call and a chain-valid rejection event. A previously valid permit disappeared when audit verification failed. A second test forced SQLite failure while checking revocation and bounded diagnostics.
 
 Chrome with controlled local responses verified the offline, stopped and reconnect sequences across five tabs. The six boot evidence replay passed 26 checks including older workloads and injected inconsistencies. Read REVIEW_RESPONSE.md for exact scope and remaining team dependencies.
+
+## 12. Fixed peer floor in every block
+
+Actor and launch revision 2a60976 added a Linux CPU reservation to three individual guest starts. The work kept three observation-policy comparisons per guest with randomized order and no capped worker. The kernel reported that CPU 1 was excluded from load balancing and enrolled for full idle tick suppression on each boot. The workload checked each worker before and after every scored burst.
+
+With guest CPU 1 reserved, median paired p95 fell 96.69% over all 90 responses. The competing worker retained at least 80% of its reference jobs in 9/9 pairs. Its worst result was 81.34%. The experiment passed the predeclared lab test. The reserved guest profile cleared the fixed criteria on this host. In boot 1, block 3, the competing worker completed 6,990 of 8,593 baseline copies. At least 6,875 completions were needed.
+
+All nine loaded audit faults restored in 888.34 to 997.99 ms after observed application. The monitor observed permit loss to recovery in 0.21 to 76.68 ms. The 54 idle CPU, RAM and I/O expiry and watchdog cases restored their settings. The six-second RAM profile covered the complete request train for all admitted cases. Watchdog readback was verified independently of the response clock. This environment covers three guest restarts per profile on one physical host. The default system remains in read-only mode. Use research/RAM_RESERVED_RESULTS.md for the latest pair counts, journals and peer budget.
+
+The Rust socket restart test was added after the scored launchers were built. It passed under WSL in a nine-case actor test. Repeat that start path on the presentation appliance before issuing a new lab enrollment.
+
+## 13. Measured scheduling-domain reservation
+
+Revision 2a60976 enrolled three fresh live VM sessions, validated isolated and nohz_full on CPU 1 and verified worker identity and placement. With guest CPU 1 reserved, median paired p95 fell 96.69% over all 90 responses. The competing worker retained at least 80% of its reference jobs in 9/9 pairs. Its worst result was 81.34%. The experiment passed the predeclared lab test. In boot 1, block 3, the competing worker completed 6,990 of 8,593 baseline copies. At least 6,875 completions were needed. The admission rule triggered in 9/9 comparisons. The revised arm missed 235 of 810 deadlines compared with 777 in observation. The three loaded audit failures showed observed recovery in 914.06 to 915.83 ms after the foreground control changed. The three normalized placement series remain available separately. Epochs shared one host.
+
+From the repository run python3 -B -m unittest tools.vmware.test_ram_window. The offline VM evidence count increased to 28. Add five independent review regressions, 31 Linux cases, three Rust mutex tests and nine actuator tests for the current local checks. Every scored guest ran the earlier eight-case actuator bundle. A later directory lock test covers a leftover endpoint on a local filesystem. See actuator/src/endpoint.rs and REVIEW_RESPONSE.md.

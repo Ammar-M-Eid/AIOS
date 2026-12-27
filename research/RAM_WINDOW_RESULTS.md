@@ -1,5 +1,7 @@
 # Can a temporary RAM change last through all 90 responses?
 
+The [subsequent guest reservation](RAM_RESERVED_RESULTS.md) used separate boots and the original scoring rule. The following results stay in their initial scheduling condition.
+
 **Full-window p95 fell in nine of nine paired windows. Median paired p95 dropped 94.04%. Background work fell below 80% in one pair, so this profile failed the release test.**
 
 Boot 2 block 1 retained 4,443 of 6,804 copies, or 65.30%. The other eight pairs met the peer floor. The foreground missed 805 of 810 deadlines under observation and 479 of 810 with the new profile. This improvement still left more than half the requests over 25 ms.

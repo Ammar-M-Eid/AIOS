@@ -1,10 +1,11 @@
 //! Single-target, short lab leases. No shell, dynamic filenames or process moves.
+mod endpoint;
 use std::fs::{self, OpenOptions};
 use std::io::{self, Read, Write};
 use std::os::fd::AsRawFd;
 use std::os::unix::{
     fs::{MetadataExt, PermissionsExt},
-    net::{UnixListener, UnixStream},
+    net::UnixStream,
 };
 use std::path::{Path, PathBuf};
 use std::thread;
@@ -388,13 +389,7 @@ fn start() -> Result<()> {
         t.file()?.metadata()?.uid() == uid && t.uid != 0 && t.uid != uid,
         "require delegated file and distinct non-root policy UID",
     )?;
-    check(
-        !dir.join("pending").try_exists()?,
-        "unresolved lease requires operator review",
-    )?;
-    let path = dir.join("actuator.sock");
-    let listener = UnixListener::bind(&path)?;
-    fs::set_permissions(&path, fs::Permissions::from_mode(0o660))?;
+    let (_owner_lock, listener) = endpoint::bind(&dir, uid)?;
     let mut last = None;
     for socket in listener.incoming() {
         let mut stream = socket?;

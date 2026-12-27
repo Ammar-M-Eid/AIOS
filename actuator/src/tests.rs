@@ -177,3 +177,32 @@ fn window_requires_exact_memory_profile() {
         6
     );
 }
+
+#[test]
+fn refuse_live_or_ambiguous_socket_and_allow_clean_restart() {
+    use std::os::unix::fs::symlink;
+
+    let f = Fixture::new();
+    let uid = f.dir.metadata().unwrap().uid();
+    let socket = f.dir.join("actuator.sock");
+    fs::set_permissions(&f.dir, fs::Permissions::from_mode(0o700)).unwrap();
+    let (lock, listener) = endpoint::bind(&f.dir, uid).unwrap();
+    assert!(endpoint::bind(&f.dir, uid).is_err());
+    drop(lock);
+    // Emulate a previous version with a live socket and no lock.
+    assert!(endpoint::bind(&f.dir, uid).is_err());
+    drop(listener);
+    fs::write(f.dir.join("pending"), "prior evidence").unwrap();
+    assert!(endpoint::bind(&f.dir, uid).is_err());
+    assert!(socket.exists());
+    fs::remove_file(f.dir.join("pending")).unwrap();
+    drop(endpoint::bind(&f.dir, uid).unwrap());
+    fs::remove_file(&socket).unwrap();
+    symlink(f.dir.join("watchdog"), &socket).unwrap();
+    assert!(endpoint::bind(&f.dir, uid).is_err());
+    assert!(socket.is_symlink());
+    fs::remove_file(&socket).unwrap();
+    fs::write(&socket, "other").unwrap();
+    assert!(endpoint::bind(&f.dir, uid).is_err());
+    assert_eq!(fs::read_to_string(&socket).unwrap(), "other");
+}

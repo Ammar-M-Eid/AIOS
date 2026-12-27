@@ -5,15 +5,16 @@ import json
 from pathlib import Path
 from statistics import median
 
-from .matched import parse
+from .matched import RESERVATION, parse
 
 
-def replay(path, *, peer_lane=False):
+def replay(path, *, peer_lane=False, reserve_peer=False):
     return parse(
         path.read_text(encoding="utf8", errors="replace"),
         reclaim=True,
         ram_window=True,
         peer_lane=peer_lane,
+        reserve_peer=reserve_peer,
     )
 
 
@@ -72,6 +73,11 @@ def evaluate(boots):
     profiles = {"peer_cpu" in t for boot in boots for t in boot["trials"]}
     if len(profiles) != 1:
         raise ValueError("mixed scheduling profiles")
+    enrolled = {"reservation" in b for b in boots}
+    if any(b.get("reservation", RESERVATION) != RESERVATION for b in boots):
+        raise ValueError("unverified kernel reservation")
+    if len(enrolled) != 1 or (True in enrolled and False in profiles):
+        raise ValueError("cannot mix reserved and affinity-only guests")
     groups = [compare(q) for q in boots]
     pairs = [p for group in groups for p in group]
 
@@ -81,7 +87,7 @@ def evaluate(boots):
     changes = [median(map(effect, group)) for group in groups]
     retained = min(100 * p["d_jobs"] / p["b_jobs"] for p in pairs)
     overall = median(map(effect, pairs))
-    return dict(
+    result = dict(
         peer_lane=profiles.pop(),
         seeds=[b["seed"] for b in boots],
         boots=groups,
@@ -97,8 +103,15 @@ def evaluate(boots):
         b_missed=sum(p["b_missed"] for p in pairs),
         d_missed=sum(p["d_missed"] for p in pairs),
         loaded_recovery_ms=[b["trials"][-1]["lease_ms"] for b in boots],
-        passed=all(n < 0 for n in changes) and retained >= 80 and overall <= -10,
+        passed=(
+            all(n < 0 for n in changes)
+            and all(p["floor"] for p in pairs)
+            and overall <= -10
+        ),
     )
+    if enrolled.pop():
+        result["reserve_peer"] = True
+    return result
 
 
 if __name__ == "__main__":
@@ -108,11 +121,25 @@ if __name__ == "__main__":
         action="store_true",
         help="require an affinity marker and both worker assignments",
     )
+    cli.add_argument(
+        "--reserve-peer",
+        action="store_true",
+        help="require both live isolation reports",
+    )
     cli.add_argument("guests", nargs=3, type=Path)
     args = cli.parse_args()
+    if args.reserve_peer and not args.peer_lane:
+        cli.error("--reserve-peer requires --peer-lane")
     print(
         json.dumps(
-            evaluate([replay(path, peer_lane=args.peer_lane) for path in args.guests]),
+            evaluate(
+                [
+                    replay(
+                        path, peer_lane=args.peer_lane, reserve_peer=args.reserve_peer
+                    )
+                    for path in args.guests
+                ]
+            ),
             indent=2,
             allow_nan=False,
         )

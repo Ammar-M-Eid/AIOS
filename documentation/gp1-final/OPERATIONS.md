@@ -85,3 +85,13 @@ The peer is continuously runnable on CPU 1. Only a trusted guest enrollment can 
 Run python3 -B -m gp1_demo.service doctor as an ordinary user. Check cpu, memory and io pressure channels, verify the shipped Rust binary is executable, then run the finite cycle and clean cases in sequence on a free loopback port. An unreachable system yields an offline projection and clears the inspection panel. A missing pressure file fails the demonstration preflight. A zero measurement is valid. A warmup counter needs another sample.
 
 Read the collector field and sample_fresh separately in /api/status. A finite collector records a clean stop. A failed companion records failure. Old samples become stale independently. A rejected proposal keeps the target at LEAVE and stores a reason with the local run and window. A watchdog storage error prevents permit refresh and emits a bounded diagnostic. Only the dedicated operator can investigate state after an uncertain restoration.
+
+## 10. Verify the enrolled processor case
+
+Actor and launch revision 2a60976 added a Linux CPU reservation to three individual guest starts. The work kept three observation-policy comparisons per guest with randomized order and no capped worker. The kernel reported that CPU 1 was excluded from load balancing and enrolled for full idle tick suppression on each boot. The workload checked each worker before and after every scored burst.
+
+With guest CPU 1 reserved, median paired p95 fell 96.69% over all 90 responses. The competing worker retained at least 80% of its reference jobs in 9/9 pairs. Its worst result was 81.34%. The experiment passed the predeclared lab test. The reserved guest profile cleared the fixed criteria on this host. In boot 1, block 3, the competing worker completed 6,990 of 8,593 baseline copies. At least 6,875 completions were needed.
+
+All nine loaded audit faults restored in 888.34 to 997.99 ms after observed application. The monitor observed permit loss to recovery in 0.21 to 76.68 ms. The 54 idle CPU, RAM and I/O expiry and watchdog cases restored their settings. The six-second RAM profile covered the complete request train for all admitted cases. Watchdog readback was verified independently of the response clock. This environment covers three guest restarts per profile on one physical host. The default system remains in read-only mode. Use research/RAM_RESERVED_RESULTS.md for the latest pair counts, journals and peer budget.
+
+The Rust socket restart test was added after the scored launchers were built. It passed under WSL in a nine-case actor test. Repeat that start path on the presentation appliance before issuing a new lab enrollment.

@@ -87,6 +87,56 @@ class RamWindowEvidence(unittest.TestCase):
                 peer_lane=True,
             )
 
+    def test_kernel_reservation_requires_three_genuine_enrollments(self):
+        guests = [
+            replay(
+                ROOT / "reserved" / f"boot-{i}.txt", peer_lane=True, reserve_peer=True
+            )
+            for i in range(1, 4)
+        ]
+        summary = evaluate(guests)
+        self.assertEqual(
+            summary, json.loads((ROOT / "reserved/summary.json").read_text())
+        )
+        first = (ROOT / "reserved/boot-1.txt").read_text()
+        with self.assertRaises(ValueError):
+            parse(first, reclaim=True, ram_window=True, peer_lane=True)
+        for token in ("isolated=1", "nohz_full=1", "AIOS_PEER_RESERVE"):
+            with self.subTest(marker=token), self.assertRaises(ValueError):
+                parse(
+                    first.replace(token, ""),
+                    reclaim=True,
+                    ram_window=True,
+                    peer_lane=True,
+                    reserve_peer=True,
+                )
+        ordered = [
+            replay(ROOT / "peer" / f"boot-{i}.txt", peer_lane=True) for i in range(1, 4)
+        ]
+        with self.assertRaises(ValueError):
+            evaluate([guests[0], *ordered[1:]])
+        self.assertEqual(len({b["seed"] for b in self.boots + ordered + guests}), 9)
+        self.assertEqual(
+            summary["peer_passes"],
+            sum(
+                5 * p["d_jobs"] >= 4 * p["b_jobs"]
+                for boot in summary["boots"]
+                for p in boot
+            ),
+        )
+
+    def test_branch_restart_test_requires_its_actual_verdict(self):
+        log = (ROOT / "boot-1.txt").read_text()
+        inflated = log.replace("8 passed; 0 failed", "9 passed; 0 failed")
+        with self.assertRaises(ValueError):
+            parse(inflated, reclaim=True, ram_window=True)
+        altered = log.replace(
+            "AIOS_RAM_WINDOW",
+            "AIOS_RAM_WINDOW\nAIOS_PEER_RESERVE isolated=1 nohz_full=1",
+        )
+        with self.assertRaises(ValueError):
+            parse(altered, reclaim=True, ram_window=True)
+
     def test_abstention_stays_in_denominator(self):
         rows = [r for b in self.boots for r in b["trials"] if r["arm"] == "D"]
         self.assertEqual(len(rows), 9)
