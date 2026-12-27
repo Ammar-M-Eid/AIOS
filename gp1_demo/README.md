@@ -1,5 +1,9 @@
 # Linux software engineering release
 
+**Ubuntu 26.10 RAM control.** With separate guest CPUs, full-window p95 fell in 9/9 pairs. The median paired reduction was 95.56%. The competing worker kept at least 80% of its reference job count in 8/9 pairs. Its lowest ratio was 77.97%. This profile failed the screen. Default scheduling reduced median paired p95 by 94.04% and retained at least 80% of peer work in 8/9 pairs. Its weakest pair retained 65.30%. Service operation stays read-only.
+
+[Two-page RAM comparison](../research/ram-window/peer/RAM-window.pdf) · [All nine guest CPU pairs](../research/RAM_PEER_RESULTS.md) · [Default scheduler](../research/RAM_WINDOW_RESULTS.md) · [Audit response](../documentation/gp1-final/REVIEW_RESPONSE.md)
+
 [Ubuntu 26.10 contention study](../research/WORKLOAD_RESULTS.md) covers real CPU hashing, memory reclaim and direct I/O. Six unloaded and three loaded recovery checks passed. The policy gate stayed closed in all nine D trials.
 
 Ubuntu 26.10 is the project target. In an isolated VMware guest the Rust actuator changed and restored cpu.weight, memory.high and per-device io.weight. All six trials passed, including one watchdog fault per resource. The normal service stays read-only. AI integration is deferred. See [test conditions](../documentation/gp1-final/VM_VALIDATION.md).
@@ -58,3 +62,11 @@ The observer permits 1–600 samples and up to 64 requested PIDs. SQLite retains
 On Ubuntu 26.04.1 WSL2, Rust 1.100.1 passed three graph tests. The Python suite ran as an unprivileged account. The live fixture produced an observed two-thread cycle in three frames. The suite checked resource fields, the dashboard and four API routes, rejected POST, simulated expiry and detected an edited audit payload. These are functional tests. Workload impact, overhead budgets and permanent service deployment remain open. No stress workload, kernel write or AI execution is required.
 
 The original four-sample fallback remains available through python3 -B -m gp1_demo --samples 4 --interval 0.5. Its saved JSON predates the Rust integration and contains no lock evidence.
+
+## Review checks for the read-only release
+
+Run `python3 -B -m gp1_demo.service doctor` before demonstrating the target. The defense launcher checks real PSI parsing for CPU, memory and I/O, the detector and the invoking account. The loopback listener must be able to bind the selected port. Collection without the defense launcher can continue on degraded systems. A missing channel is recorded separately from a numeric zero.
+
+View /api/status and compare sample_fresh with collector. Stopped and failed sessions suppress diagnostic conclusions and cannot obtain a new permit. A fresh frame alone cannot enable a lease. The LEAVE reason and input_reason distinguish malformed JSON, unreadable or missing input, no prior window, an old timestamp, a different run or window, changed process identity, unknown resource and bounds failure. Each rejected window appends a proposal_rejected event without the payload or path.
+
+Run `python3 -B -m unittest tools.test_defense_review` on Linux. For browser recovery, install the optional Playwright package in a separate development environment and run `python3 -B tools/check_dashboard_recovery.py --browser /path/to/chrome`. It uses isolated HTTP fixtures, including the unhealthy and disconnected cases. See the [audit response](../documentation/gp1-final/REVIEW_RESPONSE.md).

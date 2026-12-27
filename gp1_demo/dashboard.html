@@ -54,11 +54,15 @@ function chart(c,values,color){
  if(active)ctx.lineTo(x,y);else ctx.moveTo(x,y);active=true});ctx.stroke()
 }
 function node(tag,text,parent){const n=document.createElement(tag);n.textContent=text;parent.append(n);return n}
-labels.forEach((t,i)=>{const b=node('button',t,document.querySelector('nav'));b.onclick=()=>{view=i;display();if(i===3)get('audit').then(x=>{events=x;display()}).catch(()=>put('audit','Unavailable'))}});
+labels.forEach((title,i)=>{
+ const button=node('button',title,document.querySelector('nav'));
+ button.onclick=()=>{view=i;display();if(i===3)tick()};
+});
 function display(){
  document.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===view));
- if(!data?.host)return;
- const f=data,out=el('detail');out.replaceChildren();
+ const out=el('detail');out.replaceChildren();
+ if(!data?.host){node('p','Awaiting current evidence',out);return}
+ const f=data;
  if(view===0){
  const rows=[...f.processes].sort((a,b)=>(b.cpu_pct??-1)-(a.cpu_pct??-1));
  node('h2',rows.length+' sampled processes · '+f.omitted+' outside sample limit',out);
@@ -101,24 +105,51 @@ function display(){
  const details=[null,null,null,events,caps];
  node('pre',JSON.stringify(details[view],null,2),out)
  }}
-async function get(name){const r=await fetch('/api/'+name);if(!r.ok)throw Error();return r.json()}
+async function get(name, signal){
+ const response=await fetch('/api/'+name,{signal,cache:'no-store'});
+ if(!response.ok)throw Error();
+ return response.json()
+}
+let timer,request;
+function clearFrame(state){
+ data=null;events=[];caps={};
+ put('health',friendly(state).toUpperCase());el('health').classList.add('warn');
+ put('mode','READ ONLY');put('meta','Waiting for a current sample');
+ for(const id of ['cpu','ram','io'])put(id,'—');
+ for(const id of ['cpuNote','ramNote','audit','input'])put(id,'Unavailable');
+ put('locks','Unknown');el('locks').style.color='inherit';
+ document.querySelectorAll('canvas').forEach(c=>c.getContext('2d').clearRect(0,0,c.width,c.height));
+ display()
+}
 async function tick(){
+ clearTimeout(timer);
+ request?.abort();
+ const current=request=new AbortController();
+ const deadline=setTimeout(()=>current.abort(),3000);
  try{
- const [f,h]=await Promise.all([get('status'),get('history')]);
- if(!f.host)throw Error();
- data=f;
- if(view===3)events=await get('audit');if(!caps.os)caps=await get('capabilities');
+ const [f,h,system,audit]=await Promise.all([
+   get('status',current.signal),get('history',current.signal),
+   caps.os?caps:get('capabilities',current.signal),
+   view===3?get('audit',current.signal):[]
+ ]);
+ if(request!==current)return;
+ if(!f.host||f.state!=='ready'){clearFrame(f.state||'starting');return}
+ data=f;events=audit;caps=system;
  put('mode',friendly(f.mode)+' / READ ONLY');put('meta',caps.os+' · Target '+caps.project_target+' · '+new Date(f.utc).toLocaleString());
  put('health',friendly(f.state).toUpperCase());el('health').classList.toggle('warn',f.state!=='ready');
- put('cpu',pct(f.host.cpu_pct.cpu));put('cpuNote',f.host.procs_running+' runnable · '+f.host.procs_blocked+' blocked');
+ put('cpu',pct(f.host.cpu_pct.cpu));put('cpuNote',f.quality?.cpu==='warmup'?'Warming up':f.host.procs_running+' runnable · '+f.host.procs_blocked+' blocked');
  const m=f.host.memory_bytes;put('ram',pct(m?100*(1-m.MemAvailable/m.MemTotal):null));
  put('ramNote',m?(m.MemAvailable/2**30).toFixed(2)+' GiB available':'Unavailable');
- put('io',pct(f.host.psi.io?.some.avg10_pct));put('locks',({disabled:'No enrolled application',unknown:'Unknown · check evidence',observed_cycle:'Cycle observed · inspect mutex evidence',no_observed_cycle:'No cycle in snapshot'})[f.diagnostic.state]);el('locks').style.color=f.diagnostic.state==='observed_cycle'?'#b1351d':'inherit';put('input',friendly(f.input));
- put('audit',f.state==='ready'?'Chain verified':'Check watchdog status');
+ put('io',pct(f.host.psi.io?.some.avg10_pct));put('locks',({disabled:'No enrolled application',unknown:'Unknown · check evidence',observed_cycle:'Cycle observed · inspect mutex evidence',no_observed_cycle:'No cycle in snapshot'})[f.diagnostic.state]);el('locks').style.color=f.diagnostic.state==='observed_cycle'?'#b1351d':'inherit';put('input',friendly(f.input_reason||f.input));
+ put('audit','Watchdog verified the chain');
  const series=[h.map(x=>x.cpu),h.map(x=>x.ram),h.map(x=>x.pressure.io)];
  document.querySelectorAll('canvas').forEach((c,i)=>chart(c,series[i],['#1164bc','#07816c','#b56612'][i]));display()
- }catch{put('health','OFFLINE · DATA MAY BE STALE');el('health').classList.add('warn');put('audit','Unavailable');put('locks','Unknown')}
- finally{setTimeout(tick,1500)}
+ }catch{
+   if(request===current)clearFrame('offline')
+ }finally{
+   clearTimeout(deadline);
+   if(request===current)timer=setTimeout(tick,1500)
+ }
 }
 display();tick()
 </script></html>

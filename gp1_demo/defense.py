@@ -1,12 +1,13 @@
 """One-command, finite live defense session. Never connects an actuator."""
 import argparse
 import os
+import socket
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
-from . import storage
+from . import storage, telemetry
 
 
 def main():
@@ -19,6 +20,15 @@ def main():
         parser.error("Use a regular account, 15–120 seconds and a port above 1023")
     if not os.access(Path(__file__).with_name("deadlock"), os.X_OK):
         parser.error("Build the Rust detector first. See gp1_demo/README.md")
+    missing = [k for k, available in telemetry.capabilities()["psi"].items() if not available]
+    if missing:
+        parser.error("Pressure channels unavailable: " + ", ".join(missing))
+    with socket.socket() as probe:
+        try:
+            probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            probe.bind(("127.0.0.1", args.port))
+        except OSError:
+            parser.error("The loopback port is unavailable. Choose another --port.")
     prefix = [sys.executable, "-B", "-m"]
     with tempfile.TemporaryDirectory(prefix="aios-defense-") as folder:
         snapshot = str(Path(folder) / "locks.json")

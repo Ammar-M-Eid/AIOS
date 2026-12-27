@@ -63,3 +63,7 @@ The watchdog withdrew all three permits and each actor verified the previous val
 The [failed pilot](ram-window/pilot.txt) measured one 40.0% background ratio. It also timed the loaded fault after the entire burst. That instrument failure prevented qualification. We kept the failed excerpt, corrected the timing procedure and added a fixed startup interval before all scored pairs. The [plan](RAM_WINDOW_PLAN.md) describes that change. Its effects may matter as much as the profile. Guest restarts share a physical host. A busy host, another working set or a different kernel can change the paired effects. The trial covers rollback after audit failure. An external writer and an actuator crash during a lease remain open cases.
 
 Keep ordinary operation in observation mode. Any new enrollment needs a separate memory budget and a workload-specific peer check. No request can lengthen the actor timer through its payload.
+
+## Background floor
+
+The scheduler study failed the 80% peer floor in boot two, block one. The [fixed worker placement report](RAM_PEER_RESULTS.md) documents a separate test that also fell short of the same floor. Each experiment has its own denominator and adverse case. Keep lab-only enrollment until the minimum passes consistently.

@@ -122,3 +122,20 @@ def heartbeat(home, data=None):
         with closing(connect(home, readonly=True)) as db:
             row = db.execute("SELECT value FROM health WHERE id=1").fetchone()
             return json.loads(row[0]) if row else {}
+
+def set_collector(home, run, state):
+    """A separate slot keeps the independent watchdog from masking a stop."""
+    with closing(connect(home)) as db, db:
+        db.execute(
+            "INSERT OR REPLACE INTO health VALUES(2,?)",
+            (encode(dict(run=run, state=state)),),
+        )
+
+
+def collector_state(home, run):
+    with closing(connect(home, readonly=True)) as db:
+        row = db.execute("SELECT value FROM health WHERE id=2").fetchone()
+        if not row:
+            return "unknown"
+        record = json.loads(row[0])
+        return record["state"] if record["run"] == run else "unknown"

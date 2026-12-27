@@ -27,7 +27,13 @@ def history(home):
     ]
 
 
+class DashboardServer(ThreadingHTTPServer):
+    home: Path
+
+
 class Handler(BaseHTTPRequestHandler):
+    server: DashboardServer
+
     def log_message(self, *args):
         pass
 
@@ -72,7 +78,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def server(home, port):
-    http = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    http = DashboardServer(("127.0.0.1", port), Handler)
     http.home = home
     return http
 
