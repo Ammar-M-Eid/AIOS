@@ -15,7 +15,8 @@ from gp1_demo.pressure_gate import eligible
 
 clock = time.monotonic_ns
 MIB = 1 << 20
-PEER_LANE = "aios.peer_lane" in Path("/proc/cmdline").read_text().split()
+# Offline replay imports the order seed on workstations without procfs.
+PEER_LANE = sys.platform == "linux" and "aios.peer_lane" in Path("/proc/cmdline").read_text().split()
 STEP = 50_000_000
 SEED = 2610493
 

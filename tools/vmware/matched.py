@@ -17,11 +17,17 @@ ARMS = "ABCD"
 HOME = Path(__file__).resolve().parents[2] / "research" / "matched"
 
 
-def order(seed, *, reclaim=False):
+def order(seed, *, reclaim=False, ram_window=False):
     if type(seed) is not int or not 0 <= seed < 2**31:
         raise ValueError("bad experiment seed")
     rng = random.Random(seed)
     sequence = rng.sample(list(RESOURCES), 3)
+    if ram_window:
+        for block in range(1, 4):
+            for arm in rng.sample("BD", 2):
+                yield "memory", block, arm
+        yield "memory", 0, "F"
+        return
     for r in ["memory"] if reclaim else sequence:
         yield r, 0, "solo"
         yield r, 0, "delay"
@@ -73,10 +79,16 @@ def check_window(w, n, solo):
                 raise ValueError("incompatible percentile")
 
 
-def validate(seed, trials, *, reclaim=False):
-    if not isinstance(trials, list) or len(trials) != (15 if reclaim else 45):
+def validate(seed, trials, *, reclaim=False, ram_window=False, peer_lane=False):
+    if peer_lane and not ram_window:
+        raise ValueError("peer placement requires RAM window")
+    if not isinstance(trials, list) or len(trials) != (
+        7 if ram_window else 15 if reclaim else 45
+    ):
         raise ValueError("unexpected matrix size")
-    for r, (kind, block, arm) in zip(trials, order(seed, reclaim=reclaim)):
+    for r, (kind, block, arm) in zip(
+        trials, order(seed, reclaim=reclaim, ram_window=ram_window)
+    ):
         keys = {
             "resource",
             "block",
@@ -94,12 +106,27 @@ def validate(seed, trials, *, reclaim=False):
             "restored",
             "oom",
         }
+        if not isinstance(r, dict):
+            raise ValueError("invalid experiment row")
+        if ram_window:
+            keys.update(("end_setting", "end_ms", "lease_ms", "decision_ms"))
+            if arm == "F":
+                keys.add("revoke_to_restore_ms")
+            if peer_lane:
+                keys.update(("front_cpu", "peer_cpu"))
+                if (
+                    type(r.get("front_cpu")) is not int
+                    or r["front_cpu"] != 0
+                    or type(r.get("peer_cpu")) is not int
+                    or r["peer_cpu"] != 1
+                ):
+                    raise ValueError("invalid guest placement")
         if kind == "io":
             keys.add("disk_ops")
-        if (
-            type(r) is not dict
-            or set(r) != keys
-            or (r["resource"], r["block"], r["arm"]) != (kind, block, arm)
+        if set(r) != keys or (r["resource"], r["block"], r["arm"]) != (
+            kind,
+            block,
+            arm,
         ):
             raise ValueError("case, schema or randomized order changed")
         if (
@@ -120,8 +147,12 @@ def validate(seed, trials, *, reclaim=False):
         rule = eligible(kind, r["pre"])
         changed = arm in ("C", "F") or (arm == "D" and rule) or (arm == "A" and old)
         before, after = (
-            ("67108864", "134217728") if kind == "memory" else ("100", "150")
+            ("67108864", "167772160" if ram_window else "134217728")
+            if kind == "memory"
+            else ("100", "150")
         )
+        if ram_window:
+            check_recovery(r, changed, before, after)
         if (
             r["gate"] is not rule
             or r["legacy"] is not old
@@ -133,10 +164,41 @@ def validate(seed, trials, *, reclaim=False):
             raise ValueError("decision, setting or rollback discrepancy")
 
 
-def parse(text, *, reclaim=False):
+def check_recovery(row, changed, prior, leased):
+    for field in ("decision_ms", "end_ms"):
+        nonnegative(row[field], field)
+    if row["end_ms"] - row["decision_ms"] < 4400:
+        raise ValueError("short burst")
+    duration = row["lease_ms"]
+    if changed:
+        nonnegative(duration, "lease")
+        if row["arm"] == "F":
+            nonnegative(row["revoke_to_restore_ms"], "lag")
+            if not 0 <= row["revoke_to_restore_ms"] <= duration < 2000:
+                raise ValueError("late loaded rollback")
+        elif (
+            not 5800 <= duration < 7000 or duration < row["end_ms"] - row["decision_ms"]
+        ):
+            raise ValueError("lease failed to cover burst or expire")
+    elif duration is not None:
+        raise ValueError("unrequested lease")
+    expected = leased if changed and row["arm"] == "D" else prior
+    if row["end_setting"] != expected:
+        raise ValueError("wrong value at burst end")
+
+
+def parse(text, *, reclaim=False, ram_window=False, peer_lane=False):
     text = re.sub(r"\x1b(?:\[[0-9;]*m|\(B)", "", text)
     if text.count("AIOS_RECLAIM_CHECK") != int(reclaim):
         raise ValueError("unexpected memory qualification mode")
+    if text.count("AIOS_RAM_WINDOW") != int(ram_window) or (ram_window and not reclaim):
+        raise ValueError("unexpected window mode")
+    if text.count("AIOS_PEER_LANE") != int(peer_lane) or (peer_lane and not ram_window):
+        raise ValueError("unexpected peer mode")
+    if peer_lane and not text.index("AIOS_RECLAIM_CHECK") < text.index(
+        "AIOS_PEER_LANE"
+    ) < text.index("AIOS_RAM_WINDOW"):
+        raise ValueError("misordered peer marker")
     controls = extract(text)
     labels = (
         "AIOS_LAB_BEGIN",
@@ -151,22 +213,43 @@ def parse(text, *, reclaim=False):
         raise ValueError("missing or out-of-order evidence")
     if (
         "Traceback (most recent" in text
-        or not re.search(r"^OK\s*$",text,re.MULTILINE)
-        or "7 passed; 0 failed" not in text
+        or not re.search(r"^OK\s*$", text, re.MULTILINE)
+        or ("8 passed; 0 failed" if ram_window else "7 passed; 0 failed") not in text
         or not re.search(r"Ran 31 tests in [0-9.]+s", text)
-        or text.count("AIOS_MATCH ") != (15 if reclaim else 45)
+        or text.count("AIOS_MATCH ") != (7 if ram_window else 15 if reclaim else 45)
     ):
         raise ValueError("incomplete guest tests")
     if reclaim and not text.index("AIOS_MATCHED ") < text.index(
         "AIOS_RECLAIM_CHECK"
     ) < text.index("AIOS_MATCH "):
         raise ValueError("misplaced mode marker")
+    if ram_window and not text.index("AIOS_RECLAIM_CHECK") < text.index(
+        "AIOS_RAM_WINDOW"
+    ) < text.index("AIOS_MATCH "):
+        raise ValueError("misplaced window marker")
+    if ram_window and (
+        text.count("AIOS_RESULT ") != 6
+        or any(c["observed_ms"] >= 2000 for c in controls if c["fault"])
+    ):
+        raise ValueError("unqualified watchdog evidence")
+    if (
+        ram_window
+        and len(
+            re.findall(r"^test result: ok\. 8 passed; 0 failed", text, re.MULTILINE)
+        )
+        != 1
+    ):
+        raise ValueError("missing actuator test verdict")
     seed = int(text.split("AIOS_MATCHED ")[1].splitlines()[0])
     trial_text = text.split("AIOS_MATCHED ")[1].split("AIOS_MATCH_PASS")[0]
     trials = [
         json.loads(row) for row in re.findall(r"AIOS_MATCH (\{[^\r\n]+\})", trial_text)
     ]
-    validate(seed, trials, reclaim=reclaim)
+    if ram_window and any(
+        not 1800 <= c["observed_ms"] < 2500 for c in controls if not c["fault"]
+    ):
+        raise ValueError("default lease outside lab band")
+    validate(seed, trials, reclaim=reclaim, ram_window=ram_window, peer_lane=peer_lane)
     return dict(seed=seed, controls=controls, trials=trials)
 
 
