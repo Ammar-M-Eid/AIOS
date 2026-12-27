@@ -204,7 +204,7 @@ def window(front, back, group, rival, resource, count, delay=False):
     )
 
 
-def compare(lab, resource, block, arm, fault=False, idle=False, delayed=False):
+def compare(lab, resource, block, arm, fault=False, idle=False, delayed=False, ram_window=False):
     tag = f"{resource}-{block}-{arm}"
     root, base = lab.root, lab.BASE
     fg, bg = [root / ("aios-lab-" + tag + x) for x in ("-fg", "-bg")]
@@ -234,6 +234,9 @@ def compare(lab, resource, block, arm, fault=False, idle=False, delayed=False):
             "io": ("io.weight", 150, 90, 160),
             "memory": ("memory.high", 128 * MIB, 64 * MIB, 256 * MIB),
         }[resource]
+        if ram_window:
+            lab.require(resource == "memory" and arm in ("B", "D", "F"), "RAM scope")
+            value = high = 160 * MIB
         device = "-"
         prop = fg / knob
         if resource == "io":
@@ -291,7 +294,7 @@ def compare(lab, resource, block, arm, fault=False, idle=False, delayed=False):
                 actor = launch(
                     lab.ACT,
                     "./aios-actuator",
-                    "--lab",
+                    "--lab-ram-window" if ram_window else "--lab",
                     private,
                     permit,
                     str(lab.POLICY),
@@ -344,6 +347,7 @@ def compare(lab, resource, block, arm, fault=False, idle=False, delayed=False):
             return total
 
         a, b = run(8), run(8)
+        decision_start = clock()
         legacy = all(x["missed"] >= 2 and x["psi"] >= 1 for x in (a, b))
         gate = eligible(resource, [a, b])
         info = dict(
@@ -377,11 +381,21 @@ def compare(lab, resource, block, arm, fault=False, idle=False, delayed=False):
                     == 1,
                     "audit",
                 )
+        if ram_window:
+            info["decision_ms"] = round((clock() - decision_start) / 1e6, 2)
         tick = overhead()
         info["work"] = run(90)
         info["service_cpu_ms"] = round(
             1000 * (overhead() - tick) / os.sysconf("SC_CLK_TCK"), 1
         )
+        if ram_window:
+            info["end_setting"] = read()
+            info["end_ms"] = round((clock() - decision_start) / 1e6, 2)
+            lab.require(not info["applied"] or fault or info["end_setting"] == str(value),
+                        "lease lost during evaluation")
+            info["lease_ms"] = None
+            if info["applied"]:
+                lab.require(not fault or not permit.exists(), "watchdog late")
         info["peak_kib"] = int((fg / "memory.peak").read_text()) // 1024
         info["high_events"] = int(
             dict(
@@ -403,6 +417,9 @@ def compare(lab, resource, block, arm, fault=False, idle=False, delayed=False):
             lab.until(
                 lambda: read() == original and not (private / "pending").exists(), 4
             )
+            if ram_window:
+                info["lease_ms"] = round((clock() - seen) / 1e6, 2)
+                lab.require(info["lease_ms"] < (2000 if fault else 7000), "late restore")
             log = (private / "leases.log").read_text()
             lab.require(
                 "VERIFIED " in log
@@ -458,15 +475,19 @@ def suite(lab):
     if "aios.reclaim" in Path("/proc/cmdline").read_text().split():
         print("AIOS_RECLAIM_CHECK", flush=True)
         resources = ["memory"]
+    ram_window = "aios.ram_window" in Path("/proc/cmdline").read_text().split()
+    if ram_window:
+        lab.require(resources == ["memory"], "window requires reclaim")
+        print("AIOS_RAM_WINDOW", flush=True)
     for resource in resources:
-        plans = [(0, "solo"), (0, "delay")]
+        plans = [] if ram_window else [(0, "solo"), (0, "delay")]
         for block in range(1, 4):
-            plans.extend((block, arm) for arm in rng.sample("ABCD", 4))
+            plans.extend((block, arm) for arm in (rng.sample("BD", 2) if ram_window else rng.sample("ABCD", 4)))
         plans.append((0, "F"))
         for block, arm in plans:
             try:
                 compare(
-                    lab, resource, block, arm, arm == "F", arm == "solo", arm == "delay"
+                    lab, resource, block, arm, arm == "F", arm == "solo", arm == "delay", ram_window
                 )
             except Exception:
                 import traceback

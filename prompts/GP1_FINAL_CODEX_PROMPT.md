@@ -1,5 +1,9 @@
 # AIOS — GP1 final-semester defense readiness and execution prompt for Codex
 
+## RAM lease window | 27 December 2026
+
+Branch ubuntu-ram-window follows ubuntu-matched-pressure PR 8. Read [qualification rules](../research/RAM_WINDOW_PLAN.md). The Rust actuator passed eight local tests, the detector passed three and the Linux Python suite passed 31. Guest qualification is underway with an isolated 160 MiB profile. Verify complete guest evidence and every paired peer ratio before enabling any further experiment. Keep service observation as default. Preserve the raw logs privately. Refresh Graphify at handoff.
+
 ## Ubuntu 26.10 matched pressure checkpoint | 27 December 2026
 
 Start from branch ubuntu-matched-pressure based on ubuntu-workload-study ([PR 7](https://github.com/Ammar-M-Eid/AIOS/pull/7)). Fetch first, inspect git status -sb, git log -3, current PR and both CI runs. Read AGENTS.md, [decision](../research/MATCHED_RESULTS.md), [offline replay](../research/matched/README.md) and [guest procedure](../tools/vmware/README.md). Refresh local Graphify on a clean clone. Treat older checkpoints below as history.

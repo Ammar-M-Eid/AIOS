@@ -102,7 +102,16 @@ fn watchdog_loss_restores() {
             assert_eq!(&reply, b"VERIFIED\n");
             fs::remove_file(&f.t.permit).unwrap();
         });
-        assert!(lease(&f.t, &f.dir, &mut a, RUN.into(), monotonic().unwrap(), 150).is_err());
+        assert!(lease(
+            false,
+            &f.t,
+            &f.dir,
+            &mut a,
+            RUN.into(),
+            monotonic().unwrap(),
+            150
+        )
+        .is_err());
     });
     assert_eq!(f.t.value().unwrap(), "100");
     assert!(!f.dir.join("pending").exists());
@@ -113,7 +122,16 @@ fn unresolved_lease_blocks_overwrite() {
     let f = Fixture::new();
     fs::write(f.dir.join("pending"), "prior incident").unwrap();
     let (mut a, _b) = UnixStream::pair().unwrap();
-    assert!(lease(&f.t, &f.dir, &mut a, RUN.into(), monotonic().unwrap(), 150).is_err());
+    assert!(lease(
+        false,
+        &f.t,
+        &f.dir,
+        &mut a,
+        RUN.into(),
+        monotonic().unwrap(),
+        150
+    )
+    .is_err());
     assert_eq!(f.t.value().unwrap(), "100");
     assert_eq!(
         fs::read_to_string(f.dir.join("pending")).unwrap(),
@@ -136,4 +154,26 @@ fn malformed_watchdog_permit_denies_admission() {
     let request = format!("{RUN} {now} 77 888 cpu 150");
     fs::write(&fixture.t.permit, format!("{RUN} {now} revoked\n")).unwrap();
     assert!(fixture.t.authorize(&request, 2001).is_err());
+}
+
+#[test]
+fn window_requires_exact_memory_profile() {
+    let mut f = Fixture::new();
+    let before = "67108864";
+    assert_eq!(
+        lease_duration(false, &f.t, before, 150).unwrap().as_secs(),
+        2
+    );
+    assert!(lease_duration(true, &f.t, before, 150).is_err());
+    f.t.resource = "memory".into();
+    f.t.min = 64 << 20;
+    f.t.max = 160 << 20;
+    assert!(lease_duration(true, &f.t, "max", f.t.max).is_err());
+    assert!(lease_duration(true, &f.t, before, 128 << 20).is_err());
+    assert_eq!(
+        lease_duration(true, &f.t, before, f.t.max)
+            .unwrap()
+            .as_secs(),
+        6
+    );
 }
