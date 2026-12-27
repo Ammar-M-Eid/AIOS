@@ -18,6 +18,7 @@ MIB = 1 << 20
 DEADLINE_STUDY = sys.platform == "linux" and "aios.deadlines" in Path("/proc/cmdline").read_text().split()
 TAIL = sys.platform == "linux" and "aios.tail" in Path("/proc/cmdline").read_text().split()
 DIRECT_PEER = sys.platform == "linux" and "aios.direct_peer" in Path("/proc/cmdline").read_text().split()
+SPLIT_CHECKS = sys.platform == "linux" and "aios.split_checks" in Path("/proc/cmdline").read_text().split()
 # Offline replay imports the order seed on workstations without procfs.
 PEER_LANE = sys.platform == "linux" and "aios.peer_lane" in Path("/proc/cmdline").read_text().split()
 STEP = 50_000_000
@@ -56,6 +57,24 @@ def worker(group, role, resource, pipe, commands, disk, uid, gid):
     record = None
     mappings = 0
 
+    helper = None
+    side = None
+    side_costs = []
+
+    def piece(work, slot):
+        if os.preadv(disk, [work], slot * len(work)) != len(work):
+            raise OSError("short page-cache read")
+        return hashlib.sha256(work).digest()
+
+    def sibling(slot):
+        if os.sched_getaffinity(0) != {1}:
+            os.sched_setaffinity(0, {1})
+        if os.sched_getaffinity(0) != {1}:
+            raise RuntimeError("helper placement")
+        initial = time.thread_time_ns()
+        result = piece(side, slot)
+        return result, time.thread_time_ns() - initial
+
     def job(i):
         nonlocal mappings
         if resource == "cpu":
@@ -65,6 +84,17 @@ def worker(group, role, resource, pipe, commands, disk, uid, gid):
         elif resource == "memory":
             if role == "front":
                 # Read and checksum a rotating 96 MiB file-cache working set.
+                if helper is not None:
+                    # The second slot is independent. Commit digests in disk order.
+                    base_slot = i * 3
+                    second = helper.submit(sibling, (base_slot + 1) % 24)
+                    first = piece(scratch, base_slot % 24)
+                    third = piece(scratch, (base_slot + 2) % 24)
+                    middle, cost = second.result()
+                    side_costs.append(cost)
+                    for value in (first, middle, third):
+                        record.update(value)
+                    return
                 for part in range(repeat):
                     slot = (i * repeat + part) % 24
                     if scratch is None:
@@ -83,9 +113,7 @@ def worker(group, role, resource, pipe, commands, disk, uid, gid):
                     raise IOError("short scratch read")
 
     def checksum(work, slot):
-        if os.preadv(disk, [work], slot * len(work)) != len(work):
-            raise OSError("short page-cache read")
-        digest = hashlib.sha256(work).digest()
+        digest = piece(work, slot)
         if record is not None:
             record.update(digest)
 
@@ -96,6 +124,8 @@ def worker(group, role, resource, pipe, commands, disk, uid, gid):
         if direct and not (DIRECT_PEER and TAIL and role == "back"
                            and resource == "memory" and duration == 90 * STEP):
             raise RuntimeError("invalid peer opt-in")
+        if reuse == 4 and not (SPLIT_CHECKS and DIRECT_PEER and TAIL):
+            raise RuntimeError("unapproved helper")
         if reuse and not direct and not (DEADLINE_STUDY and resource == "memory" and role == "front"
                           and duration == 90 * STEP and repeat == 3 and not delay):
             raise RuntimeError("ineligible scratch lifetime")
@@ -127,8 +157,19 @@ def worker(group, role, resource, pipe, commands, disk, uid, gid):
                     else:
                         scratch = mmap.mmap(-1, 4 * MIB)
                     mappings += 1
+                    if reuse == 4:
+                        from concurrent.futures import ThreadPoolExecutor
+
+                        side = mmap.mmap(-1, 4 * MIB)
+                        mappings += 1
+                        helper = ThreadPoolExecutor(max_workers=1)
                 job(count)
                 if scratch is not None and due + STEP == end:
+                    if helper is not None:
+                        helper.shutdown(wait=True)
+                        helper = None
+                        side.close()
+                        side = None
                     scratch.close()
                     scratch = None
                 finish = clock()
@@ -140,6 +181,9 @@ def worker(group, role, resource, pipe, commands, disk, uid, gid):
                 print(record.hexdigest(), mappings, file=pipe, flush=True)
                 if TAIL:
                     print(json.dumps(cpu_times), file=pipe, flush=True)
+                    if SPLIT_CHECKS:
+                        print(json.dumps(side_costs), file=pipe, flush=True)
+                        side_costs.clear()
             print(json.dumps(readings), file=pipe, flush=True)
         else:
             verify = DIRECT_PEER and duration == 90 * STEP
@@ -248,12 +292,16 @@ def window(front, back, group, rival, resource, count, delay=False, reuse=False,
     profile = {}
     if DEADLINE_STUDY and count == 90:
         proof, maps = front.stdout.readline().split()
-        if int(maps) != (1 if reuse else 270):
+        if int(maps) != (2 if reuse == 4 else 1 if reuse else 270):
             raise RuntimeError("wrong foreground allocation count")
         profile.update(checksum=proof, mappings=int(maps))
         if TAIL:
             profile["thread_ns"] = json.loads(front.stdout.readline())
             profile["workspace"] = int(reuse)
+            if SPLIT_CHECKS:
+                profile["sibling_ns"] = json.loads(front.stdout.readline())
+                if len(profile["sibling_ns"]) != (90 if reuse == 4 else 0):
+                    raise RuntimeError("checksum accounting error")
     readings = json.loads(front.stdout.readline())
     if TAIL and count == 90:
         profile["timing_ns"] = readings
@@ -500,7 +548,9 @@ def compare(
                     "audit",
                 )
         if DEADLINE_STUDY and info["applied"]:
-            if TAIL and not DIRECT_PEER and arm in ("T", "F"):
+            if SPLIT_CHECKS and arm in ("T", "F"):
+                reuse = 4
+            elif TAIL and not DIRECT_PEER and arm in ("T", "F"):
                 reuse = 2
             elif arm in ("R", "T", "F"):
                 reuse = 1
@@ -657,6 +707,9 @@ def suite(lab):
         if DIRECT_PEER:
             lab.require(TAIL, "direct peer requires tail profile")
             print("AIOS_DIRECT_PEER", flush=True)
+        if SPLIT_CHECKS:
+            lab.require(DIRECT_PEER, "shared checksum requires verified copies")
+            print("AIOS_SPLIT_CHECKS", flush=True)
         print("AIOS_RAM_WINDOW", flush=True)
         # Avoid measuring system bring-up in the first randomized arm.
         time.sleep(60)

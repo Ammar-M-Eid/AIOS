@@ -1,5 +1,9 @@
 # Status
 
+## RAM tail | ubuntu-ram-tail on ubuntu-ram-deadlines
+
+Keep the failed huge-page and peer-only profiles. The peer-only candidate recorded 174/810 with all peer counts above 80%. CPU timing and RAM counters motivate a final separate split-check profile. Complete the three predeclared fresh boots and offline tests. Keep controls independent. Use research/RAM_WINDOW_PLAN.md. All ordinary service defaults remain passive.
+
 ## Active tail replay | ubuntu-ram-tail
 
 Launcher 54cf8f8 failed peer retention on boots 1 and 2. Keep all three boots. Follow-up image uses --tail --direct-peer and a cooperating memoryview loop after equal 4 MiB writes in the histories. Preserve separate populations, exact timing samples, peer counts versus B and R and every loaded fault. Read research/RAM_WINDOW_PLAN.md. Work remains open until all three direct trials and offline validators complete. AI remains deferred.

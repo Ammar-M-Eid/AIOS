@@ -48,7 +48,7 @@ def archive(entries):
     return data
 
 
-def build(src, output, rust_tests, release, stage, study=False, reclaim=False, ram_window=False, peer_lane=False, reserve_peer=False, deadlines=False, tail=False, direct_peer=False):
+def build(src, output, rust_tests, release, stage, study=False, reclaim=False, ram_window=False, peer_lane=False, reserve_peer=False, deadlines=False, tail=False, direct_peer=False, split_checks=False):
     if output.exists():
         raise FileExistsError(output)
     grub = stage / "boot/grub"
@@ -93,6 +93,10 @@ menuentry "AIOS lab (no installation)" {
         if not tail:
             raise ValueError("direct peer requires --tail")
         config = config.replace(" aios.tail ", " aios.tail aios.direct_peer ")
+    if split_checks:
+        if not direct_peer:
+            raise ValueError("split check requires --direct-peer")
+        config = config.replace(" aios.direct_peer ", " aios.direct_peer aios.split_checks ")
     if not study:
         config = config.replace(" aios.study ", " ")
     (grub / "grub.cfg").write_text(config)
@@ -189,6 +193,7 @@ if __name__ == "__main__":
     parser.add_argument("--deadlines", action="store_true", help="same RAM request with a burst-scoped workspace")
     parser.add_argument("--tail", action="store_true", help="test corroborated RAM pressure and private mapping")
     parser.add_argument("--direct-peer", action="store_true", help="cooperating background destination")
+    parser.add_argument("--split-checks", action="store_true", help="one enrolled digest helper")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as folder:
-        build(args.extracted, args.output, args.rust_tests, args.release, Path(folder), args.study, args.reclaim, args.ram_window, args.peer_lane, args.reserve_peer, args.deadlines, args.tail, args.direct_peer)
+        build(args.extracted, args.output, args.rust_tests, args.release, Path(folder), args.study, args.reclaim, args.ram_window, args.peer_lane, args.reserve_peer, args.deadlines, args.tail, args.direct_peer, args.split_checks)
