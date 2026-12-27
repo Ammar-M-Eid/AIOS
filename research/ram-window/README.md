@@ -30,6 +30,10 @@ Each boot contains six AIOS_RESULT root checks, one public order seed, six sched
 
 The [original memory test](../matched/README.md) used different settings and three 12 MiB observation blocks on one host. Keep the original, failed qualification and scored boots distinct. Shell commands assume a private offline checkout. No actuator, credentials or raw serial output are required for replay.
 
+## Decision after all six scored starts
+
+[Default scheduling](../RAM_WINDOW_RESULTS.md) and [separate worker CPUs](../RAM_PEER_RESULTS.md) each improved full-window p95 in nine pairs. The minimum peer ratio was 65.30% for the default and 77.97% for the separate placement. Both miss the hard per-pair floor. The first series contains one abstention. The engineering attempt remains incomplete. A successful offline verification preserves its adverse outcome and the four flag combinations.
+
 ## Revision record
 
 Pilot 2961c95. The first full series used cca7cce. The separate profile used 181e2da. The Rust binary and eight Rust actuator test cases were common to both images. All used the same locally verified ISO and a read-only scratch descriptor. The [builder](../../tools/vmware/build.sh) checks the distribution digest. Both auxiliary launchers came from cached, verified kernel and initrd extraction and the musl target. Media fingerprints identify the original launches. Local builds can differ because of timestamps and compiler choices.

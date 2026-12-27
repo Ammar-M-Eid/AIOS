@@ -1,6 +1,10 @@
 # GP1 gap backlog
 
-The fixed CPU weight reduced median paired p95 by 18.26% across three Ubuntu 26.10 boots. In a fourth boot the revised memory gate detected all three sustained slowdowns. Each lease raised full-window p95. Keep the service in observation mode. [Matched results](../../research/MATCHED_RESULTS.md) and [reproducible evidence](../../research/matched/README.md).
+**Ubuntu 26.10 RAM control.** With separate guest CPUs, full-window p95 fell in 9/9 pairs. The median paired reduction was 95.56%. The competing worker kept at least 80% of its reference job count in 8/9 pairs. Its lowest ratio was 77.97%. This profile failed the screen. Default scheduling reduced median paired p95 by 94.04% and retained at least 80% of peer work in 8/9 pairs. Its weakest pair retained 65.30%. Service operation stays read-only.
+
+[Two-page RAM comparison](../../research/ram-window/peer/RAM-window.pdf) · [All nine guest CPU pairs](../../research/RAM_PEER_RESULTS.md) · [Default scheduler](../../research/RAM_WINDOW_RESULTS.md) · [Audit response](../../documentation/gp1-final/REVIEW_RESPONSE.md)
+
+**Earlier matched comparison.** The fixed CPU weight reduced median paired p95 by 18.26% across three Ubuntu 26.10 boots. In a fourth boot the revised memory gate detected all three sustained slowdowns. Each lease raised full-window p95. Keep the service in observation mode. [Matched results](../../research/MATCHED_RESULTS.md) and [reproducible evidence](../../research/matched/README.md).
 
 **Earlier pilot.** [Ubuntu 26.10 contention study](../../research/WORKLOAD_RESULTS.md) covers real CPU hashing, memory reclaim and direct I/O. Six unloaded and three loaded recovery checks passed. The policy gate stayed closed in all nine D trials.
 
@@ -25,3 +29,7 @@ Owners are proposed roles pending team confirmation. Dates depend on the confirm
 Review progress at each actual team meeting. Record decisions and blockers with dates. No live control is authorized by this backlog.
 
 Completed the [bounded paired workload pilot](../../research/WORKLOAD_RESULTS.md). Further qualification requires larger independent traces, response timestamps at lease boundaries and independently instrumented restart and ownership tests. The delivery decision remains observation by default.
+
+## RAM lease follow-up
+
+The [qualification run](../../research/RAM_WINDOW_PLAN.md) covers foreground and peer timing, healthy expiry and a loaded audit fault. Review a different working set, a cold restart during a lease and a competing writer on an independent host before any wider action. Include deadline misses, peer job counts and memory headroom.

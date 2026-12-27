@@ -38,3 +38,7 @@ The architecture, SRS, diagrams, plan, estimates, and presentation describe all 
 - Linux Kernel Documentation, [Control Group v2](https://docs.kernel.org/admin-guide/cgroup-v2.html): CPU weights, memory controls, and I/O weight/rate interfaces; host/controller/device support must be checked.
 - Linux Kernel Documentation, [Pressure Stall Information](https://docs.kernel.org/accounting/psi.html): current CPU, memory, and I/O pressure signals, including per-cgroup interfaces when configured. PSI is an observation signal, not a forecast.
 - Linux Kernel Documentation, [systemd resource-control documentation](https://www.freedesktop.org/software/systemd/man/latest/systemd.resource-control.html): systemd exposes configuration for resource controls and may own target cgroups.
+
+## Bounded RAM experiment
+
+For the [window qualification](../../research/RAM_WINDOW_PLAN.md), the trusted isolated enrollment chooses exactly 64 to 160 MiB on one authorized memory.high leaf for a nominal six seconds. The normal fixture keeps two seconds. Both check watch health and preserve verified restoration. Worker placement is a separate lab condition. Keep the peer loop backlogged in observation and treatment. Verify every foreground p95 and peer ratio against its paired reference. The [default scheduling](../../research/RAM_WINDOW_RESULTS.md) and [peer placement](../../research/RAM_PEER_RESULTS.md) screens apply separately.

@@ -63,3 +63,21 @@ On 27 December 2026 three fresh Ubuntu 26.10 boots using 7f80c29 completed 135 c
 The old rule identified one of three positive observation histories on the fourth boot. The revised rule identified three. One solo memory alert preceded only four missed deadlines on the primary boots. The primary sample had 27 negative reference windows. Each of the three RAM leases increased full-window p95. The fixed CPU candidate met both study targets. See research/MATCHED_RESULTS.md.
 
 Twenty offline evidence tests passed. These include reordering checks, duplicate seeds, incorrect gate or setting, missing completion markers and failed restoration. Local WSL compatibility checks passed 31 Python, three Rust detector and seven Rust actuator tests. The read-only four-sample run completed. The guest transcripts under research/matched supply the target operating system evidence.
+
+## 9. RAM lease coverage and incomplete qualification
+
+The engineering boot under 2961c95 completed six ordinary checks and six memory measurements. The last loaded fault sampled recovery after the workload and exceeded its timing bound. The new harness under cca7cce observes restoration concurrently. The three scored Ubuntu 26.10 boots read 167772160 bytes at each admitted burst end. Each applied lease verified restoration to 67108864. A forced audit exception interrupted a loaded action on every boot. The total applied-to-restore observations ranged from 891.12 to 910.28 ms. The polling gaps after permit loss ranged from 25.38 to 28.22 ms.
+
+All nine comparisons lowered full-window p95. One background ratio fell to 65.30 percent. The peer-work criterion failed. The replay keeps the one abstention and the failed pilot available for audit. See research/RAM_WINDOW_RESULTS.md and research/ram-window.
+
+## 10. Separate scheduling condition
+
+Three fresh guest boots at 181e2da used identical worker placement in both arms. With separate guest CPUs, full-window p95 fell in 9/9 pairs. The median paired reduction was 95.56%. The competing worker kept at least 80% of its reference job count in 8/9 pairs. Its lowest ratio was 77.97%. This profile failed the screen. The total job counts conceal the adverse pair in guest 3 block 2. There the worker completed 4,859 jobs against 6,232. Keep the first series and the separate series independent in every summary.
+
+The six scored boots passed 18 ordinary control expiries and 18 sleeping watchdog faults. We observed 17 normal full-burst RAM leases and six loaded audit failures. The loaded faults restored in 888.34 to 997.99 ms after application. The polling gap from permit loss to restoration was 25.38 to 76.68 ms. Each scored VM passed 31 Python tests and eight Rust tests. The publication suite additionally asserts distinct seeds, retained abstentions, complete rows, failed timing rejection, matched scheduling, integer limits and no aggregation across scheduling conditions. Rebuild with tools.vmware.ram_window and run tools.vmware.test_ram_window. The two post-guest changes to the observer and dashboard are covered by the separate accuracy tests in REVIEW_RESPONSE.md.
+
+## 11. Independent review rerun
+
+The engineering revision passed 31 Linux tests and the additional five tools.test_defense_review checks in WSL under nobody. A fixture submitted the same invalid document for three windows. Each produced a specific LEAVE reason, no submit call and a chain-valid rejection event. A previously valid permit disappeared when audit verification failed. A second test forced SQLite failure while checking revocation and bounded diagnostics.
+
+Chrome with controlled local responses verified the offline, stopped and reconnect sequences across five tabs. The six boot evidence replay passed 26 checks including older workloads and injected inconsistencies. Read REVIEW_RESPONSE.md for exact scope and remaining team dependencies.

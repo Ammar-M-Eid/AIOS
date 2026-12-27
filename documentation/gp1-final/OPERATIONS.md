@@ -61,4 +61,27 @@ From the checkout run the following commands. The replay validates the published
     python3 -B -m unittest tools.vmware.test_results tools.vmware.test_study tools.vmware.test_matched
     python3 -B -m tools.vmware.matched --reclaim research/matched/reclaim.txt
 
-Open research/matched/pairs.png and research/MATCHED_RESULTS.md. The revised gate operates inside the disposable guest study. All three supplemental leases worsened full-window latency. Leave the service in observation mode and use the VM runbook only for approved isolated sessions.
+Open research/matched/pairs.png and research/MATCHED_RESULTS.md. The revised gate operates inside the disposable guest study. All three original two-second supplemental leases worsened full-window latency. Leave the service in observation mode and use the VM runbook only for approved isolated sessions.
+
+## 8. Run the RAM evidence check
+
+Run these offline from the repository in Python 3.11 or later.
+
+    python3 -B -m unittest tools.vmware.test_ram_window
+    python3 -B -m tools.vmware.ram_window research/ram-window/boot-1.txt research/ram-window/boot-2.txt research/ram-window/boot-3.txt
+
+Read research/RAM_WINDOW_RESULTS.md. Inspect all nine background ratios and the separate pilot. Require 167772160 at the end of every admitted D burst and 67108864 after expiry. The loaded F fault must show 67108864 at both checks. Compare the time from applied readback to recovery and the shorter polling interval after permit loss.
+
+Only the authorized isolated launcher selects the six-second RAM profile. Stop after a stale permit, identity change, unresolved journal or mismatched readback. Preserve the evidence. An operator must check ownership and current state before manual recovery after a crash.
+
+For the second scheduling condition change directory to research/ram-window/peer only when reading the records. From the root use the command below.
+
+    python3 -B -m tools.vmware.ram_window --peer-lane research/ram-window/peer/boot-1.txt research/ram-window/peer/boot-2.txt research/ram-window/peer/boot-3.txt
+
+The peer is continuously runnable on CPU 1. Only a trusted guest enrollment can start this paired lab. Both arms enrolled in this condition share the same CPU assignment. If a worker loses its placement, fail the run and investigate. Document each complete series independently.
+
+## 9. Defense checks after the observer review
+
+Run python3 -B -m gp1_demo.service doctor as an ordinary user. Check cpu, memory and io pressure channels, verify the shipped Rust binary is executable, then run the finite cycle and clean cases in sequence on a free loopback port. An unreachable system yields an offline projection and clears the inspection panel. A missing pressure file fails the demonstration preflight. A zero measurement is valid. A warmup counter needs another sample.
+
+Read the collector field and sample_fresh separately in /api/status. A finite collector records a clean stop. A failed companion records failure. Old samples become stale independently. A rejected proposal keeps the target at LEAVE and stores a reason with the local run and window. A watchdog storage error prevents permit refresh and emits a bounded diagnostic. Only the dedicated operator can investigate state after an uncertain restoration.

@@ -1,0 +1,9 @@
+Material,Used in,Current evidence,Release decision,Owner review
+Linux kernel documentation,research/RAM_PEER_RESULTS.md,First-party documentation linked,Use citations and original interpretations,Research editor
+Heracles paper,research/RAM_WINDOW_RESULTS.md,Publication linked in literature register,Keep summaries and local measurements,Research editor
+Ubuntu 26.10 desktop ISO,tools/vmware/build.sh,Local distribution media checked against recorded digest,Keep ISO and launchers private,Lab owner
+Rust dependency libc,actuator/Cargo.lock,Pinned version and upstream license metadata,Review notices before redistributing executable,Build owner
+Application simulation metrics,research/ram-window,Allowlisted anonymous guest aggregates,Publish only verified summaries and sanitised excerpts,Test owner
+Playwright and browser,tools/check_dashboard_recovery.py,Local optional test dependency,Exclude browser profiles and binaries,QA
+University templates and student records,documentation/gp1-final/SUBMISSION.md,Private originals and authorization still pending,Do not publish originals,Team lead
+Model artifacts and training records,documentation/gp1-final/DATA_EVIDENCE.md,Private work reported and owner review pending,Keep local pending consent and integration evidence,Data custodian

@@ -1,6 +1,10 @@
 # Software engineering review
 
-The fixed CPU weight reduced median paired p95 by 18.26% across three Ubuntu 26.10 boots. In a fourth boot the revised memory gate detected all three sustained slowdowns. Each lease raised full-window p95. Keep the service in observation mode. [Matched results](MATCHED_RESULTS.md) and [reproducible evidence](matched/README.md).
+**Ubuntu 26.10 RAM control.** With separate guest CPUs, full-window p95 fell in 9/9 pairs. The median paired reduction was 95.56%. The competing worker kept at least 80% of its reference job count in 8/9 pairs. Its lowest ratio was 77.97%. This profile failed the screen. Default scheduling reduced median paired p95 by 94.04% and retained at least 80% of peer work in 8/9 pairs. Its weakest pair retained 65.30%. Service operation stays read-only.
+
+[Two-page RAM comparison](../research/ram-window/peer/RAM-window.pdf) · [All nine guest CPU pairs](../research/RAM_PEER_RESULTS.md) · [Default scheduler](../research/RAM_WINDOW_RESULTS.md) · [Audit response](../documentation/gp1-final/REVIEW_RESPONSE.md)
+
+**Earlier matched comparison.** The fixed CPU weight reduced median paired p95 by 18.26% across three Ubuntu 26.10 boots. In a fourth boot the revised memory gate detected all three sustained slowdowns. Each lease raised full-window p95. Keep the service in observation mode. [Matched results](MATCHED_RESULTS.md) and [reproducible evidence](matched/README.md).
 
 **Earlier pilot.** [Ubuntu 26.10 workload results](WORKLOAD_RESULTS.md) cover 45 guest cases. A fixed CPU setting merits replication. The gate abstained in all nine paired policy trials. All three resources recovered under load after an audit fault.
 
@@ -45,3 +49,9 @@ The branch passed 29 Python discovery cases in an ordinary WSL account, three ev
 ## Verification after the gate change
 
 The [pure function](../gp1_demo/pressure_gate.py) receives two completed windows. The [guest harness](../tools/vmware/study.py) owns timing and control requests. The ordinary service has no caller for this experimental decision. [Unit tests](../tests/test_matched_gate.py) cover missing signals and injected sleep. [Transcript tests](../tools/vmware/test_matched.py) alter subsequent performance independently of prior inputs and reject inconsistent actuation or restoration. Final-state readback after ten loaded audit failures exercises the watchdog boundary. There is still no loaded revocation timing guarantee. The [results](MATCHED_RESULTS.md) keep one false solo flag and all adverse peer ratios visible.
+
+## RAM actuator review
+
+The [new duration function](../actuator/src/main.rs) checks authority in Rust before creating the pending entry. The [Rust unit checks](../actuator/src/tests.rs) cover the old duration, enrollment mismatch, an unexpected original value and a disallowed request. The executable still accepts the six-field proposal. A service client cannot set the operator profile. A startup option restricts eligible requests to a single prior and target. The [paired runner](../tools/vmware/study.py) checks the lease state after all responses. Its recovery thread also checks the concurrent fault under contention.
+
+The deployment owner knows the foreground allocation and file cycle in this experiment. The gate alone cannot determine a safe new memory budget. Re-evaluate placement and working set on another host before enrollment. The competing job count is an offline criterion. The actuator has no live visibility into how fast a separate execution of B would have been. The [Rust review](../actuator/README.md) explains the ownership check when recovering a lease.

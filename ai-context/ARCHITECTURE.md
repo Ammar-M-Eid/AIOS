@@ -1,6 +1,10 @@
 # Architecture
 
-The fixed CPU weight reduced median paired p95 by 18.26% across three Ubuntu 26.10 boots. In a fourth boot the revised memory gate detected all three sustained slowdowns. Each lease raised full-window p95. Keep the service in observation mode. [Matched results](../research/MATCHED_RESULTS.md) and [reproducible evidence](../research/matched/README.md).
+**Ubuntu 26.10 RAM control.** With separate guest CPUs, full-window p95 fell in 9/9 pairs. The median paired reduction was 95.56%. The competing worker kept at least 80% of its reference job count in 8/9 pairs. Its lowest ratio was 77.97%. This profile failed the screen. Default scheduling reduced median paired p95 by 94.04% and retained at least 80% of peer work in 8/9 pairs. Its weakest pair retained 65.30%. Service operation stays read-only.
+
+[Two-page RAM comparison](../research/ram-window/peer/RAM-window.pdf) · [All nine guest CPU pairs](../research/RAM_PEER_RESULTS.md) · [Default scheduler](../research/RAM_WINDOW_RESULTS.md) · [Audit response](../documentation/gp1-final/REVIEW_RESPONSE.md)
+
+**Earlier matched comparison.** The fixed CPU weight reduced median paired p95 by 18.26% across three Ubuntu 26.10 boots. In a fourth boot the revised memory gate detected all three sustained slowdowns. Each lease raised full-window p95. Keep the service in observation mode. [Matched results](../research/MATCHED_RESULTS.md) and [reproducible evidence](../research/matched/README.md).
 
 **Earlier pilot.** [Ubuntu 26.10 contention study](../research/WORKLOAD_RESULTS.md) covers real CPU hashing, memory reclaim and direct I/O. Six unloaded and three loaded recovery checks passed. The policy gate stayed closed in all nine D trials.
 
@@ -16,3 +20,7 @@ The proposed flow separates collection, inference, decision/policy, guarded actu
 ## Matched decision path
 
 The guest workload sends two foreground windows to [eligible](../gp1_demo/pressure_gate.py). Resource evidence and active deadline misses supply a Boolean. The lab selects the legacy, observe, fixed or revised arm and separately submits any lease through the collector socket path. Only the privileged fixture sets the fixed benchmark directly. A monitor can revoke the permit. The actuator checks the journal, reads back the setting and restores the prior value. Transcript validation recomputes eligibility and order offline. [Case definitions](../research/matched/README.md)
+
+## RAM evaluation window
+
+The [isolated guest builder](../tools/vmware/build_helper.py) adds the window marker. The [guest harness](../tools/vmware/study.py) launches identical observers, permit monitors and actors in both arms. Two windows feed eligible. A positive D history submits a proposal through the collector socket path. The [Rust profile](../actuator/src/main.rs) checks enrollment and exact control values before writing. A polling thread times permit withdrawal, readback and journal clearance during the F fault. [Protocol](../research/RAM_WINDOW_PLAN.md).

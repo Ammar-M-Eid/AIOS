@@ -1,6 +1,6 @@
 # AIOS Software Project Management Plan
 
-27 December 2026 milestone. The lab owner completed three matched boots and one separate memory stress check. The test owner can replay 150 workload rows and 24 recovery controls from research/matched. The operations owner retains observation mode. Only fixed CPU met the latency and peer budget. The revised RAM leases increased full-window p95. Before extending control, the safety reviewer must verify competing writes and restart recovery. The experiment owner must replicate full-window gains and retain 80 percent peer work in every pair. See research/MATCHED_RESULTS.md.
+27 December 2026 engineering checkpoint. The experiment owner preserved the failed pilot and completed two series of three new Ubuntu 26.10 guest boots. The test owner can reconstruct 18 paired comparisons, 36 independent controls and six loaded watchdog cases. The operations owner retains the read-only default. Both scheduler conditions missed the 80 percent minimum in one pair each. Close the background-work issue only after a complete independent replication clears every floor. Record every adverse case. See research/RAM_PEER_RESULTS.md and the test report.
 
 26 December 2026. The two WSL scenarios passed. Use SUBMISSION.md for the private deck review, timing and approvals.
 
@@ -58,3 +58,11 @@ R6. Overstated results. High academic impact. The editor separates live observat
 
 ## 8. Release and acceptance
 The release record comprises the source commit, build lockfiles, test report, requirement matrix, live screenshot, operating guide, report and this plan. Keep raw process traces and university originals private. Acceptance requires the software reviewer, safety reviewer and team lead to record their decisions. The final course submission and supervisor acceptance are unconfirmed.
+
+## 9. Planned and delivered software
+
+The November GP1-01 and GP1-02 entries describe traceability and shared system design. The dated catalog and service work show design and implementation milestones. The 27 December RAM controls moved part of the later lab work into a bounded feasibility test. GP2 integration, team-approved actuals and time charged still need team evidence. The traceable engineering owner records the code and the reviewer signs acceptance. Neither a commit count nor an automated check can establish each member's contribution.
+
+Default scheduling reduced median paired p95 by 94.04% and retained at least 80% of peer work in 8/9 pairs. Its weakest pair retained 65.30%. With separate guest CPUs, full-window p95 fell in 9/9 pairs. The median paired reduction was 95.56%. The competing worker kept at least 80% of its reference job count in 8/9 pairs. Its lowest ratio was 77.97%. This profile failed the screen.
+
+The lab owner must review failed peer cases before any rollout. The release owner must record the candidate SHA, hosted verification and actual demonstration-machine evidence. The review response in REVIEW_RESPONSE.md lists the private evidence still needed.

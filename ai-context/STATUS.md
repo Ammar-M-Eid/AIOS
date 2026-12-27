@@ -1,8 +1,13 @@
 # Status
 
-## RAM lease window | 27 December 2026
+## Software review handoff | 27 December 2026
 
-Branch ubuntu-ram-window builds on ubuntu-matched-pressure [PR 8](https://github.com/Ammar-M-Eid/AIOS/pull/8). Read the [RAM protocol](../research/RAM_WINDOW_PLAN.md) first. Build 2961c95 failed its pilot. It included a late timer sample and 40.0% peer retention in one block. The updated release samples restoration concurrently and waits 60 seconds after guest controls. Use three separate boots in order. Record every peer ratio, rollback and all failed attempts. Phase markers alone cannot establish benefit. Keep isolated Ubuntu 26.10 testing separate from WSL checks. Leave the service read-only and keep models and slides deferred.
+Use branch ubuntu-ram-window, stacked on ubuntu-matched-pressure PR 8. Fetch first and confirm HEAD and upstream. The branch includes default collector cca7cce, CPU enrollment 181e2da, complete evidence and observer fixes 1c83550. Review [the GP1 report response](../documentation/gp1-final/REVIEW_RESPONSE.md), [fresh VM results](../research/RAM_PEER_RESULTS.md), [qualification protocol](../research/RAM_WINDOW_PLAN.md) and [replay](../research/ram-window/README.md).
+
+Frozen user criterion remains 80 percent in EVERY pair. The normal and split CPU placement both retained 80 percent in 8/9 pairs. Median paired p95 reductions were 94.04% and 95.56%. The lowest ratios were 65.30% and 77.97%. All 36 ordinary checks and six loaded watchdog trials restored. Preserve the incomplete engineering attempt. Keep OBSERVE_ONLY. Future work must record every background outcome and prevent competing-work loss. Preserve the 90 arrivals, permit, identity checks and independent rollback controls.
+
+The private GP1 review covered main at 30e2cdb. Read the public disposition for SE-01 through SE-03. Rehearsal passed 31 Linux checks, 26 transcript checks, five software regressions, three Rust mutex and eight actuator tests. Live cycle and healthy scenarios each verified 16 frames. Chrome passed HTTP 503, tab switch and reconnect checks. Use the current revision for a separate presentation-device rehearsal. Keep team attribution, dates, signatures, course forms and model samples with their owners. Defer the deck and models. Graphify belongs locally.
+Reproduce in a clean checkout with the latest test report and record the score before any change.
 
 ## Ubuntu 26.10 matched pressure checkpoint | 27 December 2026
 

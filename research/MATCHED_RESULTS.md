@@ -1,5 +1,7 @@
 # What the revised pressure gate caught on Ubuntu 26.10
 
+For the later 90-job RAM experiment see the [six-second lease](RAM_WINDOW_RESULTS.md) and [separate CPU enrollment](RAM_PEER_RESULTS.md).
+
 **Keep the service in observation mode.** A fixed CPU weight reduced foreground p95 in eight of nine blocks. The revised memory rule caught three sustained slowdowns in a separate, heavier test. Its real leases improved early latency, then lost that advantage over the full window. One competing worker retained only 75.07% of its paired job count.
 
 [Two-page PDF](matched/Ubuntu-26.10.pdf) · [Design](MATCHED_PLAN.md) · [Separate memory plan](RECLAIM_CHECK.md) · [Replay and transcripts](matched/README.md) · [Paired values](matched/results.json) · [Memory check](matched/reclaim.json) · [Earlier pilot](WORKLOAD_RESULTS.md)

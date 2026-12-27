@@ -33,3 +33,15 @@ The later 45-case boot repeated the six controller checks using the updated perm
 Three sequential Ubuntu 26.10 boots used 7f80c29. Revision f8e3b34 added a fourth memory-only comparison with unchanged gate thresholds. Each fresh guest reported kernel 7.3.0-9-generic, Python 3.14.8, six control checks, 31 Python and seven Rust actuator passes. All four powered off. See research/matched for the individual control rows and trial schedules.
 
 Across four boots, the 12 ordinary lease observations spanned 1986.9 to 2014.3 ms. The 12 watchdog revocation lags spanned 0.1 to 102.0 ms. The ten additional loaded faults verified permit withdrawal, readback and journal clearance. The harness checks these end states without recording their transition times under contention. Three admitted RAM leases restored memory.high from 128 to 64 MiB. The sleeping tests began at max. Preserve these distinct initial states during replay.
+
+## RAM lease coverage and protected-peer enrollment
+
+A disposable qualification guest ran the original six controls and six paired windows. It failed the loaded fault timing assertion. The monitor had sampled only after all arrivals drained. With concurrent polling, three fresh VM starts completed the unrestricted RAM case on Ubuntu 26.10. The Rust application profile ran through the entire scored burst each time the gate admitted it. An observed setting of 167772160 then returned to 67108864. Three loaded watchdog checks required early recovery. The first series recorded 891.12 to 910.28 ms from verified change to observed recovery. The ordinary two-second guest smoke cases still covered CPU, RAM and I/O. See research/ram-window and research/RAM_WINDOW_PLAN.md for the controls and the protocol correction.
+
+## Separate guest CPUs
+
+Three additional isolated boots used 181e2da. The foreground and monitoring services used CPU 0, while an uncapped rotating 4 MiB background loop used CPU 1. Both observation and active measurements used that placement. With separate guest CPUs, full-window p95 fell in 9/9 pairs. The median paired reduction was 95.56%. The competing worker kept at least 80% of its reference job count in 8/9 pairs. Its lowest ratio was 77.97%. This profile failed the screen.
+
+The six scored boots passed 18 ordinary control expiries and 18 sleeping watchdog faults. We observed 17 normal full-burst RAM leases and six loaded audit failures. The loaded faults restored in 888.34 to 997.99 ms after application. The polling gap from permit loss to restoration was 25.38 to 76.68 ms. The default expiry checks took 1984.80 to 2082.50 ms. The 18 idle permit losses led to observed recovery in 0.10 to 102.50 ms from detected withdrawal. These times include polling effects.
+
+Review research/ram-window/peer for the seven workload rows and six control records in each launch. Kernel 7.3.0-9-generic and Python 3.14.8 appeared in the guest serial excerpts. Every scored suite finished and powered off. WSL supplied development checks only.

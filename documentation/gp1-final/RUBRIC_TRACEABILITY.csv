@@ -1,7 +1,7 @@
 Criterion,Evidence_path,Baseline_revision,Artifact_type,Status,Evidence_and_limits,Owner_role_unconfirmed,Next_action,Priority
 Planning engagement,documentation/gp1-final/SPMP.md,23b6a4f scope,Management plan,PARTIAL,Plan exists; attendance and decisions unverified,Team,Collect dated planning records,P0
 Advanced skills,documentation/architecture/c4/README.md,db1f886,source or evidence,PARTIAL,Design artifacts; implementation ownership unverified,Team,Link individual technical work and reviews,P0
-Execution monitoring,documentation/gp1-final/SPMP.md,23b6a4f scope,Management plan,PARTIAL,Schedule is a plan; actual progress log missing,Team,Attach dated board snapshots,P0
+Execution monitoring,documentation/gp1-final/SPMP.md,23b6a4f scope,Management plan,PARTIAL,Milestones in SPMP section 9. Team confirmations and approved schedule variance remain open,Team,Attach dated board snapshots,P0
 Collective decisions,documentation/planning/AIOS_Software_Engineering_Estimates_Risks_Scrum_Plan.md,db1f886,source or evidence,UNVERIFIED,Decision participation not independently recorded,Team,Provide decision minutes,P0
 Resource allocation,documentation/gp1-final/SPMP.md,23b6a4f scope,Management plan,PARTIAL,Capacity assumptions require confirmation,Team,Confirm availability and allocations,P0
 Timely individual contributions,documentation/requirements/Ammar_Requirements_Traceability.csv,db1f886,source or evidence,PARTIAL,Traceability file does not establish individual delivery,Team,Link dated individual artifacts,P0
@@ -41,3 +41,6 @@ Template: Conclusions and GP2,documentation/planning/AIOS_Software_Engineering_E
 Template: References,documentation/research-and-evidence/Research_Source_Log.csv,db1f886,source or evidence,VERIFIED,Check final citations,Presentation owner,Review private deck against SUBMISSION.md,P0
 Template: Q&A,documentation/gp1-final/REHEARSAL.md,2b238ee,source or evidence,PARTIAL,Draft answers,Presentation owner,Review private deck against SUBMISSION.md,P0
 Engineering demonstration,documentation/gp1-final/MEASUREMENT.json,bc5fd27,single observer measurement,PARTIAL,No paired foreground benchmark,Implementation owner,Repeat on target guest,P0
+G06 honest rejection,tools/test_defense_review.py,1c83550,engineering check,VERIFIED,"Three invalid windows, specific codes and intact audit",Engineering reviewer,Repeat at release,P0
+G07 dashboard recovery,tools/check_dashboard_recovery.py,1c83550,engineering check,VERIFIED,Browser failure and recovery across five tabs,Engineering reviewer,Repeat on defense device,P0
+G08 memory peer work,research/RAM_PEER_RESULTS.md,1c83550,engineering check,PARTIAL,Lowest retained count was 77.97%,Engineering reviewer,Keep read-only mode until every pair passes,P0
