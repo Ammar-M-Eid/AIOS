@@ -17,6 +17,7 @@ clock = time.monotonic_ns
 MIB = 1 << 20
 DEADLINE_STUDY = sys.platform == "linux" and "aios.deadlines" in Path("/proc/cmdline").read_text().split()
 TAIL = sys.platform == "linux" and "aios.tail" in Path("/proc/cmdline").read_text().split()
+DIRECT_PEER = sys.platform == "linux" and "aios.direct_peer" in Path("/proc/cmdline").read_text().split()
 # Offline replay imports the order seed on workstations without procfs.
 PEER_LANE = sys.platform == "linux" and "aios.peer_lane" in Path("/proc/cmdline").read_text().split()
 STEP = 50_000_000
@@ -49,6 +50,7 @@ def worker(group, role, resource, pipe, commands, disk, uid, gid):
     if resource == "memory":
         resident = bytearray((32 if role == "front" else 96) * MIB)
         chunk = bytes(4 * MIB)
+        destination = resident
 
     scratch = None
     record = None
@@ -73,7 +75,7 @@ def worker(group, role, resource, pipe, commands, disk, uid, gid):
                         checksum(scratch, slot)
             else:
                 offset = (i % 24) * len(chunk)
-                resident[offset : offset + len(chunk)] = chunk
+                destination[offset : offset + len(chunk)] = chunk
         else:
             for j in range(8 if role == "front" else 1):
                 offset = ((i * 17 + j * 19) % 4096) * 65536
@@ -90,7 +92,11 @@ def worker(group, role, resource, pipe, commands, disk, uid, gid):
     print("ready", file=pipe, flush=True)
     for line in commands:
         start, duration, delay, reuse = map(int, line.split())
-        if reuse and not (DEADLINE_STUDY and resource == "memory" and role == "front"
+        direct = reuse == 3
+        if direct and not (DIRECT_PEER and TAIL and role == "back"
+                           and resource == "memory" and duration == 90 * STEP):
+            raise RuntimeError("invalid peer opt-in")
+        if reuse and not direct and not (DEADLINE_STUDY and resource == "memory" and role == "front"
                           and duration == 90 * STEP and repeat == 3 and not delay):
             raise RuntimeError("ineligible scratch lifetime")
         end = start + duration
@@ -136,11 +142,28 @@ def worker(group, role, resource, pipe, commands, disk, uid, gid):
                     print(json.dumps(cpu_times), file=pipe, flush=True)
             print(json.dumps(readings), file=pipe, flush=True)
         else:
+            verify = DIRECT_PEER and duration == 90 * STEP
+            if verify:
+                # All arms copy the same nonzero data. The histories wrote zeros.
+                chunk = bytes([0x5A]) * (4 * MIB)
             time.sleep(max(0, start - clock()) / 1e9)
-            while clock() < end:
-                job(count)
-                count += 1
-            print(count, file=pipe, flush=True)
+            if direct:
+                destination = memoryview(resident)
+            try:
+                while clock() < end:
+                    job(count)
+                    count += 1
+            finally:
+                if direct:
+                    destination.release()
+                    destination = resident
+            if verify:
+                if count < 24 or resident.count(0x5A) != len(resident):
+                    raise RuntimeError("incomplete background footprint")
+                print(count, int(direct), len(resident), count * len(chunk),
+                      file=pipe, flush=True)
+            else:
+                print(count, file=pipe, flush=True)
 
 
 def spawn(group, role, resource, disk, uid, gid, children):
@@ -199,7 +222,7 @@ def now_stats(group):
     }
 
 
-def window(front, back, group, rival, resource, count, delay=False, reuse=False):
+def window(front, back, group, rival, resource, count, delay=False, reuse=False, direct=False):
     import math
 
     duration = count * STEP
@@ -219,7 +242,8 @@ def window(front, back, group, rival, resource, count, delay=False, reuse=False)
     start = t + 10_000_000
     for p in (front, back):
         if p:
-            p.stdin.write(f"{start} {duration} {int(delay)} {int(reuse) if p is front else 0}\n")
+            mode = int(reuse) if p is front else 3 * int(direct)
+            p.stdin.write(f"{start} {duration} {int(delay)} {mode}\n")
             p.stdin.flush()
     profile = {}
     if DEADLINE_STUDY and count == 90:
@@ -236,7 +260,13 @@ def window(front, back, group, rival, resource, count, delay=False, reuse=False)
         profile["first_missed"] = sum(
             f - i * STEP > 25_000_000 for i, (_, f, _) in enumerate(readings[:30])
         )
-    work = int(back.stdout.readline()) if back else 0
+    if DIRECT_PEER and count == 90:
+        work, view, covered, copied = map(int, back.stdout.readline().split())
+        if view != int(direct) or covered != 96 * MIB or copied != work * 4 * MIB:
+            raise RuntimeError("peer accounting mismatch")
+        profile.update(peer_view=view, verified_bytes=covered, copied_bytes=copied)
+    else:
+        work = int(back.stdout.readline()) if back else 0
     elapsed = clock() - t
     stalls = psi(group, resource) - before
     cpu = now_stats(group)["usage_usec"] - prev["usage_usec"]
@@ -415,7 +445,10 @@ def compare(
                 )
 
         def run(n):
-            return window(front, back, fg, bg, resource, n, delayed, n == 90 and reuse)
+            return window(
+                front, back, fg, bg, resource, n, delayed, n == 90 and reuse,
+                DIRECT_PEER and n == 90 and arm in ("T", "F"),
+            )
 
         def overhead():
             total = 0
@@ -467,9 +500,9 @@ def compare(
                     "audit",
                 )
         if DEADLINE_STUDY and info["applied"]:
-            if TAIL and arm in ("T", "F"):
+            if TAIL and not DIRECT_PEER and arm in ("T", "F"):
                 reuse = 2
-            elif arm in ("R", "F"):
+            elif arm in ("R", "T", "F"):
                 reuse = 1
         if ram_window:
             info["decision_ms"] = round((clock() - decision_start) / 1e6, 2)
@@ -621,6 +654,9 @@ def suite(lab):
         if TAIL:
             lab.require(DEADLINE_STUDY, "tail mode requires deadline study")
             print("AIOS_TAIL_CHECK", flush=True)
+        if DIRECT_PEER:
+            lab.require(TAIL, "direct peer requires tail profile")
+            print("AIOS_DIRECT_PEER", flush=True)
         print("AIOS_RAM_WINDOW", flush=True)
         # Avoid measuring system bring-up in the first randomized arm.
         time.sleep(60)

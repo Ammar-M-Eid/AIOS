@@ -1,5 +1,9 @@
 # AIOS — GP1 final-semester defense readiness and execution prompt for Codex
 
+## Active tail replay | ubuntu-ram-tail
+
+Launcher 54cf8f8 failed peer retention on boots 1 and 2. Keep all three boots. Follow-up image uses --tail --direct-peer and a cooperating memoryview loop after equal 4 MiB writes in the histories. Preserve separate populations, exact timing samples, peer counts versus B and R and every loaded fault. Read research/RAM_WINDOW_PLAN.md. Work remains open until all three direct trials and offline validators complete. AI remains deferred.
+
 ## ubuntu-ram-tail | from dfab27c
 
 The deadline regression study is frozen in research/RAM_WINDOW_PLAN.md. Verify last series with tools.vmware.test_deadlines. Keep three boots in order and both reference arms. Inspect controls, hashes, timings and every copy ratio. Scores pending. Keep automatic control disabled and defer models and slides.

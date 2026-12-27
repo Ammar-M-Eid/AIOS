@@ -38,3 +38,7 @@ The [isolated guest builder](../tools/vmware/build_helper.py) adds the window ma
 ## Enrolled workspace
 
 Only the enrolled guest worker cooperated. After the Rust actuator verified a 64 to 160 MiB memory.high lease, the foreground reused a 4 MiB mapping across the scheduled burst. Ordinary service stays in observation mode. The lab passes a burst-local reuse bit after the lease readback. The foreground retains one scratch mapping through that burst, including a watchdog fault. Reuse conveys no actor capability. The actor can independently restore the original threshold while the foreground runs.
+
+## Tail admission boundary
+
+The [pressure rule](../gp1_demo/pressure_gate.py) receives two eight-response summaries. Only the guest controller T opts into near_budget. UC-02 supplies measurements. UC-07 gates policy, UC-08 requires actor revalidation, UC-10 governs the RAM write and UC-15 scores overhead and workload impact. See the [use-case catalog](../documentation/requirements/AIOS_Use_Case_Catalog.csv). Admission still sends a proposal via the collector and private actor socket. Only Rust controls the six-second 160 MiB threshold. The front process creates one private 4 MiB workspace and requests huge pages on verified T application. A hint cannot guarantee the kernel chose large pages. Revocation restores the owned leaf asynchronously. The process closes its own mapping with the last job. The ordinary service remains read-only.

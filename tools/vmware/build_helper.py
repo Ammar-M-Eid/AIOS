@@ -48,7 +48,7 @@ def archive(entries):
     return data
 
 
-def build(src, output, rust_tests, release, stage, study=False, reclaim=False, ram_window=False, peer_lane=False, reserve_peer=False, deadlines=False, tail=False):
+def build(src, output, rust_tests, release, stage, study=False, reclaim=False, ram_window=False, peer_lane=False, reserve_peer=False, deadlines=False, tail=False, direct_peer=False):
     if output.exists():
         raise FileExistsError(output)
     grub = stage / "boot/grub"
@@ -89,6 +89,10 @@ menuentry "AIOS lab (no installation)" {
         if not deadlines:
             raise ValueError("tail study requires --deadlines")
         config = config.replace(" aios.deadlines ", " aios.deadlines aios.tail ")
+    if direct_peer:
+        if not tail:
+            raise ValueError("direct peer requires --tail")
+        config = config.replace(" aios.tail ", " aios.tail aios.direct_peer ")
     if not study:
         config = config.replace(" aios.study ", " ")
     (grub / "grub.cfg").write_text(config)
@@ -184,6 +188,7 @@ if __name__ == "__main__":
     parser.add_argument("--reserve-peer", action="store_true", help="reserve guest CPU 1 for the matched peer")
     parser.add_argument("--deadlines", action="store_true", help="same RAM request with a burst-scoped workspace")
     parser.add_argument("--tail", action="store_true", help="test corroborated RAM pressure and private mapping")
+    parser.add_argument("--direct-peer", action="store_true", help="cooperating background destination")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as folder:
-        build(args.extracted, args.output, args.rust_tests, args.release, Path(folder), args.study, args.reclaim, args.ram_window, args.peer_lane, args.reserve_peer, args.deadlines, args.tail)
+        build(args.extracted, args.output, args.rust_tests, args.release, Path(folder), args.study, args.reclaim, args.ram_window, args.peer_lane, args.reserve_peer, args.deadlines, args.tail, args.direct_peer)
