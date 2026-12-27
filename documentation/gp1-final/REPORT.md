@@ -2,7 +2,7 @@
 
 Draft for team review | CSE493 / AIE493 | 2026–2027
 
-This report describes the proposed AIOS Linux user-space resource optimizer and the evidence available on 26 December 2026. The service introduced in 23b6a4f runs a Linux collector, independent watchdog, dashboard and Rust mutex detector. The separate actuator passed six kernel control and rollback trials on Ubuntu 26.10. Models remain deferred. The team must confirm the approved GP1 scope and review this draft against the original course form before submission.
+This report describes the proposed AIOS Linux user-space resource optimizer and the evidence available on 27 December 2026. The service introduced in 23b6a4f runs a Linux collector, independent watchdog, dashboard and Rust mutex detector. The separate actuator passed six kernel control and rollback trials on Ubuntu 26.10. Models remain deferred. The team must confirm the approved GP1 scope and review this draft against the original course form before submission.
 
 ## 1. Requirements listing and analysis
 
@@ -48,7 +48,7 @@ The Linux documentation warns that I/O wait ticks may decrease [10]. Rising idle
 
 We rechecked all six local trial hashes and CSV structures [12]. The CPU and I/O control and stall pairs contain 501 samples in four complete runs. Both memory runs were incomplete. We excluded their 66 samples. Each complete condition has only one run, so independent evaluation requires more captures. AI model integration and evaluation are deferred. Prior conversion checks [8] concern representation precision and storage. The measurements below concern system behavior only.
 
-Across 36 comparison arms on Ubuntu 26.10, we scheduled 1,080 responses. A fixed CPU weight of 150 lowered median paired p95 by 12.96 percent relative to observation with at least 95.58 percent background work retained. Memory p95 increased 93.36 percent. Direct I/O varied across boots. The pressure rule issued no lease in nine comparisons. Three deliberately faulted leases restored under load. We keep observation as the default while we test whether the CPU result replicates [13].
+We repeated the pilot [13] with matching monitoring on three fresh Ubuntu 26.10 boots. We scheduled 9,720 comparison responses. A fixed CPU weight of 150 reduced median paired p95 by 18.26 percent and retained at least 87.57 percent of competing work. Fixed RAM and I/O settings failed the joint target. The primary observation windows showed no sustained slowdown. In a separate boot with larger memory requests the revised rule detected three of three slowdowns. The earlier rule detected one. Three leases reduced early p95 and increased full-window p95. Ten loaded audit faults across the four boots recovered. We retain observation as the service default [14].
 
 ## 5. Adopted software ethics
 
@@ -85,3 +85,5 @@ Retain source attribution and check licenses before reusing third-party code, da
 [12] AIOS collector inventory, DATA_EVIDENCE.md and tools/validate_inventory.py, 26 December 2026. Private archives retained locally.
 
 [13] AIOS Ubuntu 26.10 paired workload study, research/WORKLOAD_RESULTS.md and research/workload/results.json, 26 December 2026.
+
+[14] AIOS matched study and separate memory check, research/MATCHED_RESULTS.md and research/matched, 27 December 2026.

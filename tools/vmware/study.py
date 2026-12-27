@@ -11,6 +11,8 @@ import sys
 import time
 from pathlib import Path
 
+from gp1_demo.pressure_gate import eligible
+
 clock = time.monotonic_ns
 MIB = 1 << 20
 STEP = 50_000_000
@@ -19,7 +21,7 @@ SEED = 2610493
 
 def worker(group, role, resource, pipe, commands, disk, uid, gid):
     # Run as the policy UID from exec, so procfs can supply sibling I/O rates.
-    signal.alarm(60)
+    signal.alarm(80)
     if (
         os.getuid() != uid
         or os.getgid() != gid
@@ -34,6 +36,7 @@ def worker(group, role, resource, pipe, commands, disk, uid, gid):
     size = 4096 if role == "front" else 65536
     buf = mmap.mmap(-1, size)
     data = bytes(256 * 1024)
+    repeat = 3 if "aios.reclaim" in Path("/proc/cmdline").read_text().split() else 1
     if resource == "memory":
         resident = bytearray((32 if role == "front" else 96) * MIB)
         chunk = bytes(4 * MIB)
@@ -46,10 +49,12 @@ def worker(group, role, resource, pipe, commands, disk, uid, gid):
         elif resource == "memory":
             if role == "front":
                 # Read and checksum a rotating 96 MiB file-cache working set.
-                with mmap.mmap(-1, 4 * MIB) as work:
-                    if os.preadv(disk, [work], (i % 24) * len(work)) != len(work):
-                        raise IOError("short page-cache read")
-                    hashlib.sha256(work).digest()
+                for part in range(repeat):
+                    slot = (i * repeat + part) % 24
+                    with mmap.mmap(-1, 4 * MIB) as work:
+                        if os.preadv(disk, [work], slot * len(work)) != len(work):
+                            raise OSError("short page-cache read")
+                        hashlib.sha256(work).digest()
             else:
                 offset = (i % 24) * len(chunk)
                 resident[offset : offset + len(chunk)] = chunk
@@ -73,8 +78,10 @@ def worker(group, role, resource, pipe, commands, disk, uid, gid):
                 issue = clock()
                 if delay:
                     time.sleep(0.035)
+                active = clock()
                 job(count)
-                readings.append([issue - start, clock() - start])
+                finish = clock()
+                readings.append([issue - start, finish - start, finish - active])
                 count += 1
             print(json.dumps(readings), file=pipe, flush=True)
         else:
@@ -145,6 +152,16 @@ def window(front, back, group, rival, resource, count, delay=False):
     import math
 
     duration = count * STEP
+
+    def high():
+        return int(
+            dict(
+                line.split()
+                for line in (group / "memory.events").read_text().splitlines()
+            )["high"]
+        )
+
+    high_before = high()
     before = psi(group, resource)
     t = clock()
     prev = now_stats(group)
@@ -159,7 +176,7 @@ def window(front, back, group, rival, resource, count, delay=False):
     stalls = psi(group, resource) - before
     cpu = now_stats(group)["usage_usec"] - prev["usage_usec"]
     times = sorted(
-        (finish - i * STEP) / 1e6 for i, (issue, finish) in enumerate(readings)
+        (finish - i * STEP) / 1e6 for i, (issue, finish, _) in enumerate(readings)
     )
     if len(times) != count or stalls < 0 or cpu < 0:
         raise RuntimeError("invalid counters")
@@ -167,9 +184,19 @@ def window(front, back, group, rival, resource, count, delay=False):
         n=count,
         p50=round(times[math.ceil(0.50 * count) - 1], 3),
         p95=round(times[math.ceil(0.95 * count) - 1], 3),
+        high_delta=high() - high_before,
+        active_misses=sum(active > 25_000_000 for _, _, active in readings),
+        early_p95=round(
+            sorted((f - j * STEP) / 1e6 for j, (_, f, _) in enumerate(readings[:30]))[
+                math.ceil(0.95 * min(count, 30)) - 1
+            ],
+            3,
+        ),
         missed=sum(v > 25 for v in times),
         late=sum(v > 100 for v in times),
-        queue_ms=round(max(a - i * STEP for i, (a, b) in enumerate(readings)) / 1e6, 3),
+        queue_ms=round(
+            max(a - i * STEP for i, (a, b, _) in enumerate(readings)) / 1e6, 3
+        ),
         drained_ms=round(max(0, readings[-1][1] - duration) / 1e6, 3),
         jobs=work,
         psi=round(100000 * stalls / elapsed, 3),
@@ -243,7 +270,7 @@ def compare(lab, resource, block, arm, fault=False, idle=False, delayed=False):
             if idle
             else spawn(bg, "back", resource, fd, lab.POLICY, lab.GID, children)
         )
-        if arm in ("B", "D", "F"):
+        if arm in ("A", "B", "C", "D", "F", "solo", "delay"):
             home = lab.directory(base / tag, lab.POLICY, 0o700)
             permits = lab.directory(base / (tag + "-health"), lab.POLICY, 0o750)
             proposal = home / "proposal.json"
@@ -251,7 +278,7 @@ def compare(lab, resource, block, arm, fault=False, idle=False, delayed=False):
             features = home / "features.json"
             cmd = [sys.executable, "-B", "-m", "gp1_demo.service"]
             args = []
-            if arm in ("D", "F"):
+            if arm in ("A", "B", "C", "D", "F", "solo", "delay"):
                 private = lab.directory(base / (tag + "-actor"), lab.ACT, 0o750)
                 sock = private / "actuator.sock"
                 ticks = (
@@ -305,7 +332,7 @@ def compare(lab, resource, block, arm, fault=False, idle=False, delayed=False):
 
         def overhead():
             total = 0
-            if arm in ("B", "D", "F"):
+            if arm in ("A", "B", "C", "D", "F", "solo", "delay"):
                 for child in (observer, monitor):
                     stat = (
                         Path(f"/proc/{child.pid}/stat")
@@ -317,20 +344,22 @@ def compare(lab, resource, block, arm, fault=False, idle=False, delayed=False):
             return total
 
         a, b = run(8), run(8)
-        gate = all(x["missed"] >= 2 and x["psi"] >= 1 for x in (a, b))
+        legacy = all(x["missed"] >= 2 and x["psi"] >= 1 for x in (a, b))
+        gate = eligible(resource, [a, b])
         info = dict(
             resource=resource,
             block=block,
             arm=arm,
             prior=original,
             pre=[a, b],
+            legacy=legacy,
             gate=gate,
             applied=False,
         )
         if arm == "C":
             fixed(value)
             info["applied"] = True
-        if (arm == "D" and gate) or fault:
+        if (arm == "D" and gate) or (arm == "A" and legacy) or fault:
             sample = json.loads(features.read_bytes())
             req = {k: sample[k] for k in ("version", "run", "mono_ns")}
             req.update(
@@ -349,7 +378,7 @@ def compare(lab, resource, block, arm, fault=False, idle=False, delayed=False):
                     "audit",
                 )
         tick = overhead()
-        info["work"] = run(30)
+        info["work"] = run(90)
         info["service_cpu_ms"] = round(
             1000 * (overhead() - tick) / os.sysconf("SC_CLK_TCK"), 1
         )
@@ -370,7 +399,7 @@ def compare(lab, resource, block, arm, fault=False, idle=False, delayed=False):
             lab.require(info["disk_ops"] > 0, "missing direct IO")
         if arm == "C":
             fixed(original)
-        if arm in ("D", "F") and info["applied"]:
+        if arm in ("A", "D", "F") and info["applied"]:
             lab.until(
                 lambda: read() == original and not (private / "pending").exists(), 4
             )
@@ -384,7 +413,7 @@ def compare(lab, resource, block, arm, fault=False, idle=False, delayed=False):
             lab.require(not fault or not permit.exists(), "permit still present")
         info["restored"] = read()
         lab.require(info["restored"] == original and front.poll() is None, "rollback")
-        if arm in ("B", "D", "F"):
+        if arm in ("A", "B", "C", "D", "F", "solo", "delay"):
             lab.require(
                 observer.poll() is None and monitor.poll() is None, "monitor stopped"
             )
@@ -394,7 +423,7 @@ def compare(lab, resource, block, arm, fault=False, idle=False, delayed=False):
             )["oom"]
         )
         lab.require(not info["oom"], "unexpected OOM")
-        print("AIOS_WORK", json.dumps(info, separators=(",", ":")), flush=True)
+        print("AIOS_MATCH", json.dumps(info, separators=(",", ":")), flush=True)
     finally:
         for child in reversed(children):
             if child.poll() is None:
@@ -418,9 +447,18 @@ def suite(lab):
         Path("/sys/block/sda/queue/scheduler").read_text().strip(),
         Path("/proc/meminfo").read_text().splitlines()[:2],
     )
-    rng = random.Random(SEED)
+    import uuid
+
+    boot = uuid.UUID(Path("/proc/sys/kernel/random/boot_id").read_text().strip())
+    seed = SEED ^ (boot.int & 0x7FFFFFFF)
+    print("AIOS_MATCHED", seed, flush=True)
+    rng = random.Random(seed)
     errors = []
-    for resource in ("cpu", "memory", "io"):
+    resources = rng.sample(["cpu", "memory", "io"], 3)
+    if "aios.reclaim" in Path("/proc/cmdline").read_text().split():
+        print("AIOS_RECLAIM_CHECK", flush=True)
+        resources = ["memory"]
+    for resource in resources:
         plans = [(0, "solo"), (0, "delay")]
         for block in range(1, 4):
             plans.extend((block, arm) for arm in rng.sample("ABCD", 4))
@@ -437,7 +475,7 @@ def suite(lab):
                 errors.append([resource, block, arm])
                 break
     lab.require(not errors, str(errors))
-    print("AIOS_STUDY_PASS", flush=True)
+    print("AIOS_MATCH_PASS", flush=True)
 
 
 if __name__ == "__main__":

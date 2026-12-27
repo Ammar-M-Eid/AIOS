@@ -1,0 +1,305 @@
+"""Recheck fresh-boot observations and compute paired latency and peer outcomes."""
+
+import argparse
+import json
+import math
+import random
+import re
+import statistics
+from pathlib import Path
+
+from gp1_demo.pressure_gate import eligible
+from .results import extract
+from .study_results import nonnegative
+
+RESOURCES = ("cpu", "memory", "io")
+ARMS = "ABCD"
+HOME = Path(__file__).resolve().parents[2] / "research" / "matched"
+
+
+def order(seed, *, reclaim=False):
+    if type(seed) is not int or not 0 <= seed < 2**31:
+        raise ValueError("bad experiment seed")
+    rng = random.Random(seed)
+    sequence = rng.sample(list(RESOURCES), 3)
+    for r in ["memory"] if reclaim else sequence:
+        yield r, 0, "solo"
+        yield r, 0, "delay"
+        for block in range(1, 4):
+            for arm in rng.sample(ARMS, 4):
+                yield r, block, arm
+        yield r, 0, "F"
+
+
+def check_window(w, n, solo):
+    fields = {
+        "n",
+        "p50",
+        "p95",
+        "high_delta",
+        "active_misses",
+        "early_p95",
+        "missed",
+        "late",
+        "queue_ms",
+        "drained_ms",
+        "jobs",
+        "psi",
+        "cpu",
+    }
+    if type(w) is not dict or set(w) != fields:
+        raise ValueError("unknown window")
+    for k, v in w.items():
+        nonnegative(v, k)
+    if any(
+        type(w[k]) is not int
+        for k in ("n", "high_delta", "active_misses", "missed", "late", "jobs")
+    ):
+        raise ValueError("noninteger counters")
+    if (
+        w["n"] != n
+        or not 0 < w["p50"] <= w["p95"]
+        or w["early_p95"] <= 0
+        or not 0 <= w["late"] <= w["missed"] <= n
+        or w["active_misses"] > w["missed"]
+        or (solo and w["jobs"])
+        or (not solo and n == 90 and not w["jobs"])
+    ):
+        raise ValueError("inconsistent window")
+    for percent, metric in [(50, "p50"), (95, "p95")]:
+        rank = math.ceil(percent * n / 100)
+        for budget, count in [(25, "missed"), (100, "late")]:
+            if w[metric] > budget and w[count] <= n - rank:
+                raise ValueError("incompatible percentile")
+
+
+def validate(seed, trials, *, reclaim=False):
+    if not isinstance(trials, list) or len(trials) != (15 if reclaim else 45):
+        raise ValueError("unexpected matrix size")
+    for r, (kind, block, arm) in zip(trials, order(seed, reclaim=reclaim)):
+        keys = {
+            "resource",
+            "block",
+            "arm",
+            "prior",
+            "pre",
+            "gate",
+            "legacy",
+            "applied",
+            "setting",
+            "work",
+            "service_cpu_ms",
+            "peak_kib",
+            "high_events",
+            "restored",
+            "oom",
+        }
+        if kind == "io":
+            keys.add("disk_ops")
+        if (
+            type(r) is not dict
+            or set(r) != keys
+            or (r["resource"], r["block"], r["arm"]) != (kind, block, arm)
+        ):
+            raise ValueError("case, schema or randomized order changed")
+        if (
+            type(r["block"]) is not int
+            or type(r["pre"]) is not list
+            or len(r["pre"]) != 2
+        ):
+            raise ValueError("invalid block")
+        for k in ("oom", "high_events", "peak_kib", "disk_ops"):
+            if type(r.get(k, 1)) is not int or r.get(k, 1) < 0:
+                raise ValueError("invalid kernel counter")
+        nonnegative(r["service_cpu_ms"], "service time")
+        if r["oom"] or not r["peak_kib"] or not r.get("disk_ops", 1):
+            raise ValueError("workload failed")
+        for win, count in zip([*r["pre"], r["work"]], (8, 8, 90)):
+            check_window(win, count, arm == "solo")
+        old = all(x["missed"] >= 2 and x["psi"] >= 1 for x in r["pre"])
+        rule = eligible(kind, r["pre"])
+        changed = arm in ("C", "F") or (arm == "D" and rule) or (arm == "A" and old)
+        before, after = (
+            ("67108864", "134217728") if kind == "memory" else ("100", "150")
+        )
+        if (
+            r["gate"] is not rule
+            or r["legacy"] is not old
+            or r["applied"] is not changed
+            or r["setting"] != (after if changed else before)
+            or r["prior"] != before
+            or r["restored"] != before
+        ):
+            raise ValueError("decision, setting or rollback discrepancy")
+
+
+def parse(text, *, reclaim=False):
+    text = re.sub(r"\x1b(?:\[[0-9;]*m|\(B)", "", text)
+    if text.count("AIOS_RECLAIM_CHECK") != int(reclaim):
+        raise ValueError("unexpected memory qualification mode")
+    controls = extract(text)
+    labels = (
+        "AIOS_LAB_BEGIN",
+        "AIOS_CONTROL_PASS",
+        "AIOS_MATCHED ",
+        "AIOS_MATCH_PASS",
+        "AIOS_LAB_PASS",
+    )
+    if any(text.count(t) != 1 for t in labels) or sorted(
+        labels, key=text.index
+    ) != list(labels):
+        raise ValueError("missing or out-of-order evidence")
+    if (
+        "Traceback (most recent" in text
+        or not re.search(r"^OK\s*$",text,re.MULTILINE)
+        or "7 passed; 0 failed" not in text
+        or not re.search(r"Ran 31 tests in [0-9.]+s", text)
+        or text.count("AIOS_MATCH ") != (15 if reclaim else 45)
+    ):
+        raise ValueError("incomplete guest tests")
+    if reclaim and not text.index("AIOS_MATCHED ") < text.index(
+        "AIOS_RECLAIM_CHECK"
+    ) < text.index("AIOS_MATCH "):
+        raise ValueError("misplaced mode marker")
+    seed = int(text.split("AIOS_MATCHED ")[1].splitlines()[0])
+    trial_text = text.split("AIOS_MATCHED ")[1].split("AIOS_MATCH_PASS")[0]
+    trials = [
+        json.loads(row) for row in re.findall(r"AIOS_MATCH (\{[^\r\n]+\})", trial_text)
+    ]
+    validate(seed, trials, reclaim=reclaim)
+    return dict(seed=seed, controls=controls, trials=trials)
+
+
+def score(records):
+    if type(records) is not list or any(
+        type(b) is not dict or set(b) != {"seed", "controls", "trials"} for b in records
+    ):
+        raise ValueError("invalid experiment envelope")
+    if len(records) != 3 or len({b["seed"] for b in records}) != 3:
+        raise ValueError("three distinct guest orders required")
+    for boot in records:
+        validate(boot["seed"], boot["trials"])
+        if not isinstance(boot["controls"], list):
+            raise ValueError("invalid recovery evidence")
+        controls = "\n".join(
+            "AIOS_RESULT " + json.dumps(r, allow_nan=False) for r in boot["controls"]
+        )
+        extract(
+            'AIOS_LAB_BEGIN\nVERSION_ID="26.10"\n'
+            + controls
+            + "\nAIOS_CONTROL_PASS\nAIOS_LAB_PASS"
+        )
+    report = {}
+    for kind in RESOURCES:
+        arms = {}
+        pairs = {}
+        counts = {}
+        cases = [row for b in records for row in b["trials"] if row["resource"] == kind]
+        for arm in ARMS:
+            trials = [t for t in cases if t["arm"] == arm]
+            work = [t["work"] for t in trials]
+            arms[arm] = dict(
+                p95_ms=statistics.median(w["p95"] for w in work),
+                misses=sum(w["missed"] for w in work),
+                allocated=sum(t["applied"] for t in trials),
+                service_cpu_ms=statistics.median(t["service_cpu_ms"] for t in trials),
+            )
+        for arm, ref in ("CB", "DB", "AB", "DC", "DA"):
+            values = []
+            for boot in records:
+                for block in range(1, 4):
+                    runs = {
+                        r["arm"]: r["work"]
+                        for r in boot["trials"]
+                        if r["resource"] == kind and r["block"] == block
+                    }
+                    a, b = runs[arm], runs[ref]
+                    values.append(
+                        (
+                            100 * (a["p95"] / b["p95"] - 1),
+                            100 * a["jobs"] / b["jobs"],
+                            100 * (a["early_p95"] / b["early_p95"] - 1),
+                        )
+                    )
+            change, peer, early = zip(*values)
+            pairs[arm + "-" + ref] = dict(
+                change_pct=[round(x, 2) for x in change],
+                peer_pct=[round(x, 2) for x in peer],
+                early_change_pct=[round(x, 2) for x in early],
+                median_change=round(statistics.median(change), 2),
+                min_peer=round(min(peer), 2),
+                wins=sum(x < 0 for x in change),
+                per_boot=[
+                    round(statistics.median(change[i : i + 3]), 2) for i in (0, 3, 6)
+                ],
+                pilot_pass=statistics.median(change) <= -10 and min(peer) >= 80,
+            )
+        for r in cases:
+            if r["arm"] != "B":
+                continue
+            for mode in ("legacy", "gate", "progress", "pressure"):
+                alert = {
+                    "legacy": r["legacy"],
+                    "gate": r["gate"],
+                    "progress": sum(w["active_misses"] for w in r["pre"]) >= 2,
+                    "pressure": all(w["psi"] >= 1 for w in r["pre"]),
+                }[mode]
+                slow = r["work"]["missed"] >= 23
+                values = counts.setdefault(mode, dict(tp=0, fp=0, fn=0, tn=0))
+                values[("t" if alert == slow else "f") + ("p" if alert else "n")] += 1
+        report[kind] = dict(arms=arms, paired=pairs, confusion=counts)
+    return report
+
+
+def reclaim_summary(boot):
+    """Report the larger requests separately, using only B to label detection."""
+    validate(boot["seed"], boot["trials"], reclaim=True)
+    blocks = []
+    for i in range(1, 4):
+        rows = {r["arm"]: r for r in boot["trials"] if r["block"] == i}
+        ref = rows["B"]["work"]
+        result = dict(
+            block=i,
+            slow=ref["missed"] >= 23,
+            misses=ref["missed"],
+            legacy=rows["B"]["legacy"],
+            gate=rows["B"]["gate"],
+        )
+        for arm in "CD":
+            work = rows[arm]["work"]
+            result[arm] = dict(
+                applied=rows[arm]["applied"],
+                change_pct=round(100 * (work["p95"] / ref["p95"] - 1), 2),
+                early_change_pct=round(
+                    100 * (work["early_p95"] / ref["early_p95"] - 1), 2
+                ),
+                peer_pct=round(100 * work["jobs"] / ref["jobs"], 2),
+            )
+        blocks.append(result)
+    return blocks
+
+
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser()
+    cli.add_argument("files", type=Path, nargs="*")
+    cli.add_argument(
+        "--reclaim", type=Path, help="one supplemental memory log, evaluated separately"
+    )
+    args = cli.parse_args()
+    if args.reclaim:
+        if args.files:
+            cli.error("keep qualification separate")
+        boot = parse(args.reclaim.read_text(errors="replace"), reclaim=True)
+        print(json.dumps(reclaim_summary(boot), indent=2, allow_nan=False))
+        raise SystemExit
+    if args.files:
+        if len(args.files) != 3:
+            cli.error("supply all three completed logs in launch order")
+        records = [parse(f.read_text(errors="replace")) for f in args.files]
+    else:
+        records = json.loads((HOME / "results.json").read_text())["boots"]
+    print(
+        json.dumps(
+            dict(boots=records, summary=score(records)), indent=2, allow_nan=False
+        )
+    )

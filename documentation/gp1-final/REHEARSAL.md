@@ -1,5 +1,7 @@
 # Defense storyboard and rehearsal
 
+**How can the memory fix work while the workload slows down?** The rule uses completed jobs and high events to flag an impending slowdown. In the fourth guest the new gate flagged three positive histories, including two that escaped the old rule. A short increase of memory.high lowered early p95, then the 90-response p95 rose each time. In one block the competing worker completed only 75.07% of its reference jobs. Use [the block table](../../research/MATCHED_RESULTS.md) to explain the release decision.
+
 Ubuntu 26.10 is the project target. In an isolated VMware guest the Rust actuator changed and restored cpu.weight, memory.high and per-device io.weight. All six trials passed, including one watchdog fault per resource. The normal service stays read-only. AI integration is deferred. See [guest evidence](VM_VALIDATION.md).
 
 ## Service release 23b6a4f

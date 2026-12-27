@@ -1,5 +1,15 @@
 # Reproduce the Ubuntu 26.10 control trials
 
+## Matched trial workflow for the current branch
+
+Use steps 1 to 5 below with the local Ubuntu 26.10 image. Append `--study` to step 1 and reuse that single launcher on three freshly created guests in sequence. Use a clean disk and unique serial file per guest. With the current study code expect AIOS_MATCHED, 45 AIOS_MATCH rows and AIOS_MATCH_PASS in each, followed by the two test summaries and final pass. Verify each run and preserve failures. For the separate memory check build a second launcher with `--study --reclaim` and a fourth fresh guest. Verify AIOS_RECLAIM_CHECK and 15 rows. Use the offline commands below in a checkout with Python 3.11 or newer.
+
+    python3 -B -m tools.vmware.matched FIRST_LOG SECOND_LOG THIRD_LOG
+    python3 -B -m tools.vmware.matched --reclaim FOURTH_LOG
+    python3 -B -m unittest tools.vmware.test_results tools.vmware.test_study tools.vmware.test_matched
+
+[Measurements and order](../../research/matched/README.md) cover both launcher builds. The old 30-request pilot instructions below apply to revision 89f9289. Use that revision in a separate clean checkout for historical replication.
+
 Use a new disposable x86-64 VMware Workstation guest. The launcher starts a privileged fixture and powers off automatically even on failure. Never attach an existing disk, network adapter, shared folder or physical device. Keep the serial log private. No installer or persistent Ubuntu root is needed.
 
 1. From a clean Linux checkout with Python 3.14, xorriso, Cargo, Rust and locked dependencies available, run `sh tools/vmware/build.sh /path/to/ubuntu-26.10-desktop-amd64.iso /new/lab/launcher.iso`. Use a local ISO. The script checks equality with the tested image by SHA-256. Verify publisher authenticity independently. Use LF shell scripts. This native build recipe is an alternative to the cached extraction and static musl binaries used for the recorded run.
@@ -8,7 +18,7 @@ Use a new disposable x86-64 VMware Workstation guest. The launcher starts a priv
 4. Check the guest version, kernel, AIOS_CONTROL_PASS, both test summaries and AIOS_LAB_PASS in a single fresh serial file. Run `python3 tools/vmware/results.py aios-serial.log`. Compare with [the recorded run](../../documentation/gp1-final/VM_VALIDATION.md). A missing marker, failed test or unreadable result requires investigation. Do not infer success from shutdown.
 5. Keep failed runs separate. Use a fresh folder and disk for another trial. If the guest hangs, stop only that disposable VM and discard its state. Never transplant its delegation or IOCost configuration to the host.
 
-Hosted CI runs `python3 -B -m unittest tools.vmware.test_results` to compare the sanitized serial excerpt with VM_RESULTS.json and reject malformed cases. It does not operate VMware.
+Hosted CI also runs the matched replay and pilot tests. The base suite runs `python3 -B -m unittest tools.vmware.test_results` to compare the sanitized serial excerpt with VM_RESULTS.json and reject malformed cases. It does not operate VMware.
 
 The input is an explicit, short-lived proposal against a sleeping process. The suite checks kernel state and restoration. Weight fairness, memory pressure relief, throughput and model inference require separate experiments.
 

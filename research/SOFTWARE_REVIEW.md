@@ -1,6 +1,8 @@
 # Software engineering review
 
-[Ubuntu 26.10 workload results](WORKLOAD_RESULTS.md) cover 45 guest cases. A fixed CPU setting merits replication. The gate abstained in all nine paired policy trials. All three resources recovered under load after an audit fault.
+The fixed CPU weight reduced median paired p95 by 18.26% across three Ubuntu 26.10 boots. In a fourth boot the revised memory gate detected all three sustained slowdowns. Each lease raised full-window p95. Keep the service in observation mode. [Matched results](MATCHED_RESULTS.md) and [reproducible evidence](matched/README.md).
+
+**Earlier pilot.** [Ubuntu 26.10 workload results](WORKLOAD_RESULTS.md) cover 45 guest cases. A fixed CPU setting merits replication. The gate abstained in all nine paired policy trials. All three resources recovered under load after an audit fault.
 
 Reviewed the defense baseline and the changes on research-evaluation. This is a code and experiment review. It covers the read-only observer, Rust detector, private inventory and isolated actuator. The [reading list](SOURCES.md) includes four engineering books. Findings below identify the behavior checked and the evidence still required.
 
@@ -39,3 +41,7 @@ The watchdog sleeps one second between checks. The actuator treats permits at le
 ## Verification boundary
 
 The branch passed 29 Python discovery cases in an ordinary WSL account, three evidence checks separately and seven Rust actuator fixture cases. The graph comparison separately exercised the detector binary. [CI configuration](../.github/workflows/observer.yml) builds the detector, runs its unit tests and runs both live fixtures. The optional NetworkX dependency belongs to research only. The original archive pilot runs offline. The later VMware experiment changed guest settings on isolated cgroups. Existing [guest evidence](../documentation/gp1-final/VM_VALIDATION.md) covers ordinary expiry and audit failure. It leaves process death, external writes, independently measured workload benefit and long-duration overhead open.
+
+## Verification after the gate change
+
+The [pure function](../gp1_demo/pressure_gate.py) receives two completed windows. The [guest harness](../tools/vmware/study.py) owns timing and control requests. The ordinary service has no caller for this experimental decision. [Unit tests](../tests/test_matched_gate.py) cover missing signals and injected sleep. [Transcript tests](../tools/vmware/test_matched.py) alter subsequent performance independently of prior inputs and reject inconsistent actuation or restoration. Final-state readback after ten loaded audit failures exercises the watchdog boundary. There is still no loaded revocation timing guarantee. The [results](MATCHED_RESULTS.md) keep one false solo flag and all adverse peer ratios visible.

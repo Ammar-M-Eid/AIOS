@@ -1,6 +1,14 @@
 # AIOS — GP1 final-semester defense readiness and execution prompt for Codex
 
-## Ubuntu 26.10 workload checkpoint
+## Ubuntu 26.10 matched pressure checkpoint | 27 December 2026
+
+Start from branch ubuntu-matched-pressure based on ubuntu-workload-study ([PR 7](https://github.com/Ammar-M-Eid/AIOS/pull/7)). Fetch first, inspect git status -sb, git log -3, current PR and both CI runs. Read AGENTS.md, [decision](../research/MATCHED_RESULTS.md), [offline replay](../research/matched/README.md) and [guest procedure](../tools/vmware/README.md). Refresh local Graphify on a clean clone. Treat older checkpoints below as history.
+
+Revision 7f80c29 supplied three clean consecutive Ubuntu 26.10 guest boots with matched monitoring and 135 cases. The fixed CPU setting reduced paired p95 by 18.26% with minimum peer work 87.57%. RAM and device weight failed the screen. No sustained reference slowdown appeared. Revision f8e3b34 supplied a separate 15-case boot at 12 MiB per memory request. Revised detection caught 3/3 positive references and legacy caught 1/3. Three guest leases restored successfully. Full p95 rose in all three and the worst peer retained 75.07%. Keep this check separate. Across four boots all 24 expiry and watchdog trials and ten loaded audit faults recovered. Each guest passed 31 Python and seven actuator tests. All powered off.
+
+Run the 20 offline evidence tests before further changes. Leave ordinary service in observation mode, models deferred and presentation work paused. Keep raw logs private. Future engineering needs independent traces, lease timing against responses, competing writers and crash recovery before any wider rollout. Keep experiments on disposable guests with approval. Update STATUS, both prompts, evidence hashes and local Graphify before each handoff.
+
+## Historical workload checkpoint
 
 Use branch ubuntu-workload-study or its merged successor against gp1-final-readiness. It builds on research-evaluation PR 6. Verify Git state and [PR 7](https://github.com/Ammar-M-Eid/AIOS/pull/7) checks. Read [the primary report](../research/WORKLOAD_RESULTS.md), [data dictionary](../research/workload/README.md) and [lab runbook](../tools/vmware/README.md).
 
