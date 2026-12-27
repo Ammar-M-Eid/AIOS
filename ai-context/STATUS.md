@@ -1,5 +1,9 @@
 # Status
 
+## RAM deadlines | ubuntu-ram-deadlines from 48f6f2d
+
+Freeze B/D/R and loaded F before scoring. See research/RAM_WINDOW_PLAN.md and tools/vmware/study.py. Three fresh isolated Ubuntu 26.10 launches are planned in order with identical reserved CPU placement. Keep every result. Check replay, recovery and the 80% floor before any claim. Models and slides remain deferred.
+
 ## RAM and report checkpoint | 27 December 2026
 
 Checkout ubuntu-ram-window and fetch the [draft PR 10 against main](https://github.com/Ammar-M-Eid/AIOS/pull/10). Compare HEAD with the current remote and check GitHub Actions. Read [the final placement study](../research/RAM_RESERVED_RESULTS.md), [acceptance criteria](../research/RAM_WINDOW_PLAN.md), [evidence guide](../research/ram-window/README.md) and [review response](../documentation/gp1-final/REVIEW_RESPONSE.md). Run python tools/local_graph.py --check. Keep the generated index private.

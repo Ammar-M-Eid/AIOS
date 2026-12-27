@@ -15,6 +15,7 @@ from gp1_demo.pressure_gate import eligible
 
 clock = time.monotonic_ns
 MIB = 1 << 20
+DEADLINE_STUDY = sys.platform == "linux" and "aios.deadlines" in Path("/proc/cmdline").read_text().split()
 # Offline replay imports the order seed on workstations without procfs.
 PEER_LANE = sys.platform == "linux" and "aios.peer_lane" in Path("/proc/cmdline").read_text().split()
 STEP = 50_000_000
@@ -48,7 +49,12 @@ def worker(group, role, resource, pipe, commands, disk, uid, gid):
         resident = bytearray((32 if role == "front" else 96) * MIB)
         chunk = bytes(4 * MIB)
 
+    scratch = None
+    record = None
+    mappings = 0
+
     def job(i):
+        nonlocal mappings
         if resource == "cpu":
             hashlib.pbkdf2_hmac(
                 "sha256", data, b"lab", 22000 if role == "front" else 2500
@@ -58,10 +64,12 @@ def worker(group, role, resource, pipe, commands, disk, uid, gid):
                 # Read and checksum a rotating 96 MiB file-cache working set.
                 for part in range(repeat):
                     slot = (i * repeat + part) % 24
-                    with mmap.mmap(-1, 4 * MIB) as work:
-                        if os.preadv(disk, [work], slot * len(work)) != len(work):
-                            raise OSError("short page-cache read")
-                        hashlib.sha256(work).digest()
+                    if scratch is None:
+                        mappings += 1
+                        with mmap.mmap(-1, 4 * MIB) as work:
+                            checksum(work, slot)
+                    else:
+                        checksum(scratch, slot)
             else:
                 offset = (i % 24) * len(chunk)
                 resident[offset : offset + len(chunk)] = chunk
@@ -71,13 +79,26 @@ def worker(group, role, resource, pipe, commands, disk, uid, gid):
                 if os.preadv(disk, [buf], offset) != size:
                     raise IOError("short scratch read")
 
+    def checksum(work, slot):
+        if os.preadv(disk, [work], slot * len(work)) != len(work):
+            raise OSError("short page-cache read")
+        digest = hashlib.sha256(work).digest()
+        if record is not None:
+            record.update(digest)
+
     print("ready", file=pipe, flush=True)
     for line in commands:
-        start, duration, delay = map(int, line.split())
+        start, duration, delay, reuse = map(int, line.split())
+        if reuse and not (DEADLINE_STUDY and resource == "memory" and role == "front"
+                          and duration == 90 * STEP and repeat == 3 and not delay):
+            raise RuntimeError("ineligible scratch lifetime")
         end = start + duration
         count = 0
         if role == "front":
             readings = []
+            scored = DEADLINE_STUDY and duration == 90 * STEP
+            record = hashlib.sha256() if scored else None
+            mappings = 0
             for due in range(start, end, STEP):
                 wait = due - clock()
                 if wait > 0:
@@ -86,10 +107,19 @@ def worker(group, role, resource, pipe, commands, disk, uid, gid):
                 if delay:
                     time.sleep(0.035)
                 active = clock()
+                # Charge first touch to job zero. No speculative work before arrival.
+                if reuse and scratch is None:
+                    scratch = mmap.mmap(-1, 4 * MIB)
+                    mappings += 1
                 job(count)
+                if scratch is not None and due + STEP == end:
+                    scratch.close()
+                    scratch = None
                 finish = clock()
                 readings.append([issue - start, finish - start, finish - active])
                 count += 1
+            if scored:
+                print(record.hexdigest(), mappings, file=pipe, flush=True)
             print(json.dumps(readings), file=pipe, flush=True)
         else:
             time.sleep(max(0, start - clock()) / 1e9)
@@ -155,7 +185,7 @@ def now_stats(group):
     }
 
 
-def window(front, back, group, rival, resource, count, delay=False):
+def window(front, back, group, rival, resource, count, delay=False, reuse=False):
     import math
 
     duration = count * STEP
@@ -175,8 +205,14 @@ def window(front, back, group, rival, resource, count, delay=False):
     start = t + 10_000_000
     for p in (front, back):
         if p:
-            p.stdin.write(f"{start} {duration} {int(delay)}\n")
+            p.stdin.write(f"{start} {duration} {int(delay)} {int(reuse and p is front)}\n")
             p.stdin.flush()
+    profile = {}
+    if DEADLINE_STUDY and count == 90:
+        proof, maps = front.stdout.readline().split()
+        if int(maps) != (1 if reuse else 270):
+            raise RuntimeError("wrong foreground allocation count")
+        profile.update(checksum=proof,mappings=int(maps))
     readings = json.loads(front.stdout.readline())
     work = int(back.stdout.readline()) if back else 0
     elapsed = clock() - t
@@ -188,6 +224,7 @@ def window(front, back, group, rival, resource, count, delay=False):
     if len(times) != count or stalls < 0 or cpu < 0:
         raise RuntimeError("invalid counters")
     return dict(
+        **profile,
         n=count,
         p50=round(times[math.ceil(0.50 * count) - 1], 3),
         p95=round(times[math.ceil(0.95 * count) - 1], 3),
@@ -244,7 +281,7 @@ def compare(
             "memory": ("memory.high", 128 * MIB, 64 * MIB, 256 * MIB),
         }[resource]
         if ram_window:
-            lab.require(resource == "memory" and arm in ("B", "D", "F"), "RAM scope")
+            lab.require(resource == "memory" and arm in ("B", "D", "R", "F"), "RAM scope")
             value = high = 160 * MIB
         device = "-"
         prop = fg / knob
@@ -282,7 +319,7 @@ def compare(
             if idle
             else spawn(bg, "back", resource, fd, lab.POLICY, lab.GID, children)
         )
-        if arm in ("A", "B", "C", "D", "F", "solo", "delay"):
+        if arm in ("A", "B", "C", "D", "R", "F", "solo", "delay"):
             home = lab.directory(base / tag, lab.POLICY, 0o700)
             permits = lab.directory(base / (tag + "-health"), lab.POLICY, 0o750)
             proposal = home / "proposal.json"
@@ -290,7 +327,7 @@ def compare(
             features = home / "features.json"
             cmd = [sys.executable, "-B", "-m", "gp1_demo.service"]
             args = []
-            if arm in ("A", "B", "C", "D", "F", "solo", "delay"):
+            if arm in ("A", "B", "C", "D", "R", "F", "solo", "delay"):
                 private = lab.directory(base / (tag + "-actor"), lab.ACT, 0o750)
                 sock = private / "actuator.sock"
                 ticks = (
@@ -356,11 +393,11 @@ def compare(
                 )
 
         def run(n):
-            return window(front, back, fg, bg, resource, n, delayed)
+            return window(front, back, fg, bg, resource, n, delayed, n == 90 and reuse)
 
         def overhead():
             total = 0
-            if arm in ("A", "B", "C", "D", "F", "solo", "delay"):
+            if arm in ("A", "B", "C", "D", "R", "F", "solo", "delay"):
                 for child in (observer, monitor):
                     stat = (
                         Path(f"/proc/{child.pid}/stat")
@@ -371,6 +408,7 @@ def compare(
                     total += int(stat[11]) + int(stat[12])
             return total
 
+        reuse = False
         a, b = run(8), run(8)
         decision_start = clock()
         legacy = all(x["missed"] >= 2 and x["psi"] >= 1 for x in (a, b))
@@ -388,7 +426,7 @@ def compare(
         if arm == "C":
             fixed(value)
             info["applied"] = True
-        if (arm == "D" and gate) or (arm == "A" and legacy) or fault:
+        if (arm in ("D", "R") and gate) or (arm == "A" and legacy) or fault:
             sample = json.loads(features.read_bytes())
             req = {k: sample[k] for k in ("version", "run", "mono_ns")}
             req.update(
@@ -406,6 +444,7 @@ def compare(
                     == 1,
                     "audit",
                 )
+        reuse = DEADLINE_STUDY and arm in ("R","F") and info["applied"]
         if ram_window:
             info["decision_ms"] = round((clock() - decision_start) / 1e6, 2)
         tick = overhead()
@@ -470,7 +509,7 @@ def compare(
             lab.require(info["disk_ops"] > 0, "missing direct IO")
         if arm == "C":
             fixed(original)
-        if arm in ("A", "D", "F") and info["applied"]:
+        if arm in ("A", "D", "R", "F") and info["applied"]:
             lab.until(
                 lambda: read() == original and not (private / "pending").exists(), 4
             )
@@ -491,7 +530,7 @@ def compare(
             lab.require(not fault or not permit.exists(), "permit still present")
         info["restored"] = read()
         lab.require(info["restored"] == original and front.poll() is None, "rollback")
-        if arm in ("A", "B", "C", "D", "F", "solo", "delay"):
+        if arm in ("A", "B", "C", "D", "R", "F", "solo", "delay"):
             lab.require(
                 observer.poll() is None and monitor.poll() is None, "monitor stopped"
             )
@@ -550,6 +589,9 @@ def suite(lab):
         print("AIOS_PEER_RESERVE isolated=1 nohz_full=1", flush=True)
     if ram_window:
         lab.require(resources == ["memory"], "window requires reclaim")
+        if DEADLINE_STUDY:
+            lab.require("aios.reserve_peer" in Path("/proc/cmdline").read_text().split(), "reservation required")
+            print("AIOS_DEADLINE_BURST", flush=True)
         print("AIOS_RAM_WINDOW", flush=True)
         # Avoid measuring system bring-up in the first randomized arm.
         time.sleep(60)
@@ -559,7 +601,7 @@ def suite(lab):
             plans.extend(
                 (block, arm)
                 for arm in (
-                    rng.sample("BD", 2) if ram_window else rng.sample("ABCD", 4)
+                    rng.sample("BDR", 3) if DEADLINE_STUDY else rng.sample("BD", 2) if ram_window else rng.sample("ABCD", 4)
                 )
             )
         plans.append((0, "F"))
