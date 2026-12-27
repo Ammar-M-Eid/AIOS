@@ -128,3 +128,12 @@ fn changed_identity_blocks_restore() {
     assert!(f.t.restore("100", "150").is_err());
     assert_eq!(f.t.value().unwrap(), "150");
 }
+
+#[test]
+fn malformed_watchdog_permit_denies_admission() {
+    let fixture = Fixture::new();
+    let now = monotonic().unwrap();
+    let request = format!("{RUN} {now} 77 888 cpu 150");
+    fs::write(&fixture.t.permit, format!("{RUN} {now} revoked\n")).unwrap();
+    assert!(fixture.t.authorize(&request, 2001).is_err());
+}

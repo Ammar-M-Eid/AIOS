@@ -70,7 +70,7 @@ def validate(manifest, *, inspect=False):
         if not path.is_relative_to(root):
             raise ValueError("File outside manifest directory")
         actual = sha256(path) if path.is_file() else None
-        results.append({"id": entry["id"], "hash_ok": actual == entry["sha256"],
+        results.append({"id": entry["id"], "hash_ok": actual is not None and actual == entry["sha256"],
                         "declared_state": entry.get("state", "unknown"),
                         "label_evidence": entry.get("label_evidence", "unverified")})
         if inspect and "trials" in data and results[-1]["hash_ok"]:
