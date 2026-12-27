@@ -540,6 +540,14 @@ def suite(lab):
     if PEER_LANE:
         lab.require(ram_window, "missing RAM profile")
         print("AIOS_PEER_LANE", flush=True)
+    if "aios.reserve_peer" in Path("/proc/cmdline").read_text().split():
+        # Enrollment belongs to the guest operator. Never alter host placement.
+        lab.require(PEER_LANE, "reservation requires distinct worker masks")
+        sys_cpu = Path("/sys/devices/system/cpu")
+        isolated = (sys_cpu / "isolated").read_text().strip()
+        quiet = (sys_cpu / "nohz_full").read_text().strip()
+        lab.require(isolated == "1" and quiet == "1", "kernel reservation incomplete")
+        print("AIOS_PEER_RESERVE isolated=1 nohz_full=1", flush=True)
     if ram_window:
         lab.require(resources == ["memory"], "window requires reclaim")
         print("AIOS_RAM_WINDOW", flush=True)
