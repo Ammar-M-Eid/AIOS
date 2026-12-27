@@ -204,7 +204,9 @@ def window(front, back, group, rival, resource, count, delay=False):
     )
 
 
-def compare(lab, resource, block, arm, fault=False, idle=False, delayed=False, ram_window=False):
+def compare(
+    lab, resource, block, arm, fault=False, idle=False, delayed=False, ram_window=False
+):
     tag = f"{resource}-{block}-{arm}"
     root, base = lab.root, lab.BASE
     fg, bg = [root / ("aios-lab-" + tag + x) for x in ("-fg", "-bg")]
@@ -384,15 +386,36 @@ def compare(lab, resource, block, arm, fault=False, idle=False, delayed=False, r
         if ram_window:
             info["decision_ms"] = round((clock() - decision_start) / 1e6, 2)
         tick = overhead()
-        info["work"] = run(90)
+        if ram_window and fault:
+            # Waiting for all 90 responses before sampling would add the entire
+            # 4.5 s window to the measured recovery. Poll while both jobs run.
+            from concurrent.futures import ThreadPoolExecutor
+
+            def recovery():
+                lab.until(lambda: not permit.exists(), 1.7)
+                revoked = clock()
+                lab.until(
+                    lambda: read() == original and not (private / "pending").exists(), 2
+                )
+                return revoked, clock()
+
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                poll = pool.submit(recovery)
+                info["work"] = run(90)
+                revoked, recovered = poll.result()
+            info["revoke_to_restore_ms"] = round((recovered - revoked) / 1e6, 2)
+        else:
+            info["work"] = run(90)
         info["service_cpu_ms"] = round(
             1000 * (overhead() - tick) / os.sysconf("SC_CLK_TCK"), 1
         )
         if ram_window:
             info["end_setting"] = read()
             info["end_ms"] = round((clock() - decision_start) / 1e6, 2)
-            lab.require(not info["applied"] or fault or info["end_setting"] == str(value),
-                        "lease lost during evaluation")
+            lab.require(
+                not info["applied"] or fault or info["end_setting"] == str(value),
+                "lease lost during evaluation",
+            )
             info["lease_ms"] = None
             if info["applied"]:
                 lab.require(not fault or not permit.exists(), "watchdog late")
@@ -418,8 +441,12 @@ def compare(lab, resource, block, arm, fault=False, idle=False, delayed=False, r
                 lambda: read() == original and not (private / "pending").exists(), 4
             )
             if ram_window:
-                info["lease_ms"] = round((clock() - seen) / 1e6, 2)
-                lab.require(info["lease_ms"] < (2000 if fault else 7000), "late restore")
+                info["lease_ms"] = round(
+                    ((recovered if fault else clock()) - seen) / 1e6, 2
+                )
+                lab.require(
+                    info["lease_ms"] < (2000 if fault else 7000), "late restore"
+                )
             log = (private / "leases.log").read_text()
             lab.require(
                 "VERIFIED " in log
@@ -479,15 +506,29 @@ def suite(lab):
     if ram_window:
         lab.require(resources == ["memory"], "window requires reclaim")
         print("AIOS_RAM_WINDOW", flush=True)
+        # Avoid measuring system bring-up in the first randomized arm.
+        time.sleep(60)
     for resource in resources:
         plans = [] if ram_window else [(0, "solo"), (0, "delay")]
         for block in range(1, 4):
-            plans.extend((block, arm) for arm in (rng.sample("BD", 2) if ram_window else rng.sample("ABCD", 4)))
+            plans.extend(
+                (block, arm)
+                for arm in (
+                    rng.sample("BD", 2) if ram_window else rng.sample("ABCD", 4)
+                )
+            )
         plans.append((0, "F"))
         for block, arm in plans:
             try:
                 compare(
-                    lab, resource, block, arm, arm == "F", arm == "solo", arm == "delay", ram_window
+                    lab,
+                    resource,
+                    block,
+                    arm,
+                    arm == "F",
+                    arm == "solo",
+                    arm == "delay",
+                    ram_window,
                 )
             except Exception:
                 import traceback

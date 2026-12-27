@@ -33,3 +33,9 @@ The two-second lease ends early on lost health or identity. Restore requires the
 ## Limits
 
 Preconfigure exclusive ownership of a test group with no competing writers. procfs and cgroupfs do not provide a single transaction across identity checks and control writes. This code cannot guarantee atomicity against external process movement or reconfiguration. The permit, socket and journal must be in trusted locations. Python and Rust audit records are separate. The actuator has no network, model, shell or process-termination interface.
+
+## Isolated memory window
+
+The [new fixture](../research/RAM_WINDOW_PLAN.md) uses the dedicated startup flag `--lab-ram-window` in place of `--lab`. Only the trusted guest launcher selects this mode. A request cannot select its lease length. The Rust process requires a memory target, bounds of 67108864 and 167772160 bytes, the original value 67108864 and the requested value 167772160. Other combinations fail before the first control write. The foreground workload stays in its existing group.
+
+The six-second timer spans a 4.5 second scheduled burst. Identity, setting and health checks still run every 100 ms. Health loss triggers guarded early restoration. The ordinary lab keeps two seconds and the existing cooldown applies to both profiles. A permit or journal failure requires the same review as the original protocol. The six seconds are a timer budget. Scheduling and synchronous restoration can extend the observed time. Use observation for ordinary service.

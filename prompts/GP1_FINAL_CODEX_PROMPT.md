@@ -2,7 +2,7 @@
 
 ## RAM lease window | 27 December 2026
 
-Branch ubuntu-ram-window follows ubuntu-matched-pressure PR 8. Read [qualification rules](../research/RAM_WINDOW_PLAN.md). The Rust actuator passed eight local tests, the detector passed three and the Linux Python suite passed 31. Guest qualification is underway with an isolated 160 MiB profile. Verify complete guest evidence and every paired peer ratio before enabling any further experiment. Keep service observation as default. Preserve the raw logs privately. Refresh Graphify at handoff.
+Branch ubuntu-ram-window builds on ubuntu-matched-pressure [PR 8](https://github.com/Ammar-M-Eid/AIOS/pull/8). Read the [RAM protocol](../research/RAM_WINDOW_PLAN.md) first. Build 2961c95 failed its pilot. It included a late timer sample and 40.0% peer retention in one block. The updated release samples restoration concurrently and waits 60 seconds after guest controls. Use three separate boots in order. Record every peer ratio, rollback and all failed attempts. Phase markers alone cannot establish benefit. Keep isolated Ubuntu 26.10 testing separate from WSL checks. Leave the service read-only and keep models and slides deferred.
 
 ## Ubuntu 26.10 matched pressure checkpoint | 27 December 2026
 

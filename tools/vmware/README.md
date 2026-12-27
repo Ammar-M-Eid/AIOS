@@ -38,3 +38,14 @@ The completed workload study used the optional path at 89f9289 on 26 December 20
     python -B -m tools.vmware.study_chart
 
 The pressurized recovery arm is forced so the real actuator is exercised even when all comparison arms abstain. An audit fault occurs in a disposable database only. The loaded timer spans the work interval and can include restored service. The sleeping fixture supplies the six baseline readback intervals separately. See [measured outcomes](../../research/WORKLOAD_RESULTS.md).
+
+## Full-window memory validation
+
+From a clean checkout build with the same verified Ubuntu 26.10 ISO, adding `--study --reclaim --ram-window` to the basic command. The --ram-window mode needs both preceding flags. Inspect the resource, device and isolation conditions above. Never use an existing system disk. The new guest mode accepts three B/D blocks plus one final loaded fault. The six expiry and watchdog checks still run first. Include the 60-second pause after AIOS_RAM_WINDOW. Each launch must use a new scratch disk, VM configuration and serial file. Wait for automatic shutdown and validate completion before the next launch.
+
+Run the following offline after the three boots and compare paired output with [the protocol](../../research/RAM_WINDOW_PLAN.md). Preserve each complete or failed log privately. A complete window boot requires the version, six control records, three matched pairs, one loaded fault, 31 Python and eight Rust successes plus the final lab marker. Only the paired challenge uses the RAM-specific lease.
+
+    python3 -B -m tools.vmware.ram_window first.log second.log third.log
+    python3 -B -m unittest tools.vmware.test_ram_window
+
+B and D both run the ordinary monitoring services. D steps from 64 to 160 MiB only when the two pre-windows pass. Block zero F forces the same profile and corrupts a disposable audit entry. The recovery counter uses the first observed permit absence and the first joint observation of baseline and cleared journal. A zero or very short lag is possible when polling spans both events. Compare the total lease time against the two-second fault budget as well.
