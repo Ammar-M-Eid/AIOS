@@ -1,5 +1,7 @@
 # What improved under contention on Ubuntu 26.10?
 
+This is the 30-response pilot. The [90-response replication](MATCHED_RESULTS.md) uses the revised gate, matched monitoring and three fresh guest boots. The separate fourth boot contains the positive memory cases.
+
 **Keep the everyday service in observation mode.** A fixed CPU weight of 150 merits a longer trial. Memory tail latency worsened with the higher threshold, and the I/O result changed direction across boots. The pressure rule proposed a change in zero of nine comparison cases. The watchdog restored all three loaded targets after an audit fault.
 
 [Paired measurements](workload/MEASUREMENTS.md) · [Aggregate requests and controls](workload/results.json) · [Sanitized guest excerpt](workload/guest.txt) · [Experiment plan](WORKLOAD_PLAN.md) · [Reproduction](workload/README.md)

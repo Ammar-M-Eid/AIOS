@@ -1,5 +1,7 @@
 # Ubuntu 26.10 workload pilot
 
+Historical pilot design. See [the matched design](MATCHED_PLAN.md) for current settings and denominators.
+
 [Completed study](WORKLOAD_RESULTS.md) and [all three blocks](workload/MEASUREMENTS.md). Use this plan for reproducibility. The preselected gate is experimental.
 
 The December pilot is exploratory. It tests the pressure and progress rule from [the protocol](PROTOCOL.md) and rehearses recovery on a single isolated guest. It can reject a bad default. Confirmation requires new boots and an application owner's budget.

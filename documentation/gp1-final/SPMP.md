@@ -1,6 +1,6 @@
 # AIOS Software Project Management Plan
 
-The workload study passed 45 guest cases. The operations owner should retain observation as the release default. The next research milestone requires matched monitoring, independently shuffled boots and peer throughput review. Use research/WORKLOAD_RESULTS.md to inspect latency and rollback.
+27 December 2026 milestone. The lab owner completed three matched boots and one separate memory stress check. The test owner can replay 150 workload rows and 24 recovery controls from research/matched. The operations owner retains observation mode. Only fixed CPU met the latency and peer budget. The revised RAM leases increased full-window p95. Before extending control, the safety reviewer must verify competing writes and restart recovery. The experiment owner must replicate full-window gains and retain 80 percent peer work in every pair. See research/MATCHED_RESULTS.md.
 
 26 December 2026. The two WSL scenarios passed. Use SUBMISSION.md for the private deck review, timing and approvals.
 

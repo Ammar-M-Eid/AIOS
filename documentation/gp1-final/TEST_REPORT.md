@@ -55,3 +55,11 @@ Three extra audit faults occurred during active work. All three restored the pri
 
 
 The marker AIOS_LAB_PASS followed AIOS_STUDY_PASS on the qualified boot. The independent evidence checks compare the typed aggregate rows with their public transcript, verify shuffled order and deadline windows, reject invalid settings and recompute each matched effect. The 44-row pilot fails the completion check by design.
+
+## 8. Matched monitoring and pressure decision
+
+On 27 December 2026 three fresh Ubuntu 26.10 boots using 7f80c29 completed 135 cases. A fourth boot using f8e3b34 completed 15 memory cases. Each passed 31 Python tests and seven Rust actuator tests. The four boots produced 12 successful expiries, 12 watchdog restorations and ten loaded audit recoveries. Full state readback and an empty pending journal were required for lease completion. Three ordinary RAM leases also completed in the supplemental experiment.
+
+The old rule identified one of three positive observation histories on the fourth boot. The revised rule identified three. One solo memory alert preceded only four missed deadlines on the primary boots. The primary sample had 27 negative reference windows. Each of the three RAM leases increased full-window p95. The fixed CPU candidate met both study targets. See research/MATCHED_RESULTS.md.
+
+Twenty offline evidence tests passed. These include reordering checks, duplicate seeds, incorrect gate or setting, missing completion markers and failed restoration. Local WSL compatibility checks passed 31 Python, three Rust detector and seven Rust actuator tests. The read-only four-sample run completed. The guest transcripts under research/matched supply the target operating system evidence.

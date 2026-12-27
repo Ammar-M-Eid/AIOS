@@ -1,5 +1,7 @@
 # Defense package and final checks
 
+For the latest software evidence use the [matched results](../../research/MATCHED_RESULTS.md), [test record](TEST_REPORT.md) and [control readbacks](VM_VALIDATION.md). The older workload exhibits describe the pilot.
+
 Use [the read-only runbook](OPERATIONS.md), [experiment record](VM_VALIDATION.md) and [defense questions](REHEARSAL.md) for the discussion.
 
 The restricted working folder on the preparation PC is `Defense-Review` beside the repository checkout. It contains AIOS-GP1-Workload.pptx and AIOS-GP1-Workload.pdf. Both have 22 slides. The editable copy uses the original university theme and includes speaker notes. The midterm roster supplies provisional cover names. The team lead should verify spelling, course code, supervisor and assignments. Keep the template and populated copies private.

@@ -1,6 +1,8 @@
 # GP1 gap backlog
 
-[Ubuntu 26.10 contention study](../../research/WORKLOAD_RESULTS.md) covers real CPU hashing, memory reclaim and direct I/O. Six unloaded and three loaded recovery checks passed. The policy gate stayed closed in all nine D trials.
+The fixed CPU weight reduced median paired p95 by 18.26% across three Ubuntu 26.10 boots. In a fourth boot the revised memory gate detected all three sustained slowdowns. Each lease raised full-window p95. Keep the service in observation mode. [Matched results](../../research/MATCHED_RESULTS.md) and [reproducible evidence](../../research/matched/README.md).
+
+**Earlier pilot.** [Ubuntu 26.10 contention study](../../research/WORKLOAD_RESULTS.md) covers real CPU hashing, memory reclaim and direct I/O. Six unloaded and three loaded recovery checks passed. The policy gate stayed closed in all nine D trials.
 
 Completed on 26 December 2026. Reviewed the four private course files and ran [six control trials](VM_VALIDATION.md) under Ubuntu 26.10.
 
@@ -22,4 +24,4 @@ Owners are proposed roles pending team confirmation. Dates depend on the confirm
 
 Review progress at each actual team meeting. Record decisions and blockers with dates. No live control is authorized by this backlog.
 
-Completed the [bounded paired workload pilot](../../research/WORKLOAD_RESULTS.md). Further qualification requires larger independent traces, a matched observation arm and independently instrumented restart and ownership tests. The delivery decision remains observation by default.
+Completed the [bounded paired workload pilot](../../research/WORKLOAD_RESULTS.md). Further qualification requires larger independent traces, response timestamps at lease boundaries and independently instrumented restart and ownership tests. The delivery decision remains observation by default.

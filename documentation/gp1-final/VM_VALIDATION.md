@@ -27,3 +27,9 @@ The first boot lacked HOME for numeric accounts and the kernel rejected device w
 ## Loaded follow-up
 
 The later 45-case boot repeated the six controller checks using the updated permit parser. Each expiry and audit case restored its value. Foreground latency, missed deadlines and competing jobs now appear in research/WORKLOAD_RESULTS.md. Three loaded watchdog interruptions also passed. The original cases above retain their own measurements. The 44-row prefix and a second matrix with a subsequent import error are documented separately in research/WORKLOAD_PLAN.md.
+
+## Fresh starts on 27 December 2026
+
+Three sequential Ubuntu 26.10 boots used 7f80c29. Revision f8e3b34 added a fourth memory-only comparison with unchanged gate thresholds. Each fresh guest reported kernel 7.3.0-9-generic, Python 3.14.8, six control checks, 31 Python and seven Rust actuator passes. All four powered off. See research/matched for the individual control rows and trial schedules.
+
+Across four boots, the 12 ordinary lease observations spanned 1986.9 to 2014.3 ms. The 12 watchdog revocation lags spanned 0.1 to 102.0 ms. The ten additional loaded faults verified permit withdrawal, readback and journal clearance. The harness checks these end states without recording their transition times under contention. Three admitted RAM leases restored memory.high from 128 to 64 MiB. The sleeping tests began at max. Preserve these distinct initial states during replay.

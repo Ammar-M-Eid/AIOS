@@ -53,3 +53,12 @@ Review actuator/README.md before any isolated experiment. The Rust adapter accep
 Use research/workload/MEASUREMENTS.md and the offline checks in tools/vmware/README.md for the workload discussion. The study uses separate guest-only settings. The standard service remains in observation mode. The completed boot verified journal clearance and settings after injected audit faults on busy targets. A lost actor or an external writer still needs operator review.
 
 Study reproduction requires an explicit --study launcher build using tools/vmware/README.md. For an offline rehearsal open research/workload/paired.png. The live case uses a fresh guest and a disposable read-only scratch target. Do not apply these settings to the presentation host.
+
+## 7. Verify the longer comparisons offline
+
+From the checkout run the following commands. The replay validates the published measurements without a guest or elevated permissions.
+
+    python3 -B -m unittest tools.vmware.test_results tools.vmware.test_study tools.vmware.test_matched
+    python3 -B -m tools.vmware.matched --reclaim research/matched/reclaim.txt
+
+Open research/matched/pairs.png and research/MATCHED_RESULTS.md. The revised gate operates inside the disposable guest study. All three supplemental leases worsened full-window latency. Leave the service in observation mode and use the VM runbook only for approved isolated sessions.
