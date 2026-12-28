@@ -1,6 +1,6 @@
 # Software engineering hardening
 
-Base: b672d550ef4a05ee00bca5b5e1273634a6633bd3, draft PR #13 (ubuntu-ram-startup). Existing PRs #10–#13 were open, mergeable, and their preceding Linux observer runs succeeded. No research measurements, controller defaults, or AI work were changed.
+Base: b672d550ef4a05ee00bca5b5e1273634a6633bd3, draft PR #13 (ubuntu-ram-startup). PRs #10 through #13 merged in order into main at c57b3ae. The [Linux workflow](https://github.com/Ammar-M-Eid/AIOS/actions/runs/52346249528) passed on 07e9eb3. No research measurements, controller defaults, or AI work were changed.
 
 ## Defects and traceability
 
@@ -15,12 +15,12 @@ Base: b672d550ef4a05ee00bca5b5e1273634a6633bd3, draft PR #13 (ubuntu-ram-startup
 
 ## Executed verification
 
-- Windows, Python 3.12.7: `python -B -m unittest discover -s tests -p test_se_regressions.py -v` — eight passed.
+- Windows, Python 3.12.7: `python -B -m unittest discover -s tests -p test_se_regressions.py -v` — ten passed, including a collector stop during heartbeat persistence and sample expiry in observer mode. Both cases check the final audit state.
 - Offline suite: `python -B -m unittest tools.vmware.test_results tools.vmware.test_study tools.vmware.test_matched tools.vmware.test_ram_window tools.vmware.test_deadlines tools.vmware.test_tail tools.vmware.test_startup tools.test_defense_review` — 61 collected, 55 passed, six skipped.
 - `python -B -m compileall -q gp1_demo tests` and `git diff --check` passed.
-- Graphify freshness check reported a missing/stale index. The sandbox cannot stage the existing repository index; refresh and check after syncing the commit.
-- This is not live Linux, Rust or VM evidence. WSL is unavailable in this execution environment. CI must rerun; retain the previous observer-only default. The actuator independently checks permit and request age. No live resource changes were attempted.
+- Local Graphify refresh and freshness checks passed using the bundled Python parsers. The generated index stays local.
+- The Linux workflow on 07e9eb3 passed Python and Rust tests, release builds and both defense scenarios. The follow-up branch se-watchdog-state adds a second collector and age check after heartbeat persistence. A late transition updates both the heartbeat and the audit record. The default observer leaves permit files untouched.
 
-## Pending acceptance
+## Remaining validation
 
-Review the stacked drafts in order. Keep the archived failed RAM candidates; the startup candidate did not meet its deadline targets. Run existing Linux integration and Rust tests and repeat controlled expiry/forced recovery in an approved isolated guest before qualification. Do not infer production readiness from historical guest trials or these fixture checks.
+The startup candidate missed 26 of 810 deadlines and failed its preset targets. Retain the split reader as the reference and preserve both unsuccessful cohorts. A fresh study should balance which worker starts first across boots and measure scheduling delay during the first 500 ms. No new guest control or stress run was performed for this change. Repeat expiry and forced recovery in an approved isolated guest before target qualification.
