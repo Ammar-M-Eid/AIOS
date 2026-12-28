@@ -23,3 +23,35 @@ CPU and I/O weights express relative shares. The I/O fixture enabled IOCost on d
 
 ## Reproduction and failure history
 The first boot lacked HOME for numeric accounts and the kernel rejected device weights with IOCost disabled. The next passed the six controls but omitted two Python utility imports. The corrected run passed both suites. Unrelated SSSD socket dependencies failed during live boot. Shutdown reported busy mounts after the final pass marker and the VM powered off. See tools/vmware/README.md, VM_RESULTS.json and TEST_OUTPUT.txt. Kernel reference at https://docs.kernel.org/admin-guide/cgroup-v2.html
+
+## Loaded follow-up
+
+The later 45-case boot repeated the six controller checks using the updated permit parser. Each expiry and audit case restored its value. Foreground latency, missed deadlines and competing jobs now appear in research/WORKLOAD_RESULTS.md. Three loaded watchdog interruptions also passed. The original cases above retain their own measurements. The 44-row prefix and a second matrix with a subsequent import error are documented separately in research/WORKLOAD_PLAN.md.
+
+## Fresh starts on 27 December 2026
+
+Three sequential Ubuntu 26.10 boots used 7f80c29. Revision f8e3b34 added a fourth memory-only comparison with unchanged gate thresholds. Each fresh guest reported kernel 7.3.0-9-generic, Python 3.14.8, six control checks, 31 Python and seven Rust actuator passes. All four powered off. See research/matched for the individual control rows and trial schedules.
+
+Across four boots, the 12 ordinary lease observations spanned 1986.9 to 2014.3 ms. The 12 watchdog revocation lags spanned 0.1 to 102.0 ms. The ten additional loaded faults verified permit withdrawal, readback and journal clearance. The harness checks these end states without recording their transition times under contention. Three admitted RAM leases restored memory.high from 128 to 64 MiB. The sleeping tests began at max. Preserve these distinct initial states during replay.
+
+## RAM lease coverage and protected-peer enrollment
+
+A disposable qualification guest ran the original six controls and six paired windows. It failed the loaded fault timing assertion. The monitor had sampled only after all arrivals drained. With concurrent polling, three fresh VM starts completed the unrestricted RAM case on Ubuntu 26.10. The Rust application profile ran through the entire scored burst each time the gate admitted it. An observed setting of 167772160 then returned to 67108864. Three loaded watchdog checks required early recovery. The first series recorded 891.12 to 910.28 ms from verified change to observed recovery. The ordinary two-second guest smoke cases still covered CPU, RAM and I/O. See research/ram-window and research/RAM_WINDOW_PLAN.md for the controls and the protocol correction.
+
+## Separate guest CPUs
+
+Three additional isolated boots used 181e2da. The foreground and monitoring services used CPU 0, while an uncapped rotating 4 MiB background loop used CPU 1. Both observation and active measurements used that placement. With separate guest CPUs, full-window p95 fell in 9/9 pairs. The median paired reduction was 95.56%. The competing worker kept at least 80% of its reference job count in 8/9 pairs. Its lowest ratio was 77.97%. This profile failed the screen.
+
+The six scored boots passed 18 ordinary control expiries and 18 sleeping watchdog faults. We observed 17 normal full-burst RAM leases and six loaded audit failures. The loaded faults restored in 888.34 to 997.99 ms after application. The polling gap from permit loss to restoration was 25.38 to 76.68 ms. The default expiry checks took 1984.80 to 2082.50 ms. The 18 idle permit losses led to observed recovery in 0.10 to 102.50 ms from detected withdrawal. These times include polling effects.
+
+Review research/ram-window/peer for the seven workload rows and six control records in each launch. Kernel 7.3.0-9-generic and Python 3.14.8 appeared in the guest serial excerpts. Every scored suite finished and powered off. WSL supplied development checks only.
+
+## Guest scheduling domain checks
+
+Actor and launch revision 2a60976 added a Linux CPU reservation to three individual guest starts. The work kept three observation-policy comparisons per guest with randomized order and no capped worker. The kernel reported that CPU 1 was excluded from load balancing and enrolled for full idle tick suppression on each boot. The workload checked each worker before and after every scored burst.
+
+With guest CPU 1 reserved, median paired p95 fell 96.69% over all 90 responses. The competing worker retained at least 80% of its reference jobs in 9/9 pairs. Its worst result was 81.34%. The experiment passed the predeclared lab test. The reserved guest profile cleared the fixed criteria on this host. In boot 1, block 3, the competing worker completed 6,990 of 8,593 baseline copies. At least 6,875 completions were needed.
+
+All nine loaded audit faults restored in 888.34 to 997.99 ms after observed application. The monitor observed permit loss to recovery in 0.21 to 76.68 ms. The 54 idle CPU, RAM and I/O expiry and watchdog cases restored their settings. The six-second RAM profile covered the complete request train for all admitted cases. Watchdog readback was verified independently of the response clock. This environment covers three guest restarts per profile on one physical host. The default system remains in read-only mode. Use research/RAM_RESERVED_RESULTS.md for the latest pair counts, journals and peer budget.
+
+The Rust socket restart test was added after the scored launchers were built. It passed under WSL in a nine-case actor test. Repeat that start path on the presentation appliance before issuing a new lab enrollment.

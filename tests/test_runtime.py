@@ -78,7 +78,9 @@ class LinuxRuntime(unittest.TestCase):
             self.assertRaises(sqlite3.OperationalError, c.execute, "DELETE FROM frames")
 
     def test_audit_mutation_blocks_permit(self):
-        db.save(self.home, self.frame())
+        active = self.frame()
+        db.set_collector(self.home, active["run"], "running")
+        db.save(self.home, active)
         rt.watch_once(self.home, self.home)
         self.assertTrue((self.home / "permit").exists())
         with closing(db.connect(self.home, "audit")) as c, c:

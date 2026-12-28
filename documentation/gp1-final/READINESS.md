@@ -1,5 +1,17 @@
 # GP1 final readiness
 
+**RAM result under verified guest kernel reservation.** With guest CPU 1 reserved, median paired p95 fell 96.69% over all 90 responses. The competing worker retained at least 80% of its reference jobs in 9/9 pairs. Its worst result was 81.34%. The experiment passed the predeclared lab test. This condition enrolls the competing worker on a dedicated guest vCPU. Normal operation remains read-only.
+
+[Full study](../../research/RAM_RESERVED_RESULTS.md) · [All job counts](../../research/ram-window/reserved/summary.json) · [Two-page review](../../research/ram-window/reserved/RAM-window.pdf)
+
+**Earlier scheduler studies.** With separate guest CPUs, full-window p95 fell in 9/9 pairs. The median paired reduction was 95.56%. The competing worker kept at least 80% of its reference job count in 8/9 pairs. Its lowest ratio was 77.97%. This profile failed the screen. Default scheduling reduced median paired p95 by 94.04% and retained at least 80% of peer work in 8/9 pairs. Its weakest pair retained 65.30%. Service operation stays read-only.
+
+[Two-page RAM comparison](../../research/ram-window/peer/RAM-window.pdf) · [All nine guest CPU pairs](../../research/RAM_PEER_RESULTS.md) · [Default scheduler](../../research/RAM_WINDOW_RESULTS.md) · [Audit response](../../documentation/gp1-final/REVIEW_RESPONSE.md)
+
+**Earlier matched comparison.** The fixed CPU weight reduced median paired p95 by 18.26% across three Ubuntu 26.10 boots. In a fourth boot the revised memory gate detected all three sustained slowdowns. Each lease raised full-window p95. Keep the service in observation mode. [Matched results](../../research/MATCHED_RESULTS.md) and [reproducible evidence](../../research/matched/README.md).
+
+**Earlier pilot.** [Ubuntu 26.10 workload results](../../research/WORKLOAD_RESULTS.md) cover 45 guest cases. A fixed CPU setting merits replication. The gate abstained in all nine paired policy trials. All three resources recovered under load after an audit fault.
+
 See [the submission checklist](SUBMISSION.md) for the private template, speaker timing and open approvals. The read-only WSL technical rehearsal reproduced both lock scenarios. The [collector review](DATA_EVIDENCE.md) verified six hashes and four complete trials.
 
 Ubuntu 26.10 is the project target. In an isolated VMware guest the Rust actuator changed and restored cpu.weight, memory.high and per-device io.weight. All six trials passed, including one watchdog fault per resource. The normal service stays read-only. AI integration is deferred. See [guest evidence](VM_VALIDATION.md).

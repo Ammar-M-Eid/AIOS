@@ -1,5 +1,7 @@
 # AIOS Software Project Management Plan
 
+27 December 2026 engineering checkpoint. The experiment owner preserved the failed pilot and completed two series of three new Ubuntu 26.10 guest boots. The test owner can reconstruct 18 paired comparisons, 36 independent controls and six loaded watchdog cases. The operations owner retains the read-only default. Both scheduler conditions missed the 80 percent minimum in one pair each. Close the background-work issue only after a complete independent replication clears every floor. Record every adverse case. See research/RAM_PEER_RESULTS.md and the test report.
+
 26 December 2026. The two WSL scenarios passed. Use SUBMISSION.md for the private deck review, timing and approvals.
 
 ## 1. Product, users and release boundary
@@ -56,3 +58,21 @@ R6. Overstated results. High academic impact. The editor separates live observat
 
 ## 8. Release and acceptance
 The release record comprises the source commit, build lockfiles, test report, requirement matrix, live screenshot, operating guide, report and this plan. Keep raw process traces and university originals private. Acceptance requires the software reviewer, safety reviewer and team lead to record their decisions. The final course submission and supervisor acceptance are unconfirmed.
+
+## 9. Planned and delivered software
+
+The November GP1-01 and GP1-02 entries describe traceability and shared system design. The dated catalog and service work show design and implementation milestones. The 27 December RAM controls moved part of the later lab work into a bounded feasibility test. GP2 integration, team-approved actuals and time charged still need team evidence. The traceable engineering owner records the code and the reviewer signs acceptance. Neither a commit count nor an automated check can establish each member's contribution.
+
+Default scheduling reduced median paired p95 by 94.04% and retained at least 80% of peer work in 8/9 pairs. Its weakest pair retained 65.30%. With separate guest CPUs, full-window p95 fell in 9/9 pairs. The median paired reduction was 95.56%. The competing worker kept at least 80% of its reference job count in 8/9 pairs. Its lowest ratio was 77.97%. This profile failed the screen.
+
+The lab owner must review failed peer cases before any rollout. The release owner must record the candidate SHA, hosted verification and actual demonstration-machine evidence. The review response in REVIEW_RESPONSE.md lists the private evidence still needed.
+
+## 10. Qualification decision
+
+Actor and launch revision 2a60976 added a Linux CPU reservation to three individual guest starts. The work kept three observation-policy comparisons per guest with randomized order and no capped worker. The kernel reported that CPU 1 was excluded from load balancing and enrolled for full idle tick suppression on each boot. The workload checked each worker before and after every scored burst.
+
+With guest CPU 1 reserved, median paired p95 fell 96.69% over all 90 responses. The competing worker retained at least 80% of its reference jobs in 9/9 pairs. Its worst result was 81.34%. The experiment passed the predeclared lab test. The reserved guest profile cleared the fixed criteria on this host. In boot 1, block 3, the competing worker completed 6,990 of 8,593 baseline copies. At least 6,875 completions were needed.
+
+All nine loaded audit faults restored in 888.34 to 997.99 ms after observed application. The monitor observed permit loss to recovery in 0.21 to 76.68 ms. The 54 idle CPU, RAM and I/O expiry and watchdog cases restored their settings. The six-second RAM profile covered the complete request train for all admitted cases. Watchdog readback was verified independently of the response clock. This environment covers three guest restarts per profile on one physical host. The default system remains in read-only mode. Use research/RAM_RESERVED_RESULTS.md for the latest pair counts, journals and peer budget.
+
+The Rust socket restart test was added after the scored launchers were built. It passed under WSL in a nine-case actor test. Repeat that start path on the presentation appliance before issuing a new lab enrollment.

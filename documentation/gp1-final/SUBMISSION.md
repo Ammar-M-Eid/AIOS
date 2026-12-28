@@ -1,8 +1,10 @@
 # Defense package and final checks
 
+For the latest software evidence use the [matched results](../../research/MATCHED_RESULTS.md), [test record](TEST_REPORT.md) and [control readbacks](VM_VALIDATION.md). The older workload exhibits describe the pilot.
+
 Use [the read-only runbook](OPERATIONS.md), [experiment record](VM_VALIDATION.md) and [defense questions](REHEARSAL.md) for the discussion.
 
-The restricted working folder on the preparation PC is `Defense-Review` beside the repository checkout. It contains AIOS-GP1.pptx and AIOS-GP1.pdf. Both have 22 slides. The editable copy uses the original university theme and includes speaker notes. The midterm roster supplies provisional cover names. The team lead should verify spelling, course code, supervisor and assignments. Keep the template and populated copies private.
+The restricted working folder on the preparation PC is `Defense-Review` beside the repository checkout. It contains AIOS-GP1-Workload.pptx and AIOS-GP1-Workload.pdf. Both have 22 slides. The editable copy uses the original university theme and includes speaker notes. The midterm roster supplies provisional cover names. The team lead should verify spelling, course code, supervisor and assignments. Keep the template and populated copies private.
 
 ## Speaking plan
 
@@ -28,8 +30,8 @@ The proposed talk takes 24 minutes. Reserve six minutes for questions. The speak
 | 16 | Six trial archives passed the hash check | Data | 60 |
 | 17 | How we built the prototype | Implementation | 70 |
 | 18 | Two threads wait for each other | Demo | 260 |
-| 19 | AIOS restored three settings in six Ubuntu 26.10 trials | Evaluation | 155 |
-| 20 | What we learned and what GP2 will test | Evaluation | 75 |
+| 19 | All three controls recovered after audit failures | Evaluation | 155 |
+| 20 | CPU weight deserves a longer trial | Evaluation | 75 |
 | 21 | References | Evaluation | 30 |
 | 22 | Thank you | Team | 10 |
 
@@ -49,6 +51,11 @@ At merged revision 7852836 the observer demonstrated a cycle and ordinary lockin
 
 Use SHA-256 on the team review copies before presenting.
 
-- AIOS-GP1.pptx `f4710a7f02a29939a409419633a5176c7c002c97447d0b8baf4df300eb6ccb5e`
-- AIOS-GP1.pdf `04264a17ffad2182fc100ade4dc8b51e0a3bb4cbd581ece93cf53daba7c8038c`
 - Design.pdf `9920d31d60c279637b223fd7f51b93e3cbdd75c4446f3404a00a872748446e1c`
+
+## Workload review copies
+
+Open the updated cover and speaker notes on the presentation machine. The team still needs to confirm assignments.
+
+- AIOS-GP1-Workload.pptx `f29f7cf2378332112d7e9f17f1ead4f8c131b5542ed0496093f2adfc4dbb088c`
+- AIOS-GP1-Workload.pdf `7d2714a774e30e0d1b3677fbf515fe93b83d8ddbb50a298c78ed1a0f0160b8fa`

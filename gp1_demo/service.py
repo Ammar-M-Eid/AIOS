@@ -14,7 +14,7 @@ from .telemetry import capabilities
 
 
 def arguments():
-    parser = argparse.ArgumentParser(prog="python3 -m aios")
+    parser = argparse.ArgumentParser(prog="python3 -m gp1_demo.service")
     parser.add_argument(
         "command",
         choices=["doctor", "run", "collect", "watch", "serve", "verify", "export"],

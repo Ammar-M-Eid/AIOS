@@ -1,5 +1,17 @@
 # Architecture
 
+**RAM result under verified guest kernel reservation.** With guest CPU 1 reserved, median paired p95 fell 96.69% over all 90 responses. The competing worker retained at least 80% of its reference jobs in 9/9 pairs. Its worst result was 81.34%. The experiment passed the predeclared lab test. This condition enrolls the competing worker on a dedicated guest vCPU. Normal operation remains read-only.
+
+[Full study](../research/RAM_RESERVED_RESULTS.md) · [All job counts](../research/ram-window/reserved/summary.json) · [Two-page review](../research/ram-window/reserved/RAM-window.pdf)
+
+**Earlier scheduler studies.** With separate guest CPUs, full-window p95 fell in 9/9 pairs. The median paired reduction was 95.56%. The competing worker kept at least 80% of its reference job count in 8/9 pairs. Its lowest ratio was 77.97%. This profile failed the screen. Default scheduling reduced median paired p95 by 94.04% and retained at least 80% of peer work in 8/9 pairs. Its weakest pair retained 65.30%. Service operation stays read-only.
+
+[Two-page RAM comparison](../research/ram-window/peer/RAM-window.pdf) · [All nine guest CPU pairs](../research/RAM_PEER_RESULTS.md) · [Default scheduler](../research/RAM_WINDOW_RESULTS.md) · [Audit response](../documentation/gp1-final/REVIEW_RESPONSE.md)
+
+**Earlier matched comparison.** The fixed CPU weight reduced median paired p95 by 18.26% across three Ubuntu 26.10 boots. In a fourth boot the revised memory gate detected all three sustained slowdowns. Each lease raised full-window p95. Keep the service in observation mode. [Matched results](../research/MATCHED_RESULTS.md) and [reproducible evidence](../research/matched/README.md).
+
+**Earlier pilot.** [Ubuntu 26.10 contention study](../research/WORKLOAD_RESULTS.md) covers real CPU hashing, memory reclaim and direct I/O. Six unloaded and three loaded recovery checks passed. The policy gate stayed closed in all nine D trials.
+
 Ubuntu 26.10 is the project target. In an isolated VMware guest the Rust actuator changed and restored cpu.weight, memory.high and per-device io.weight. All six trials passed, including one watchdog fault per resource. The normal service stays read-only. AI integration is deferred. See [guest evidence](../documentation/gp1-final/VM_VALIDATION.md).
 
 ## Service release 23b6a4f
@@ -8,3 +20,11 @@ The live defense launcher runs separate collector, watchdog and HTTP processes. 
 
 
 The proposed flow separates collection, inference, decision/policy, guarded actuation, watchdog and read-only viewing. See [C4](../documentation/architecture/c4/README.md) and [behavior views](../documentation/architecture/uml-and-supporting-diagrams/README.md). Telemetry/decision and audit stores are separate [schemas](../documentation/data-model/README.md). The [read-only observer](../gp1_demo/README.md) combines procfs sampling, local SQLite stores, a health thread and a loopback dashboard. A Rust subprocess checks exclusive mutex wait cycles from a cooperating application. Model services and actuation are excluded.
+
+## Matched decision path
+
+The guest workload sends two foreground windows to [eligible](../gp1_demo/pressure_gate.py). Resource evidence and active deadline misses supply a Boolean. The lab selects the legacy, observe, fixed or revised arm and separately submits any lease through the collector socket path. Only the privileged fixture sets the fixed benchmark directly. A monitor can revoke the permit. The actuator checks the journal, reads back the setting and restores the prior value. Transcript validation recomputes eligibility and order offline. [Case definitions](../research/matched/README.md)
+
+## RAM evaluation window
+
+The [isolated guest builder](../tools/vmware/build_helper.py) adds the window marker. The [guest harness](../tools/vmware/study.py) launches identical observers, permit monitors and actors in both arms. Two windows feed eligible. A positive D history submits a proposal through the collector socket path. The [Rust profile](../actuator/src/main.rs) checks enrollment and exact control values before writing. A polling thread times permit withdrawal, readback and journal clearance during the F fault. [Protocol](../research/RAM_WINDOW_PLAN.md).

@@ -46,3 +46,54 @@ Total runs from observed application to observed restoration and journal clearan
 On 26 December 2026, the defense branch based on 7852836 passed 26 Python tests under an ordinary account on Ubuntu 26.04.1 WSL2. The two additional tests cover collector manifests and archive inspection. All three VM evidence checks passed separately. The observer collected four read-only samples at 0.5 second intervals. The two commands in section 2 reproduced 41 cycle frames out of 45 and 16 ordinary frames out of 20. Both verified the audit chain, expired stale evidence and withheld permission. The timings cover software execution only.
 
 The inventory reader previously expected entries and raised KeyError on the collector's trials array. The new schema 1 path matched six digests and checked CSV dimensions, monotonic order and label metadata. See DATA_EVIDENCE.md. The Ubuntu 26.10 test counts in section 5 belong to that guest build.
+
+## 7. Rollback during workload execution
+
+The 26 December 2026 study on a fresh Ubuntu 26.10 VMware live guest passed the 45-case workload suite. It also passed 29 Python tests and seven Rust actuator tests. These included malformed watchdog input. The six original cases repeated on the new image. For CPU, memory and I/O, restoration after recorded permit withdrawal took 25.5, 40.7 and 77.3 ms respectively. The harness polled approximately every 25 ms.
+
+Three extra audit faults occurred during active work. All three restored the prior setting and cleared the pending journal. Loaded recovery records establish final state. They supply no separate timing. An earlier boot completed the workload matrix and then failed the Python import check. Adding research/pressure.py to the launcher closed that packaging defect. See research/workload/guest.txt and research/WORKLOAD_RESULTS.md for details.
+
+
+The marker AIOS_LAB_PASS followed AIOS_STUDY_PASS on the qualified boot. The independent evidence checks compare the typed aggregate rows with their public transcript, verify shuffled order and deadline windows, reject invalid settings and recompute each matched effect. The 44-row pilot fails the completion check by design.
+
+## 8. Matched monitoring and pressure decision
+
+On 27 December 2026 three fresh Ubuntu 26.10 boots using 7f80c29 completed 135 cases. A fourth boot using f8e3b34 completed 15 memory cases. Each passed 31 Python tests and seven Rust actuator tests. The four boots produced 12 successful expiries, 12 watchdog restorations and ten loaded audit recoveries. Full state readback and an empty pending journal were required for lease completion. Three ordinary RAM leases also completed in the supplemental experiment.
+
+The old rule identified one of three positive observation histories on the fourth boot. The revised rule identified three. One solo memory alert preceded only four missed deadlines on the primary boots. The primary sample had 27 negative reference windows. Each of the three RAM leases increased full-window p95. The fixed CPU candidate met both study targets. See research/MATCHED_RESULTS.md.
+
+Twenty offline evidence tests passed. These include reordering checks, duplicate seeds, incorrect gate or setting, missing completion markers and failed restoration. Local WSL compatibility checks passed 31 Python, three Rust detector and seven Rust actuator tests. The read-only four-sample run completed. The guest transcripts under research/matched supply the target operating system evidence.
+
+## 9. RAM lease coverage and incomplete qualification
+
+The engineering boot under 2961c95 completed six ordinary checks and six memory measurements. The last loaded fault sampled recovery after the workload and exceeded its timing bound. The new harness under cca7cce observes restoration concurrently. The three scored Ubuntu 26.10 boots read 167772160 bytes at each admitted burst end. Each applied lease verified restoration to 67108864. A forced audit exception interrupted a loaded action on every boot. The total applied-to-restore observations ranged from 891.12 to 910.28 ms. The polling gaps after permit loss ranged from 25.38 to 28.22 ms.
+
+All nine comparisons lowered full-window p95. One background ratio fell to 65.30 percent. The peer-work criterion failed. The replay keeps the one abstention and the failed pilot available for audit. See research/RAM_WINDOW_RESULTS.md and research/ram-window.
+
+## 10. Separate scheduling condition
+
+Three fresh guest boots at 181e2da used identical worker placement in both arms. With separate guest CPUs, full-window p95 fell in 9/9 pairs. The median paired reduction was 95.56%. The competing worker kept at least 80% of its reference job count in 8/9 pairs. Its lowest ratio was 77.97%. This profile failed the screen. The total job counts conceal the adverse pair in guest 3 block 2. There the worker completed 4,859 jobs against 6,232. Keep the first series and the separate series independent in every summary.
+
+The six scored boots passed 18 ordinary control expiries and 18 sleeping watchdog faults. We observed 17 normal full-burst RAM leases and six loaded audit failures. The loaded faults restored in 888.34 to 997.99 ms after application. The polling gap from permit loss to restoration was 25.38 to 76.68 ms. Each scored VM passed 31 Python tests and eight Rust tests. The publication suite additionally asserts distinct seeds, retained abstentions, complete rows, failed timing rejection, matched scheduling, integer limits and no aggregation across scheduling conditions. Rebuild with tools.vmware.ram_window and run tools.vmware.test_ram_window. The two post-guest changes to the observer and dashboard are covered by the separate accuracy tests in REVIEW_RESPONSE.md.
+
+## 11. Independent review rerun
+
+The engineering revision passed 31 Linux tests and the additional five tools.test_defense_review checks in WSL under nobody. A fixture submitted the same invalid document for three windows. Each produced a specific LEAVE reason, no submit call and a chain-valid rejection event. A previously valid permit disappeared when audit verification failed. A second test forced SQLite failure while checking revocation and bounded diagnostics.
+
+Chrome with controlled local responses verified the offline, stopped and reconnect sequences across five tabs. The six boot evidence replay passed 26 checks including older workloads and injected inconsistencies. Read REVIEW_RESPONSE.md for exact scope and remaining team dependencies.
+
+## 12. Fixed peer floor in every block
+
+Actor and launch revision 2a60976 added a Linux CPU reservation to three individual guest starts. The work kept three observation-policy comparisons per guest with randomized order and no capped worker. The kernel reported that CPU 1 was excluded from load balancing and enrolled for full idle tick suppression on each boot. The workload checked each worker before and after every scored burst.
+
+With guest CPU 1 reserved, median paired p95 fell 96.69% over all 90 responses. The competing worker retained at least 80% of its reference jobs in 9/9 pairs. Its worst result was 81.34%. The experiment passed the predeclared lab test. The reserved guest profile cleared the fixed criteria on this host. In boot 1, block 3, the competing worker completed 6,990 of 8,593 baseline copies. At least 6,875 completions were needed.
+
+All nine loaded audit faults restored in 888.34 to 997.99 ms after observed application. The monitor observed permit loss to recovery in 0.21 to 76.68 ms. The 54 idle CPU, RAM and I/O expiry and watchdog cases restored their settings. The six-second RAM profile covered the complete request train for all admitted cases. Watchdog readback was verified independently of the response clock. This environment covers three guest restarts per profile on one physical host. The default system remains in read-only mode. Use research/RAM_RESERVED_RESULTS.md for the latest pair counts, journals and peer budget.
+
+The Rust socket restart test was added after the scored launchers were built. It passed under WSL in a nine-case actor test. Repeat that start path on the presentation appliance before issuing a new lab enrollment.
+
+## 13. Measured scheduling-domain reservation
+
+Revision 2a60976 enrolled three fresh live VM sessions, validated isolated and nohz_full on CPU 1 and verified worker identity and placement. With guest CPU 1 reserved, median paired p95 fell 96.69% over all 90 responses. The competing worker retained at least 80% of its reference jobs in 9/9 pairs. Its worst result was 81.34%. The experiment passed the predeclared lab test. In boot 1, block 3, the competing worker completed 6,990 of 8,593 baseline copies. At least 6,875 completions were needed. The admission rule triggered in 9/9 comparisons. The revised arm missed 235 of 810 deadlines compared with 777 in observation. The three loaded audit failures showed observed recovery in 914.06 to 915.83 ms after the foreground control changed. The three normalized placement series remain available separately. Epochs shared one host.
+
+From the repository run python3 -B -m unittest tools.vmware.test_ram_window. The offline VM evidence count increased to 28. Add five independent review regressions, 31 Linux cases, three Rust mutex tests and nine actuator tests for the current local checks. Every scored guest ran the earlier eight-case actuator bundle. A later directory lock test covers a leftover endpoint on a local filesystem. See actuator/src/endpoint.rs and REVIEW_RESPONSE.md.

@@ -48,22 +48,48 @@ def archive(entries):
     return data
 
 
-def build(src, output, rust_tests, release, stage):
+def build(src, output, rust_tests, release, stage, study=False, reclaim=False, ram_window=False, peer_lane=False, reserve_peer=False):
     if output.exists():
         raise FileExistsError(output)
     grub = stage / "boot/grub"
     shutil.copytree(src / "grub", grub)
     grub.chmod(0o755)
     (grub / "grub.cfg").unlink()
-    (grub / "grub.cfg").write_text("""set timeout=0
+    config = """set timeout=0
 menuentry "AIOS lab (no installation)" {
-    linux /kernel boot=casper nopersistent fsck.mode=skip systemd.unit=multi-user.target systemd.mask=ldconfig.service systemd.mask=serial-getty@ttyS0.service systemd.mask=cloud-init.target aios.smoke noprompt console=tty0 console=ttyS0,115200n8 ---
+    linux /kernel boot=casper nopersistent fsck.mode=skip systemd.unit=multi-user.target systemd.mask=ldconfig.service systemd.mask=serial-getty@ttyS0.service systemd.mask=cloud-init.target aios.smoke aios.study noprompt console=tty0 console=ttyS0,115200n8 ---
     initrd /initrd /lab.cpio
 }
-""")
+"""
+    if reclaim:
+        if not study:
+            raise ValueError("reclaim requires an explicit study")
+        config = config.replace(" aios.study ", " aios.study aios.reclaim ")
+    if ram_window:
+        if not reclaim:
+            raise ValueError("RAM window requires --study --reclaim")
+        config = config.replace(" aios.reclaim ", " aios.reclaim aios.ram_window ")
+    if peer_lane:
+        if not ram_window:
+            raise ValueError("peer lane requires --ram-window")
+        config = config.replace(" aios.ram_window ", " aios.ram_window aios.peer_lane ")
+    if reserve_peer:
+        if not peer_lane:
+            raise ValueError("guest reservation requires --peer-lane")
+        config = config.replace(
+            " aios.peer_lane ",
+            " aios.peer_lane aios.reserve_peer isolcpus=domain,managed_irq,1 "
+            "irqaffinity=0 nohz_full=1 rcu_nocbs=1 ",
+        )
+    if not study:
+        config = config.replace(" aios.study ", " ")
+    (grub / "grub.cfg").write_text(config)
     shutil.copyfile(src / "vmlinuz", stage / "kernel")
     shutil.copyfile(src / "initrd", stage / "initrd")
     payload = {"aios-lab": (0o40755, b"")}
+    # test_research imports the pressure helpers. Never package trial archives.
+    payload["aios-lab/research"] = (0o40755, b"")
+    payload["aios-lab/research/pressure.py"] = (0o100644, Path("research/pressure.py").read_bytes())
     for module in ("gp1_demo", "tests", "tools"):
         payload["aios-lab/" + module] = (0o40755, b"")
         for f in sorted(Path(module).iterdir()):
@@ -72,6 +98,7 @@ menuentry "AIOS lab (no installation)" {
             if f.suffix in (".py", ".json", ".html"):
                 payload["aios-lab/" + f.as_posix()] = (0o100644, f.read_bytes())
     payload["aios-lab/gp1_demo/deadlock"] = (0o100755, Path("gp1_demo/deadlock").read_bytes())
+    payload["aios-lab/study.py"] = (0o100644, Path("tools/vmware/study.py").read_bytes())
     payload["aios-lab/controls.py"] = (0o100644, Path("tools/vmware/controls.py").read_bytes())
     payload["aios-lab/smoke.sh"] = (
         0o100755,
@@ -91,7 +118,7 @@ FailureAction=poweroff-force
 [Service]
 Type=oneshot
 Delegate=cpu memory io
-TimeoutStartSec=180
+TimeoutStartSec=1200
 NoNewPrivileges=yes
 WorkingDirectory=/opt/aios
 ExecStart=/bin/sh /opt/aios/smoke.sh
@@ -142,6 +169,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     for name in ("extracted", "output", "rust_tests", "release"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--study", action="store_true", help="include bounded guest workloads")
+    parser.add_argument("--reclaim", action="store_true", help="separate memory-only working set challenge")
+    parser.add_argument("--ram-window", action="store_true", help="paired RAM leases only")
+    parser.add_argument("--peer-lane", action="store_true", help="separate worker vCPUs in both arms")
+    parser.add_argument("--reserve-peer", action="store_true", help="reserve guest CPU 1 for the matched peer")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as folder:
-        build(args.extracted, args.output, args.rust_tests, args.release, Path(folder))
+        build(args.extracted, args.output, args.rust_tests, args.release, Path(folder), args.study, args.reclaim, args.ram_window, args.peer_lane, args.reserve_peer)

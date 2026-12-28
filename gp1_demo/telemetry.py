@@ -130,7 +130,7 @@ def capabilities():
             "controllers",
         ),
         "psi": {
-            k: os.access(PROC / "pressure" / k, os.R_OK)
+            k: read(lambda: psi(PROC / "pressure" / k), q, "psi."+k) is not None
             for k in ("cpu", "memory", "io")
         },
         "kernel": os.uname().release,

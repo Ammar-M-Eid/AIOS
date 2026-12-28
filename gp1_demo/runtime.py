@@ -1,5 +1,6 @@
 """Collection, external proposal adapter and independent fail-closed watchdog."""
 
+import logging
 import os
 import socket
 import sqlite3
@@ -45,40 +46,62 @@ def features(sample):
     }
 
 
+class ProposalError(ValueError):
+    """Only fixed, public reason codes may be included in rejection evidence."""
+
+
+def read_proposal(path, prior):
+    if path is None:
+        return None, "disconnected"
+    try:
+        data = load_json(path)
+        return parse_proposal(data, prior, time.monotonic_ns()), "validated"
+    except FileNotFoundError:
+        return None, "missing"
+    except OSError:
+        return None, "unreadable"
+    except ProposalError as exc:
+        return None, str(exc)
+    except (ValueError, KeyError, TypeError, RecursionError):
+        return None, "malformed"
+
+
 def parse_proposal(data, prior, now):
     keys = {"version", "run", "mono_ns", "pid", "start_ticks", "resource", "value"}
-    if set(data) != keys or data["version"] != 1 or not prior:
-        raise ValueError("schema")
-    if (
-        data["run"] != prior["run"]
-        or data["mono_ns"] != prior["mono_ns"]
-        or not fresh(now, data["mono_ns"])
-    ):
-        raise ValueError("expired or unmatched window")
+    if not isinstance(data, dict) or set(data) != keys or data["version"] != 1:
+        raise ProposalError("malformed")
+    if type(data["run"]) is not str:
+        raise ProposalError("malformed")
     if any(
         type(data[k]) is not int
         for k in ("version", "pid", "start_ticks", "value", "mono_ns")
     ):
-        raise ValueError("integer required")
+        raise ProposalError("malformed")
+    if not prior:
+        raise ProposalError("no_history")
+    if not fresh(now, data["mono_ns"]):
+        raise ProposalError("stale")
+    if data["run"] != prior["run"] or data["mono_ns"] != prior["mono_ns"]:
+        raise ProposalError("window_mismatch")
     if not any(
         (p["pid"], p["start_ticks"]) == (data["pid"], data["start_ticks"])
         for p in prior["processes"]
     ):
-        raise ValueError("identity")
+        raise ProposalError("target_changed")
     if not isinstance(data["resource"], str) or data["resource"] not in SOFT_LIMITS:
-        raise ValueError("unsupported resource")
+        raise ProposalError("unsupported_resource")
     lo, hi = SOFT_LIMITS[data["resource"]]
     if not lo <= data["value"] <= hi:
-        raise ValueError("bounds")
+        raise ProposalError("out_of_bounds")
     return data
 
 
-def decide(sample, prior, proposal, active=False):
+def decide(sample, prior, proposal, active=False, reason="no proposal"):
     result = []
     for p in sample["processes"]:
         target = p["pid"], p["start_ticks"]
         decision = dict(
-            pid=target[0], start_ticks=target[1], outcome="LEAVE", reason="no proposal"
+            pid=target[0], start_ticks=target[1], outcome="LEAVE", reason=reason
         )
         if proposal and (proposal["pid"], proposal["start_ticks"]) == target:
             resource = proposal["resource"]
@@ -109,7 +132,7 @@ def decide(sample, prior, proposal, active=False):
 
 
 def watch_once(home, permit_dir=None):
-    permit = (permit_dir or home) / "permit"
+    permit = permit_dir / "permit" if permit_dir is not None else None
     frames = storage.window(home)
     now = time.monotonic_ns()
     status = "ready"
@@ -121,37 +144,51 @@ def watch_once(home, permit_dir=None):
         or not fresh(now, frames[0]["mono_ns"])
     ):
         status = "stale"
+    elif (phase := storage.collector_state(home, frames[0]["run"])) != "running":
+        status = "collector_" + phase
     previous = storage.heartbeat(home)
     if status != previous.get("state") and status != "audit_failure":
         storage.audit(home, "watchdog", state=status)
     state = dict(state=status, mono_ns=now, run=frames[0]["run"] if frames else None)
     storage.heartbeat(home, state)
-    if status == "ready" and permit_dir is not None:
-        atomic(permit, f"{state['run']} {now}\n", 0o640 if permit_dir else 0o600)
-    elif permit_dir is not None:
+    if status == "ready" and permit is not None:
+        atomic(permit, f"{state['run']} {now}\n", 0o640)
+    elif permit is not None:
         permit.unlink(missing_ok=True)
     return state
 
 
+def check_watchdog(home, permit_dir, last_warning):
+    try:
+        watch_once(home, permit_dir)
+    except (OSError, ValueError, RuntimeError, KeyError, sqlite3.Error) as exc:
+        if permit_dir is not None:
+            (permit_dir / "permit").unlink(missing_ok=True)
+        now = time.monotonic()
+        if last_warning is None or now - last_warning >= 30:
+            code = (
+                "storage"
+                if isinstance(exc, sqlite3.Error)
+                else "io"
+                if isinstance(exc, OSError)
+                else "invalid_state"
+            )
+            logging.warning("watchdog unavailable cause=%s", code)
+            return now
+    return last_warning
+
+
 def watchdog(home, permit_dir=None):
-    permit = (permit_dir or home) / "permit"
+    last_warning = None
     while True:
-        try:
-            watch_once(home, permit_dir)
-        except (OSError, ValueError, RuntimeError, KeyError, sqlite3.Error):
-            if permit_dir is not None:
-                permit.unlink(missing_ok=True)
+        last_warning = check_watchdog(home, permit_dir, last_warning)
         time.sleep(1)
 
 
-
 def monitor_health(home, stop):
+    last_warning = None
     while not stop.wait(0.5):
-        try:
-            watch_once(home)
-        except (OSError, ValueError, KeyError, RuntimeError, sqlite3.Error):
-            # A missing heartbeat expires independently in status().
-            continue
+        last_warning = check_watchdog(home, None, last_warning)
 
 
 def status(home):
@@ -161,8 +198,14 @@ def status(home):
     if not frames:
         return dict(state="starting", mode="OBSERVE_ONLY")
     f = frames[0]
-    if f["boot"] != BOOT.read_text().strip() or not fresh(now, f["mono_ns"]):
+    f["collector"] = storage.collector_state(home, f["run"])
+    f["sample_fresh"] = f["boot"] == BOOT.read_text().strip() and fresh(
+        now, f["mono_ns"]
+    )
+    if not f["sample_fresh"]:
         state = "stale"
+    elif f["collector"] != "running":
+        state = "collector_" + f["collector"]
     elif (
         not fresh(now, watch.get("mono_ns"), 3_000_000_000)
         or watch.get("run") != f["run"]
@@ -171,7 +214,7 @@ def status(home):
     else:
         state = watch["state"]
     if f["diagnostic"]["state"] != "disabled" and (
-        state == "stale" or not fresh(now, f["diagnostic"].get("mono_ns"))
+        state != "ready" or not fresh(now, f["diagnostic"].get("mono_ns"))
     ):
         f["diagnostic"] = {"state": "unknown", "reason": "no current evidence"}
     f["state"] = state
@@ -185,6 +228,7 @@ def submit(home, sock, frame, decision):
     now = time.monotonic_ns()
     if (
         watch.get("state") != "ready"
+        or storage.collector_state(home, frame["run"]) != "running"
         or watch["run"] != frame["run"]
         or not fresh(now, watch["mono_ns"], 3_000_000_000)
         or not storage.verify(home)
@@ -224,10 +268,25 @@ def submit(home, sock, frame, decision):
 def collect(args):
     home = args.home
     source = Collector(args.pid or [os.getpid()], args.limit)
-    storage.audit(home, "start", run=source.run, mode="OBSERVE_ONLY")
+    storage.set_collector(home, source.run, "running")
+    try:
+        storage.audit(home, "start", run=source.run, mode="OBSERVE_ONLY")
+        collect_frames(args, home, source)
+    except KeyboardInterrupt:
+        storage.set_collector(home, source.run, "stopped")
+        storage.audit(home, "stop", run=source.run)
+        raise
+    except Exception:
+        storage.set_collector(home, source.run, "failed")
+        raise
+    storage.set_collector(home, source.run, "stopped")
+    storage.audit(home, "stop", run=source.run)
+
+
+def collect_frames(args, home, source):
     prior = None
     previous = None
-    for _ in range(args.count or 2**62):
+    for index in range(args.count or 2**62):
         if any(not child.is_alive() for child in args.children):
             raise RuntimeError("A companion service exited")
         start = time.monotonic()
@@ -242,19 +301,30 @@ def collect(args):
             and fresh(time.monotonic_ns(), watch.get("mono_ns"), 3_000_000_000)
         )
         f["mode"] = "LAB" if mode else "OBSERVE_ONLY"
-        f["input"] = "disconnected"
-        proposed = None
-        if args.proposal:
-            try:
-                proposed = parse_proposal(
-                    load_json(args.proposal), prior, time.monotonic_ns()
-                )
-                f["input"] = "validated"
-            except (ValueError, KeyError, TypeError, OSError, RecursionError):
-                f["input"] = "unavailable_or_invalid"
-        f["decisions"] = decide(f, prior, proposed, bool(mode))
-        if proposed and not any(d["outcome"] != "LEAVE" for d in f["decisions"]):
-            f["input"] = "target_changed"
+        proposed, reason = read_proposal(args.proposal, prior)
+        if proposed and not any(
+            (p["pid"], p["start_ticks"]) == (proposed["pid"], proposed["start_ticks"])
+            for p in f["processes"]
+        ):
+            proposed, reason = None, "target_changed"
+        f["input_reason"] = reason
+        if reason in ("disconnected", "validated", "target_changed"):
+            f["input"] = reason
+        else:
+            f["input"] = "unavailable_or_invalid"
+        if reason not in ("disconnected", "validated"):
+            storage.audit(
+                home,
+                "proposal_rejected",
+                run=f["run"],
+                window_ns=f["mono_ns"],
+                prior_ns=prior["mono_ns"] if prior else None,
+                reason=reason,
+            )
+        inactive = {"disconnected": "no proposal", "validated": "different target"}
+        f["decisions"] = decide(
+            f, prior, proposed, bool(mode), inactive.get(reason, reason)
+        )
         for d in f["decisions"]:
             if d["outcome"] != "LEAVE":
                 storage.audit(home, "decision", run=f["run"], decision=d)
@@ -284,7 +354,6 @@ def collect(args):
         if args.export:
             atomic(home / "features.json", storage.encode(features(f)))
         prior = f
-        if args.count and _ + 1 >= args.count:
+        if args.count and index + 1 >= args.count:
             break
         time.sleep(max(0, args.interval - (time.monotonic() - start)))
-    storage.audit(home, "stop", run=source.run)

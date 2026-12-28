@@ -11,3 +11,7 @@ The [Graphify project](https://github.com/Graphify-Labs/graphify) supplies Pytho
 Example review question: how does an application snapshot reach the detector? The graph shows diagnose calling load_json and evaluate. Source inspection confirms evaluate invokes the Rust binary over stdin. Graphify identifies detect and its Rust tests separately. A cross-language call, shared database, URL route or timing guarantee must be checked against code and integration tests. Unresolved references, including external imports, carry file_type unresolved so every edge has two endpoints. Counts describe this index only.
 
 Run from the Git root after staging new public files. The freshness check uses tracked working file paths and LF-normalized contents of indexed types. It needs only Python. A fresh clone requires a rebuild. Review the diff and refresh before handoff.
+
+## Review routes
+
+Use parse_proposal, read_proposal and decide for rejection reasons. Trace watch_once, set_collector, status and the Rust lease_duration check separately. The paired scoreboard calls evaluate and compare. Protocol, pilot correction, requirements scope and defense records use literal Markdown links. The JSON graph stays local. A command-line usage or dashboard behavior needs direct verification outside Graphify.

@@ -1,5 +1,7 @@
 # Research and evidence index
 
+[Ubuntu 26.10 workload results](../../research/WORKLOAD_RESULTS.md) cover 45 guest cases. A fixed CPU setting merits replication. The gate abstained in all nine paired policy trials. All three resources recovered under load after an audit fault.
+
 [Current comparison and reproducible measurements](../../research/README.md) cover CPU and device pressure, mutex cycles and recovery.
 
 This folder records what the project has researched, measured, and reviewed. It distinguishes published sources and passive collection evidence from proposed architecture and unvalidated hypotheses.

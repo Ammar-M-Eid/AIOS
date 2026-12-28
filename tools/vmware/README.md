@@ -1,5 +1,15 @@
 # Reproduce the Ubuntu 26.10 control trials
 
+## Matched trial workflow for the current branch
+
+Use steps 1 to 5 below with the local Ubuntu 26.10 image. Append `--study` to step 1 and reuse that single launcher on three freshly created guests in sequence. Use a clean disk and unique serial file per guest. With the current study code expect AIOS_MATCHED, 45 AIOS_MATCH rows and AIOS_MATCH_PASS in each, followed by the two test summaries and final pass. Verify each run and preserve failures. For the separate memory check build a second launcher with `--study --reclaim` and a fourth fresh guest. Verify AIOS_RECLAIM_CHECK and 15 rows. Use the offline commands below in a checkout with Python 3.11 or newer.
+
+    python3 -B -m tools.vmware.matched FIRST_LOG SECOND_LOG THIRD_LOG
+    python3 -B -m tools.vmware.matched --reclaim FOURTH_LOG
+    python3 -B -m unittest tools.vmware.test_results tools.vmware.test_study tools.vmware.test_matched
+
+[Measurements and order](../../research/matched/README.md) cover both launcher builds. The old 30-request pilot instructions below apply to revision 89f9289. Use that revision in a separate clean checkout for historical replication.
+
 Use a new disposable x86-64 VMware Workstation guest. The launcher starts a privileged fixture and powers off automatically even on failure. Never attach an existing disk, network adapter, shared folder or physical device. Keep the serial log private. No installer or persistent Ubuntu root is needed.
 
 1. From a clean Linux checkout with Python 3.14, xorriso, Cargo, Rust and locked dependencies available, run `sh tools/vmware/build.sh /path/to/ubuntu-26.10-desktop-amd64.iso /new/lab/launcher.iso`. Use a local ISO. The script checks equality with the tested image by SHA-256. Verify publisher authenticity independently. Use LF shell scripts. This native build recipe is an alternative to the cached extraction and static musl binaries used for the recorded run.
@@ -8,6 +18,44 @@ Use a new disposable x86-64 VMware Workstation guest. The launcher starts a priv
 4. Check the guest version, kernel, AIOS_CONTROL_PASS, both test summaries and AIOS_LAB_PASS in a single fresh serial file. Run `python3 tools/vmware/results.py aios-serial.log`. Compare with [the recorded run](../../documentation/gp1-final/VM_VALIDATION.md). A missing marker, failed test or unreadable result requires investigation. Do not infer success from shutdown.
 5. Keep failed runs separate. Use a fresh folder and disk for another trial. If the guest hangs, stop only that disposable VM and discard its state. Never transplant its delegation or IOCost configuration to the host.
 
-Hosted CI runs `python3 -B -m unittest tools.vmware.test_results` to compare the sanitized serial excerpt with VM_RESULTS.json and reject malformed cases. It does not operate VMware.
+Hosted CI also runs the matched replay and pilot tests. The base suite runs `python3 -B -m unittest tools.vmware.test_results` to compare the sanitized serial excerpt with VM_RESULTS.json and reject malformed cases. It does not operate VMware.
 
 The input is an explicit, short-lived proposal against a sleeping process. The suite checks kernel state and restoration. Weight fairness, memory pressure relief, throughput and model inference require separate experiments.
+
+## Contended workload extension
+
+The two-argument build selects the six-control smoke suite. To reproduce the [workload pilot](../../research/WORKLOAD_PLAN.md), add `--study` after the output filename in step 1. Use an authorized offline disposable guest with the exact two-vCPU template. The scratch disk is the sole disk. The workload launcher checks its size before opening it read-only. CPU workers share the second virtual processor. The memory trial uses a 64 MiB starting memory.high to investigate relief under a constrained budget. The candidate raises it to 128 MiB. The I/O case uses direct reads. Each trial tears down its own cgroups.
+
+A study boot takes several minutes. Inspect the serial file for one control pass, one study pass, both test summaries and the final lab pass. Run `python -B -m tools.vmware.study_results SERIAL_PATH` from the repository root. Keep output private until it has passed schema and publication review. Keep the journal and logs of failed boots in the private lab folder. A powered-off guest by itself establishes no verdict. The independent report uses 45 aggregate rows from one completed boot. Compare the paired changes across blocks, including cases where the gate declined to act.
+
+
+## Guest suite provenance
+
+The completed workload study used the optional path at 89f9289 on 26 December 2026. Boot the local study image with the documented smoke and study flags only in this isolated guest. The test image contains the offline pressure script required by test_research.py. Use Python 3.14 in the guest. Run the evidence checks in the repository checkout, which has the guest records and offline tools.
+
+    python -B -m unittest tools.vmware.test_results tools.vmware.test_study
+    python -B -m tools.vmware.check_gate
+    python -B -m tools.vmware.study_chart
+
+The pressurized recovery arm is forced so the real actuator is exercised even when all comparison arms abstain. An audit fault occurs in a disposable database only. The loaded timer spans the work interval and can include restored service. The sleeping fixture supplies the six baseline readback intervals separately. See [measured outcomes](../../research/WORKLOAD_RESULTS.md).
+
+## Full-window memory validation
+
+From a clean checkout build with the same verified Ubuntu 26.10 ISO, adding `--study --reclaim --ram-window` to the basic command. The --ram-window mode needs both preceding flags. Inspect the resource, device and isolation conditions above. Never use an existing system disk. The new guest mode accepts three B/D blocks plus one final loaded fault. The six expiry and watchdog checks still run first. Include the 60-second pause after AIOS_RAM_WINDOW. Each launch must use a new scratch disk, VM configuration and serial file. Wait for automatic shutdown and validate completion before the next launch.
+
+Run the following offline after the three boots and compare paired output with [the protocol](../../research/RAM_WINDOW_PLAN.md). Preserve each complete or failed log privately. A complete window boot requires the version, six control records, three matched pairs, one loaded fault, 31 Python and eight Rust successes plus the final lab marker. Only the paired challenge uses the RAM-specific lease.
+
+    python3 -B -m tools.vmware.ram_window first.log second.log third.log
+    python3 -B -m unittest tools.vmware.test_ram_window
+
+B and D both run the ordinary monitoring services. D steps from 64 to 160 MiB only when the two pre-windows pass. Block zero F forces the same profile and corrupts a disposable audit entry. The recovery counter uses the first observed permit absence and the first joint observation of baseline and cleared journal. A zero or very short lag is possible when polling spans both events. Compare the total lease time against the two-second fault budget as well.
+
+### Optional peer enrollment
+
+Append `--peer-lane` after `--ram-window` for the separate follow-up. It applies equal placement to both arms in a two-vCPU guest. The foreground, monitor, collector and actuator use CPU 0. The busy copy loop uses CPU 1. Recheck both worker masks before and after the scored burst. Abort on any difference. Counts remain uncapped. Keep this launch separate from default guest scheduling. Use the additional `--peer-lane` argument to tools.vmware.ram_window for these transcripts. See [frozen constraints](../../research/RAM_WINDOW_PLAN.md).
+
+## Isolated guest scheduler comparison
+
+Use the placement qualification command and append `--reserve-peer` last. Its boot settings are transient. The Ubuntu kernel uses isolcpus=domain,managed_irq,1 irqaffinity=0 nohz_full=1 rcu_nocbs=1. Enroll only when both active kernel reports identify CPU 1 and both worker affinities match. These settings apply equally to B and D. They only change the disposable guest. Compare within that enrollment.
+
+Run `python3 -B -m tools.vmware.ram_window --peer-lane --reserve-peer` with the three public boot logs in launch order. A transcript for the first placement cannot substitute for verified domain separation. Keep the policy gate unchanged and preserve the 80 percent floor in each individual pair.

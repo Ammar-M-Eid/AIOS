@@ -2,7 +2,7 @@
 
 Draft for team review | CSE493 / AIE493 | 2026–2027
 
-This report describes the proposed AIOS Linux user-space resource optimizer and the evidence available on 26 December 2026. The service introduced in 23b6a4f runs a Linux collector, independent watchdog, dashboard and Rust mutex detector. The separate actuator passed six kernel control and rollback trials on Ubuntu 26.10. Models remain deferred. The team must confirm the approved GP1 scope and review this draft against the original course form before submission.
+This report describes the proposed AIOS Linux user-space resource optimizer and the evidence available on 27 December 2026. The service introduced in 23b6a4f runs a Linux collector, independent watchdog, dashboard and Rust mutex detector. The separate actuator passed six kernel control and rollback trials on Ubuntu 26.10. The demonstrated service consumes a versioned external proposal. The team reports local model work. This release covers the interface and keeps external inference disconnected. Real model compatibility remains unverified. The team must confirm the approved GP1 scope and review this draft against the original course form before submission.
 
 ## 1. Requirements listing and analysis
 
@@ -11,6 +11,16 @@ AIOS investigates whether resource-pressure signals and workload context can sup
 The requirement catalog and behavior specification contain the detailed functional and nonfunctional requirements. The collector must retain missing-data reasons, distinguish process instances and avoid collecting command lines or environment variables. The design separates observations, predictions, decisions and actions. The read-only dashboard cannot issue commands. The proposed control path requires independent resource checks, authorization, bounds, readback and recovery.
 
 Prioritize trustworthy collection and provenance before model comparisons. Treat unsupported controls as recommendation-only. CPU weight, memory high and device-specific I/O limits have different semantics. The resource-control scope defines the proposed boundaries [1–3].
+
+The following must-have requirements illustrate the acceptance method. Each case retains its earlier catalog status until the team approves the complete requirement.
+
+    ID       Need and rationale                 Verified check and boundary
+    1.1.4    Report missing PSI explicitly      Invalid and missing channels flagged
+             so absence cannot appear as zero.  Host demo refuses incomplete PSI.
+    2.2.1    Refuse invalid proposals           LEAVE and no actor submission
+             before changing a target.          for malformed input in the fixture.
+
+The external contract joins process ID with its start time. Each proposal needs the previous run and monotonic window, while the actor checks its own permit. The engineering audit record [16] maps the remaining acceptance gaps to tests.
 
 ## 2. Solution design and diagrams
 
@@ -22,11 +32,24 @@ Figure: documentation/architecture/c4/02_c4_container_architecture.png | Figure 
 
 The diagram describes the intended design. The running observer connects collection, storage, mutex analysis, health checks and a local dashboard. The Rust lab adapter implements a restricted control path, disconnected from normal service startup. A model cannot write kernel controls. Before any future action, the actuator must revalidate identity, freshness, ownership, controller availability and resource-specific authorization. A watchdog must handle failed readback and guarded recovery.
 
+Figure: documentation/gp1-final/AS_BUILT.png | Figure 3. Installed observer and independent isolated laboratory on the scored branch.
+
+The collector writes samples. The watchdog independently verifies the audit chain and writes its own heartbeat into the shared samples database. The loopback server opens query-only database connections and reads capabilities from Linux. The Linux collector writes its run phase separately. Only a current, authorized lab run can ask the actuator for a temporary setting. The external proposal path works with a test document, and integration with a trained model remains open.
+
 ## 3. Project planning
 
 The current Software Project Management Plan (SPMP.md) splits delivery into requirements, collection, diagnosis, operational safety and submission. Its release estimate is 4 to 8 person-days for review, guest qualification, regression checks, report reconciliation and rehearsal. This is a new planning range. The original 133 to 195 person-days [6] covered the whole product from inception.
 
 The critical sequence is confirmation of scope and guest access, a clean build, two live scenarios, evidence review, then submission five days before the confirmed defense. The safety reviewer may withhold controller qualification without blocking a read-only demonstration. Team availability, individual contribution records and the defense date still require confirmation.
+
+The following record uses committed milestones. The original schedule is a baseline. Delivery and integration are distinct checkpoints.
+
+    Baseline work            Dated artifact             Disposition
+    GP1-01 traceability      19 Nov   db1f886            Draft catalog and links
+    GP1-02 service design    24 Dec   23b6a4f            Observer reached a working build
+    GP2-01 optimization      27 Dec   181e2da            RAM qualification fell short
+
+The proposal interface was exercised with a controlled fixture. Model readiness, course decisions and an agreed schedule variance still require team records. The peer miss keeps the release in observation mode.
 
 ## 4. Implementation approach
 
@@ -36,17 +59,27 @@ The Linux service samples CPU activity, RAM, swap, reclaim and fault counters, d
 
 A cooperating application publishes a consistent graph of exclusive mutex waits. Each edge points from a waiting thread to the current lock owner. Rust follows ownership chains and reports closed paths. Invalid, stale or inconsistent evidence yields unknown. The method cannot see uninstrumented locks.
 
-Figure: documentation/gp1-final/LIVE.png | Figure 3. Live observation of two threads waiting on each other in a bounded application.
+Figure: documentation/gp1-final/LIVE.png | Figure 4. Live observation of two threads waiting on each other in a bounded application.
 
 In a 45-frame Linux session, 41 frames showed the same circular wait. In a separate 20-frame ordinary session, 16 showed no cycle and none reported a cycle. Both ended with unknown after publication stopped. Neither issued a control permit. These are repeated observations of two scenarios [7].
 
-The earlier suite passed 24 Python tests and nine Rust tests. The WSL rehearsal on the defense branch added two passing collector inventory tests [12]. Six Rust cases exercised the disconnected resource adapter through files and sockets, including refusal to restore a changed target. The adapter supports CPU weight, memory high and I/O weight. The VMware run verified CPU and device weights from 100 to 150 and back, plus a memory.high threshold from max to 128 MiB and back. The normal lease was two seconds. Each resource also recovered early after a deliberate audit failure triggered watchdog revocation. See VM_VALIDATION.pdf and VM_RESULTS.json. External interference and workload benefit remain open.
+The earlier suite passed 24 Python tests and nine Rust tests. The WSL rehearsal on the defense branch added two passing collector inventory tests [12]. Six Rust cases exercised the disconnected resource adapter through files and sockets, including refusal to restore a changed target. The adapter supports CPU weight, memory high and I/O weight. The VMware run verified CPU and device weights from 100 to 150 and back, plus a memory.high threshold from max to 128 MiB and back. The normal lease was two seconds. Each resource also recovered early after a deliberate audit failure triggered watchdog revocation. See VM_VALIDATION.pdf and VM_RESULTS.json. The follow-up workload experiment tested delay and useful work under contention [13]. Independent confirmation and competing-writer recovery remain open.
 
 One WSL run sampled the observer ten times over 9.718 seconds. It averaged 1.303% of one CPU and reached 27,896 KiB peak RSS [9]. This measurement excludes the browser, lock publisher and detector. The proposed overhead limits still require repeated paired trials on the intended guest.
 
 The Linux documentation warns that I/O wait ticks may decrease [10]. Rising idle ticks can mask the decrease. The collector now rejects the affected interval and resumes on the next valid pair. A regression test verifies both outcomes.
 
-We rechecked all six local trial hashes and CSV structures [12]. The CPU and I/O control and stall pairs contain 501 samples in four complete runs. Both memory runs were incomplete. We excluded their 66 samples. Each complete condition has only one run, so independent evaluation requires more captures. AI model integration and evaluation are deferred. Prior conversion checks [8] concern representation precision and storage. No project model accuracy, forecasting performance or workload improvement is claimed.
+We rechecked all six local trial hashes and CSV structures [12]. The CPU and I/O control and stall pairs contain 501 samples in four complete runs. Both memory runs were incomplete. We excluded their 66 samples. Each complete condition has only one run, so independent evaluation requires more captures. AI model integration and evaluation are deferred. Prior conversion checks [8] concern representation precision and storage. The measurements below concern system behavior only.
+
+We repeated the pilot [13] with matching monitoring on three fresh Ubuntu 26.10 boots. We scheduled 9,720 comparison responses. A fixed CPU weight of 150 reduced median paired p95 by 18.26 percent and retained at least 87.57 percent of competing work. Fixed RAM and I/O settings failed the joint target. The primary observation windows showed no sustained slowdown. In a separate boot with larger memory requests the revised rule detected three of three slowdowns. The earlier rule detected one. Three leases reduced early p95 and increased full-window p95. Ten loaded audit faults across the four boots recovered. We retain observation as the service default [14].
+
+The isolated Rust memory profile now checks the exact starting point of 64 MiB before applying a 160 MiB high boundary for a nominal six seconds. This covers the 4.5-second scheduled window. The default scheduler kept at least 80 percent of competing work in eight of nine pairs. We then enrolled the foreground and the competing worker on distinct virtual CPUs in both arms for a separate study [15].
+
+With separate guest CPUs, full-window 95th percentile latency fell in 9/9 pairs. The median paired reduction was 95.56 percent. The competing worker kept at least 80 percent of its reference job count in 8/9 pairs. Its lowest ratio was 77.97 percent. This profile failed the screen. In the weakest block the worker completed 4,859 jobs compared with 6,232. One peer loss disqualifies this setting for wider use. Loaded audit faults restored the original value and cleared the outstanding journal in all six scored boots.
+
+A third scheduling condition changed the guest launch to reduce competing scheduler and interrupt activity on virtual CPU 1 [17]. Both arms shared it. With guest CPU 1 reserved, median paired p95 fell 96.69 percent over all 90 responses. The competing worker retained at least 80 percent of its reference jobs in 9/9 pairs. Its worst result was 81.34 percent. The experiment passed the predeclared lab test. The admission rule triggered in 9/9 comparisons. The revised arm missed 235 of 810 deadlines compared with 777 in observation. In boot 1, block 3, the competing worker completed 6,990 of 8,593 baseline copies. At least 6,875 completions were needed. All nine loaded audit faults restored in 888.34 to 997.99 ms after observed application. The monitor observed permit loss to recovery in 0.21 to 76.68 ms. The 54 idle CPU, RAM and I/O expiry and watchdog cases restored their settings. Guest reservation needs a dedicated operator and matching hardware. This is an isolated feasibility test.
+
+An independent review identified confusing proposal outcomes and old browser details during disconnection. The runtime now records a bounded rejection reason for each affected decision window, displays collection termination separately from evidence age and removes obsolete mutex details after a failed refresh. The Linux tests and browser checks appear in the review record [16].
 
 ## 5. Adopted software ethics
 
@@ -55,6 +88,8 @@ Following the ACM Code of Ethics principles on harm, honesty and privacy [11], t
 Collecting full command lines could simplify diagnosis but expose secrets and personal information. The selected approach omits them and accepts reduced diagnostic detail. Unbounded automatic control could reduce response time but risks disrupting other workloads. The selected approach defaults to observation and requires independently reviewed controls, limits and recovery. Publish unsupported claims as open questions so reviewers can judge the evidence.
 
 Retain source attribution and check licenses before reusing third-party code, datasets and figures. Obtain permission for private data and course materials. Review applicable institutional privacy and research requirements with the supervisor. No approval or interview is claimed in this draft.
+
+The research log records bibliographic evidence. The new source and rights register [16] lists review status for lab recordings, third-party code, distribution media and course materials. Raw snapshots and private university files stay local.
 
 ## References
 
@@ -81,3 +116,13 @@ Retain source attribution and check licenses before reusing third-party code, da
 [11] ACM Code of Ethics, sections 1.2, 1.3 and 1.6, https://www.acm.org/code-of-ethics
 
 [12] AIOS collector inventory, DATA_EVIDENCE.md and tools/validate_inventory.py, 26 December 2026. Private archives retained locally.
+
+[13] AIOS Ubuntu 26.10 paired workload study, research/WORKLOAD_RESULTS.md and research/workload/results.json, 26 December 2026.
+
+[14] AIOS matched study and separate memory check, research/MATCHED_RESULTS.md and research/matched, 27 December 2026.
+
+[15] AIOS full-window RAM comparison, research/RAM_WINDOW_RESULTS.md and research/RAM_PEER_RESULTS.md. Reproduce from research/ram-window.
+
+[16] Review of revision 30e2cdb against the engineering branch, documentation/gp1-final/REVIEW_RESPONSE.md.
+
+[17] Final lab placement study, research/RAM_RESERVED_RESULTS.md, three starts and 1,620 scheduled responses, nine randomized comparisons and three loaded failures.

@@ -47,3 +47,51 @@ The staged verification completed successfully. The deployment unit expects a de
 The model handoff is file-based. With explicit --export, features.json is replaced atomically with the latest version, run, boot, monotonic time, UTC time, host, quality, processes and omitted count. A proposal must match the previous run and timestamp and contain only version, run, mono_ns, pid, start_ticks, resource and value. Inputs are bounded and expire. Normal run mode can only recommend. The separate lab collection path requires an explicit socket, proposal and one PID. No AI model is bundled.
 
 Review actuator/README.md before any isolated experiment. The Rust adapter accepts only a delegated lab group and a distinct policy identity. It supports cpu.weight, memory.high and device-specific io.weight. No io.max adapter is supplied. A two-second lease and ten-second cooldown do not eliminate crash risk. A pending journal blocks restart. Do not clear it until an authorized operator has verified identity, current values and recovery.
+
+## 6. Replaying the workload evidence
+
+Use research/workload/MEASUREMENTS.md and the offline checks in tools/vmware/README.md for the workload discussion. The study uses separate guest-only settings. The standard service remains in observation mode. The completed boot verified journal clearance and settings after injected audit faults on busy targets. A lost actor or an external writer still needs operator review.
+
+Study reproduction requires an explicit --study launcher build using tools/vmware/README.md. For an offline rehearsal open research/workload/paired.png. The live case uses a fresh guest and a disposable read-only scratch target. Do not apply these settings to the presentation host.
+
+## 7. Verify the longer comparisons offline
+
+From the checkout run the following commands. The replay validates the published measurements without a guest or elevated permissions.
+
+    python3 -B -m unittest tools.vmware.test_results tools.vmware.test_study tools.vmware.test_matched
+    python3 -B -m tools.vmware.matched --reclaim research/matched/reclaim.txt
+
+Open research/matched/pairs.png and research/MATCHED_RESULTS.md. The revised gate operates inside the disposable guest study. All three original two-second supplemental leases worsened full-window latency. Leave the service in observation mode and use the VM runbook only for approved isolated sessions.
+
+## 8. Run the RAM evidence check
+
+Run these offline from the repository in Python 3.11 or later.
+
+    python3 -B -m unittest tools.vmware.test_ram_window
+    python3 -B -m tools.vmware.ram_window research/ram-window/boot-1.txt research/ram-window/boot-2.txt research/ram-window/boot-3.txt
+
+Read research/RAM_WINDOW_RESULTS.md. Inspect all nine background ratios and the separate pilot. Require 167772160 at the end of every admitted D burst and 67108864 after expiry. The loaded F fault must show 67108864 at both checks. Compare the time from applied readback to recovery and the shorter polling interval after permit loss.
+
+Only the authorized isolated launcher selects the six-second RAM profile. Stop after a stale permit, identity change, unresolved journal or mismatched readback. Preserve the evidence. An operator must check ownership and current state before manual recovery after a crash.
+
+For the second scheduling condition change directory to research/ram-window/peer only when reading the records. From the root use the command below.
+
+    python3 -B -m tools.vmware.ram_window --peer-lane research/ram-window/peer/boot-1.txt research/ram-window/peer/boot-2.txt research/ram-window/peer/boot-3.txt
+
+The peer is continuously runnable on CPU 1. Only a trusted guest enrollment can start this paired lab. Both arms enrolled in this condition share the same CPU assignment. If a worker loses its placement, fail the run and investigate. Document each complete series independently.
+
+## 9. Defense checks after the observer review
+
+Run python3 -B -m gp1_demo.service doctor as an ordinary user. Check cpu, memory and io pressure channels, verify the shipped Rust binary is executable, then run the finite cycle and clean cases in sequence on a free loopback port. An unreachable system yields an offline projection and clears the inspection panel. A missing pressure file fails the demonstration preflight. A zero measurement is valid. A warmup counter needs another sample.
+
+Read the collector field and sample_fresh separately in /api/status. A finite collector records a clean stop. A failed companion records failure. Old samples become stale independently. A rejected proposal keeps the target at LEAVE and stores a reason with the local run and window. A watchdog storage error prevents permit refresh and emits a bounded diagnostic. Only the dedicated operator can investigate state after an uncertain restoration.
+
+## 10. Verify the enrolled processor case
+
+Actor and launch revision 2a60976 added a Linux CPU reservation to three individual guest starts. The work kept three observation-policy comparisons per guest with randomized order and no capped worker. The kernel reported that CPU 1 was excluded from load balancing and enrolled for full idle tick suppression on each boot. The workload checked each worker before and after every scored burst.
+
+With guest CPU 1 reserved, median paired p95 fell 96.69% over all 90 responses. The competing worker retained at least 80% of its reference jobs in 9/9 pairs. Its worst result was 81.34%. The experiment passed the predeclared lab test. The reserved guest profile cleared the fixed criteria on this host. In boot 1, block 3, the competing worker completed 6,990 of 8,593 baseline copies. At least 6,875 completions were needed.
+
+All nine loaded audit faults restored in 888.34 to 997.99 ms after observed application. The monitor observed permit loss to recovery in 0.21 to 76.68 ms. The 54 idle CPU, RAM and I/O expiry and watchdog cases restored their settings. The six-second RAM profile covered the complete request train for all admitted cases. Watchdog readback was verified independently of the response clock. This environment covers three guest restarts per profile on one physical host. The default system remains in read-only mode. Use research/RAM_RESERVED_RESULTS.md for the latest pair counts, journals and peer budget.
+
+The Rust socket restart test was added after the scored launchers were built. It passed under WSL in a nine-case actor test. Repeat that start path on the presentation appliance before issuing a new lab enrollment.

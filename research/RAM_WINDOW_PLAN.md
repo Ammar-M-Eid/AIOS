@@ -1,0 +1,31 @@
+# Full-window memory test on Ubuntu 26.10
+
+Use an isolated launch with no network, one fresh 512 MiB guest disk, 3 GiB and two virtual CPUs. Run the six original expiry and failure controls before the RAM cases. Keep the [memory challenge](RECLAIM_CHECK.md), 12 MiB request, 96 MiB competitor, pressure rule and 25 ms response deadline. The measurement unit is one randomized pair. A boot supplies three blocks, each with B (observation) and D (revised gate plus revised actuator profile). Both run the same services. Each has two prior windows of eight and 90 scheduled responses at 50 ms intervals. Work is counted on the competitor for the same scheduled duration. Include abstentions.
+
+Use a separate engineering boot for qualification, then three consecutive fresh boots on the same host. Keep all attempts, including failed controls, outliers and adverse pairs. Freeze a candidate before the three-boot check. Preserve the reference and separate results for any later revision.
+
+For each pair compute the 86th ordered response over all 90 arrivals, including backlog. Divide D p95 by B p95, subtract one and express as a percentage. Retain at least 80% of B peer jobs in **every** pair. Require the median paired change to be negative on each boot. Also evaluate the existing 10% improvement target overall. Report any individual losses. Three independent guest starts on one host supply limited evidence. Response latency starts at scheduled issue. Record time from decision to readiness separately.
+
+The candidate raises only the delegated foreground memory.high from 64 to 160 MiB. The previous 128 MiB provided exactly the file working set and resident reservation, leaving no room for additional buffers. A six-second ceiling allows time for 4.5 seconds of work plus normal overhead. Only a separately enrolled memory actuator may use this profile. It must still validate health, lease ownership, bounds, process identity and the previous value. Observe the setting at the end of the evaluation. Require restoration and journal clearance on every action. At the end of each boot force a lease and corrupt one guest audit row. Require permit loss and restoration in less than two seconds. Stop after a safety failure and preserve private logs.
+
+See the [launcher](../tools/vmware/README.md), [actuator](../actuator/README.md) and [prior window evidence](MATCHED_RESULTS.md). Keep service observation as the default.
+
+## Instrument correction before the validation series
+
+The [engineering run](ram-window/pilot.txt) on 2961c95 failed. The loaded audit check read the prior threshold and saw the pending journal disappear before it raised a timing error. It then compared elapsed time *after draining the burst* with a two-second recovery deadline. No usable latency bound follows from that row. The guest powered off without a final pass. Keep its six comparison cases separate. In block one the revised job count ratio was 1,575 / 3,938, or 40.0%. The other two ratios were 118.4% and 181.4%. A quiet period may reduce startup variation but cannot guarantee a peer rate.
+
+For all three validation boots, a polling thread now observes permit loss, restored memory.high and journal clearance while the 90 jobs run. The post-window audit also checks the monitor, owner journal and final readback. The harness waits a fixed 60 seconds after the six smoke trials before consuming the randomized order. It preserves every scored block. The gate, actor, settings, peer loop, acceptance rules, request volume and schedule stay fixed. Preserve exposure failures and negative outcomes.
+
+## Separate protected-peer profile
+
+In boot 2, block 1 the candidate retained 4,443 of 6,804 jobs, below the hard floor. Preserve all three launches in the scheduled series. Complete the separate placement design before the follow-up. Keep the identical response stream, actor, memory limits, gate, RAM competitor loop and matched monitoring. Use the same six guest controls, three paired blocks, 60-second settling interval and loaded rollback on each of three additional fresh boots. Keep every abstention and the same success conditions.
+
+In the follow-up only, enroll the two workers on distinct guest CPUs. Verify the foreground on CPU 0 and the competing worker on CPU 1 before and after the burst. Run observation, watchdog and actor on CPU 0 in both arms. Background work stays continuously backlogged with no rate cap. The treatment still modifies only memory.high. This establishes a separate deployment condition. Compare within the new pairs and report both series independently. Guest affinity does not reserve physical CPU time. OS activity and host scheduling may affect both lanes.
+
+## Final condition locked before launch
+
+The separate guest-CPU enrollment lost 22.03% of useful peer work in boot 3 block 2. Restricting the workers by affinity still leaves ordinary guest tasks and interrupt traffic eligible on the peer processor. For the final engineering comparison, reserve guest CPU 1 using Linux kernel scheduling-domain isolation, managed interrupt isolation, IRQ affinity toward CPU 0, full tick suppression and RCU callback offload. Verify isolated=1 and nohz_full=1 from live kernel files. Keep both arms in that boot configuration. Compare D against B within the same placement. Preserve the default scheduling and first placement series in full.
+
+Freeze three additional independent VM launches in order. Use the exact predeclared workload, 60 s wait, 90 arrivals, uncapped continuously busy competing loop, same matched monitors, randomization, expiry checks and loaded corruption. A kernel enrollment failure is an unscored infrastructure failure. Stop and inspect. Count all completed blocks including abstentions. Retain the 10% lower median change, a negative median on each boot and 80% peer work in every individual block. Stop after this series. Publish every outcome even if the minimum fails. Assigned guest CPUs are a lab prerequisite and leave the physical host scheduler in control.
+
+Source for virtual processor setup appears in the [Linux kernel parameter reference](https://docs.kernel.org/admin-guide/kernel-parameters.html). Guest scheduling-domain isolation lasts until shutdown. Only the dedicated guest launcher adds these parameters. No host boot configuration is changed.

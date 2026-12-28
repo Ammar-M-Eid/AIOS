@@ -1,10 +1,11 @@
 //! Single-target, short lab leases. No shell, dynamic filenames or process moves.
+mod endpoint;
 use std::fs::{self, OpenOptions};
 use std::io::{self, Read, Write};
 use std::os::fd::AsRawFd;
 use std::os::unix::{
     fs::{MetadataExt, PermissionsExt},
-    net::{UnixListener, UnixStream},
+    net::UnixStream,
 };
 use std::path::{Path, PathBuf};
 use std::thread;
@@ -259,7 +260,24 @@ impl Drop for LeaseMask {
     }
 }
 
+// Only the explicitly enrolled, fixed-size RAM fixture spans the 4.5 s burst.
+fn lease_duration(window: bool, target: &Target, prior: &str, value: u64) -> Result<Duration> {
+    if !window {
+        return Ok(Duration::from_secs(2));
+    }
+    check(
+        target.resource == "memory"
+            && target.min == 64 << 20
+            && target.max == 160 << 20
+            && value == target.max
+            && prior == (64_u64 << 20).to_string(),
+        "invalid RAM window profile",
+    )?;
+    Ok(Duration::from_secs(6))
+}
+
 fn lease(
+    window: bool,
     t: &Target,
     dir: &Path,
     stream: &mut UnixStream,
@@ -269,6 +287,7 @@ fn lease(
 ) -> Result<()> {
     let _mask = LeaseMask::enter()?;
     let prior = t.value()?;
+    let duration = lease_duration(window, t, &prior, value)?;
     let leased = value.to_string();
     check(prior != leased, "no change")?;
     let pending = dir.join("pending");
@@ -300,7 +319,7 @@ fn lease(
         record(dir, &format!("VERIFIED {entry}"))?;
         stream.write_all(b"VERIFIED\n")?;
         let start = Instant::now();
-        while start.elapsed() < Duration::from_secs(2) {
+        while start.elapsed() < duration {
             thread::sleep(Duration::from_millis(100));
             t.healthy(&run)?;
             t.identity()?;
@@ -321,7 +340,7 @@ fn lease(
 fn start() -> Result<()> {
     let a: Vec<_> = std::env::args().collect();
     check(
-        a.len() == 12 && a[1] == "--lab",
+        a.len() == 12 && matches!(a[1].as_str(), "--lab" | "--lab-ram-window"),
         "usage: --lab PRIVATE_DIR PERMIT POLICY_UID GROUP PID START_TICKS RESOURCE MIN MAX DEVICE",
     )?;
     let dir = PathBuf::from(&a[2]);
@@ -370,13 +389,7 @@ fn start() -> Result<()> {
         t.file()?.metadata()?.uid() == uid && t.uid != 0 && t.uid != uid,
         "require delegated file and distinct non-root policy UID",
     )?;
-    check(
-        !dir.join("pending").try_exists()?,
-        "unresolved lease requires operator review",
-    )?;
-    let path = dir.join("actuator.sock");
-    let listener = UnixListener::bind(&path)?;
-    fs::set_permissions(&path, fs::Permissions::from_mode(0o660))?;
+    let (_owner_lock, listener) = endpoint::bind(&dir, uid)?;
     let mut last = None;
     for socket in listener.incoming() {
         let mut stream = socket?;
@@ -398,7 +411,15 @@ fn start() -> Result<()> {
             check(text.len() <= 256, "request too long")?;
             let (run, stamp, value) = t.authorize(&text, uid)?;
             last = Some(Instant::now());
-            lease(&t, &dir, &mut stream, run, stamp, value)
+            lease(
+                a[1] == "--lab-ram-window",
+                &t,
+                &dir,
+                &mut stream,
+                run,
+                stamp,
+                value,
+            )
         })();
         if let Err(err) = result {
             let _ = stream.write_all(b"DENIED\n");

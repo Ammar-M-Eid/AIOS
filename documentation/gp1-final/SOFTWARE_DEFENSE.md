@@ -1,5 +1,17 @@
 # Software engineering defense
 
+**RAM result under verified guest kernel reservation.** With guest CPU 1 reserved, median paired p95 fell 96.69% over all 90 responses. The competing worker retained at least 80% of its reference jobs in 9/9 pairs. Its worst result was 81.34%. The experiment passed the predeclared lab test. This condition enrolls the competing worker on a dedicated guest vCPU. Normal operation remains read-only.
+
+[Full study](../../research/RAM_RESERVED_RESULTS.md) · [All job counts](../../research/ram-window/reserved/summary.json) · [Two-page review](../../research/ram-window/reserved/RAM-window.pdf)
+
+**Earlier scheduler studies.** With separate guest CPUs, full-window p95 fell in 9/9 pairs. The median paired reduction was 95.56%. The competing worker kept at least 80% of its reference job count in 8/9 pairs. Its lowest ratio was 77.97%. This profile failed the screen. Default scheduling reduced median paired p95 by 94.04% and retained at least 80% of peer work in 8/9 pairs. Its weakest pair retained 65.30%. Service operation stays read-only.
+
+[Two-page RAM comparison](../../research/ram-window/peer/RAM-window.pdf) · [All nine guest CPU pairs](../../research/RAM_PEER_RESULTS.md) · [Default scheduler](../../research/RAM_WINDOW_RESULTS.md) · [Audit response](../../documentation/gp1-final/REVIEW_RESPONSE.md)
+
+**Earlier matched comparison.** The fixed CPU weight reduced median paired p95 by 18.26% across three Ubuntu 26.10 boots. In a fourth boot the revised memory gate detected all three sustained slowdowns. Each lease raised full-window p95. Keep the service in observation mode. [Matched results](../../research/MATCHED_RESULTS.md) and [reproducible evidence](../../research/matched/README.md).
+
+**Earlier pilot.** [Ubuntu 26.10 workload results](../../research/WORKLOAD_RESULTS.md) cover 45 guest cases. A fixed CPU setting merits replication. The gate abstained in all nine paired policy trials. All three resources recovered under load after an audit fault.
+
 Open [the VM test record](VM_VALIDATION.md) alongside [the readings](VM_RESULTS.json). Trace one fault from audit mutation through permit removal to restoration. Explain why memory.high returns to max and why the I/O trial needs an explicit scratch-device weight.
 
 **What we can demonstrate.** On a single Linux guest we observe resource use, identify circular waits in an enrolled application and explain when the evidence expires. The system leaves scheduling and recovery to Linux and the application owner. Inference is disconnected.
@@ -62,3 +74,11 @@ Run the service launcher with the cycle enabled. During the recorded 45-frame se
 ## Review gates
 
 Use [engineering coverage](ENGINEERING.csv) for all 52 baseline requirements and the proposed mutex extension. Use [rubric evidence](RUBRIC_TRACEABILITY.csv) for the final discussion. The engineering segment cannot establish individual contribution, supervisor acceptance or a completion percentage. Confirm roles, record actual decisions and rehearsal time, and reconcile the four private university files before submission.
+
+## RAM defense
+
+The six scored boots passed 18 ordinary control expiries and 18 sleeping watchdog faults. We observed 17 normal full-burst RAM leases and six loaded audit failures. The loaded faults restored in 888.34 to 997.99 ms after application. The polling gap from permit loss to restoration was 25.38 to 76.68 ms. The 25 ms target was missed 376 times out of 810 under D and 792 out of 810 with observation. A lower tail cannot prove a deadline guarantee. See [guest results](../../research/RAM_PEER_RESULTS.md) and [default placement](../../research/RAM_WINDOW_RESULTS.md).
+
+## The release argument
+
+The worst retained peer ratio improved in successive experiments, from 65.30 through 77.97 to 81.34 percent. Only the reserved processor series qualified. Six baseline VM starts provide two failures and three newly reserved guest boots supply the placement-specific qualification. In boot 1, block 3, the competing worker completed 6,990 of 8,593 baseline copies. At least 6,875 completions were needed. Useful work is an uncapped count over 4.5 seconds. The foreground still missed 235 deadlines. Do not enable automatic controls on an arbitrary host.

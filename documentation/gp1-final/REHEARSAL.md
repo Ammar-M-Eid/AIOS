@@ -1,5 +1,9 @@
 # Defense storyboard and rehearsal
 
+With guest CPU 1 reserved, median paired p95 fell 96.69% over all 90 responses. The competing worker retained at least 80% of its reference jobs in 9/9 pairs. Its worst result was 81.34%. The experiment passed the predeclared lab test. [Reserved-CPU measurement](../../research/RAM_RESERVED_RESULTS.md) and [qualification rules](../../research/RAM_WINDOW_PLAN.md).
+
+**How can the memory fix work while the workload slows down?** The rule uses completed jobs and high events to flag an impending slowdown. In the fourth guest the new gate flagged three positive histories, including two that escaped the old rule. A short increase of memory.high lowered early p95, then the 90-response p95 rose each time. In one block the competing worker completed only 75.07% of its reference jobs. Use [the block table](../../research/MATCHED_RESULTS.md) to explain the release decision.
+
 Ubuntu 26.10 is the project target. In an isolated VMware guest the Rust actuator changed and restored cpu.weight, memory.high and per-device io.weight. All six trials passed, including one watchdog fault per resource. The normal service stays read-only. AI integration is deferred. See [guest evidence](VM_VALIDATION.md).
 
 ## Service release 23b6a4f
@@ -85,3 +89,17 @@ Record the actual date, participants, segment times, questions, feedback and ass
 | Date | Speakers | Actual talk / Q&A | Question or issue | Owner and due date |
 |---|---|---|---|---|
 | Pending | Pending | Pending | Pending | Pending |
+
+## Explaining the measured outcome
+
+Open research/workload/paired.png. Read the CPU change against the observed case and then against the unmonitored default. Explain the difference in the two comparisons. In the pressure-gated arm every eligible setting stayed at its initial value. The newly qualified actuator restored all three controls during forced audit failures under load. The I/O sign reversed across boots. Explain why this favors continued observation and why a trial with an external writer is still needed.
+
+## Explain the full RAM window
+
+**Why did the previous improvement disappear near the end?** The old limit covered about two seconds against 4.5 seconds of scheduled work. A larger and longer memory.high change reduced reclaim pressure in the guest. The two changes were tested together.
+
+**Why did the first candidate fail even after reducing full-window latency?** In the second guest, pair one, the competing worker completed 4,443 of 6,804 copies. This leaves 65.30%. The minimum in any one pair determines the protection check. Dividing 54,603 by 50,918 across all the jobs would hide this loss. Open the [paired rows](../../research/RAM_WINDOW_RESULTS.md).
+
+**What does the fault test measure?** The qualifying harness injects a bad audit entry, watches the permit disappear while the jobs run and checks both the original memory.high and the cleared journal. Compare that with an ordinary expiry on the same image. One pilot tried to time withdrawal only after the workload had already drained. Keep that failure separate.
+
+**What if the committee asks why separate processors still failed the peer budget?** A virtual processor runs when the host schedules it. Both workers still use the same memory system. Boot three, block two, shows foreground p95 falling from 1,306.002 ms to 101.678 ms while peer work fell to 77.97%. The absolute deadline and peer floor are separate. Open the [nine pairs](../../research/RAM_PEER_RESULTS.md) and [rollback times](VM_VALIDATION.md).

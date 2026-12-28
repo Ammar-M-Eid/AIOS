@@ -1,8 +1,20 @@
 # AIOS research and engineering review
 
-[Download the nine-page research report](AIOS-Research.pdf)
+**RAM result under verified guest kernel reservation.** With guest CPU 1 reserved, median paired p95 fell 96.69% over all 90 responses. The competing worker retained at least 80% of its reference jobs in 9/9 pairs. Its worst result was 81.34%. The experiment passed the predeclared lab test. This condition enrolls the competing worker on a dedicated guest vCPU. Normal operation remains read-only.
 
-**Keep the Rust cycle detector for enrolled locks. Use Linux pressure readings to explain resource contention. Require a measured application slowdown before recommending a resource change.** That last gate is a proposal for the next study. The daily service runs in observation mode.
+[Full study](../research/RAM_RESERVED_RESULTS.md) · [All job counts](../research/ram-window/reserved/summary.json) · [Two-page review](../research/ram-window/reserved/RAM-window.pdf)
+
+**Earlier scheduler studies.** With separate guest CPUs, full-window p95 fell in 9/9 pairs. The median paired reduction was 95.56%. The competing worker kept at least 80% of its reference job count in 8/9 pairs. Its lowest ratio was 77.97%. This profile failed the screen. Default scheduling reduced median paired p95 by 94.04% and retained at least 80% of peer work in 8/9 pairs. Its weakest pair retained 65.30%. Service operation stays read-only.
+
+[Two-page RAM comparison](../research/ram-window/peer/RAM-window.pdf) · [All nine guest CPU pairs](../research/RAM_PEER_RESULTS.md) · [Default scheduler](../research/RAM_WINDOW_RESULTS.md) · [Audit response](../documentation/gp1-final/REVIEW_RESPONSE.md)
+
+**Earlier matched comparison.** The fixed CPU weight reduced median paired p95 by 18.26% across three Ubuntu 26.10 boots. In a fourth boot the revised memory gate detected all three sustained slowdowns. Each lease raised full-window p95. Keep the service in observation mode. [Two-page PDF](matched/Ubuntu-26.10.pdf), [matched results](MATCHED_RESULTS.md) and [reproducible evidence](matched/README.md).
+
+**Earlier pilot.** [Ubuntu 26.10 workload results](WORKLOAD_RESULTS.md) cover 45 guest cases. A fixed CPU setting merits replication. The gate abstained in all nine paired policy trials. All three resources recovered under load after an audit fault.
+
+[Read the workload report](workload/Ubuntu-26.10.pdf) and [the earlier nine-page research review](AIOS-Research.pdf).
+
+**Keep the Rust cycle detector for enrolled locks. Use Linux pressure readings to explain resource contention. Require a measured application slowdown before recommending a resource change.** The guest tested the gate and exposed missed memory deadlines. See the workload study for its limitations. The daily service runs in observation mode.
 
 This review starts at [the defense revision](https://github.com/Ammar-M-Eid/AIOS/tree/1267e80). The experiments use archived trials, synthetic lock graphs and a read-only observer. Ubuntu 26.10 remains the deployment target. The timings for the detector and observer come from WSL2.
 
@@ -10,7 +22,7 @@ This review starts at [the defense revision](https://github.com/Ammar-M-Eid/AIOS
 |---|---|---|
 | Does the detector find the expected cycles? | Agreement with an independent graph library on 775 of 775 snapshots. | Keep the specialized implementation for one blocking wait per thread. |
 | Which sensor detects a stall? | Both CPU trials reached 100% busy. The two I/O runs already differed before load. | Use short and smoothed readings for diagnosis. A universal threshold would be premature. |
-| What did the VM control trials establish? | Six changes restored the original settings. The target slept. | Preserve rollback checks. Measure application latency and throughput separately. |
+| What happens to performance under load? | The fixed CPU weight cut paired p95 by 12.96% against observation. Higher memory.high raised p95 by 93.36%. | Retain observation. Repeat CPU with matched instrumentation. |
 | How expensive is observation? | Five fresh launches used a median of 1.114% of one CPU. | Measure the full service under the intended workload before setting an overhead budget. |
 
 ## Evidence

@@ -1,5 +1,17 @@
 # Which conclusions survive comparison with published work?
 
+**RAM result under verified guest kernel reservation.** With guest CPU 1 reserved, median paired p95 fell 96.69% over all 90 responses. The competing worker retained at least 80% of its reference jobs in 9/9 pairs. Its worst result was 81.34%. The experiment passed the predeclared lab test. This condition enrolls the competing worker on a dedicated guest vCPU. Normal operation remains read-only.
+
+[Full study](../research/RAM_RESERVED_RESULTS.md) · [All job counts](../research/ram-window/reserved/summary.json) · [Two-page review](../research/ram-window/reserved/RAM-window.pdf)
+
+**Earlier scheduler studies.** With separate guest CPUs, full-window p95 fell in 9/9 pairs. The median paired reduction was 95.56%. The competing worker kept at least 80% of its reference job count in 8/9 pairs. Its lowest ratio was 77.97%. This profile failed the screen. Default scheduling reduced median paired p95 by 94.04% and retained at least 80% of peer work in 8/9 pairs. Its weakest pair retained 65.30%. Service operation stays read-only.
+
+[Two-page RAM comparison](../research/ram-window/peer/RAM-window.pdf) · [All nine guest CPU pairs](../research/RAM_PEER_RESULTS.md) · [Default scheduler](../research/RAM_WINDOW_RESULTS.md) · [Audit response](../documentation/gp1-final/REVIEW_RESPONSE.md)
+
+**Earlier matched comparison.** The fixed CPU weight reduced median paired p95 by 18.26% across three Ubuntu 26.10 boots. In a fourth boot the revised memory gate detected all three sustained slowdowns. Each lease raised full-window p95. Keep the service in observation mode. [Matched results](MATCHED_RESULTS.md) and [reproducible evidence](matched/README.md).
+
+**Earlier pilot.** [Ubuntu 26.10 workload results](WORKLOAD_RESULTS.md) cover 45 guest cases. A fixed CPU setting merits replication. The gate abstained in all nine paired policy trials. All three resources recovered under load after an audit fault.
+
 The strongest result is cycle membership on a restricted graph. The weakest assumption is that a busy resource identifies a blocked application. All comparisons below refer to the [source register](SOURCES.md).
 
 ## 1. Pressure during CPU and I/O trials
@@ -54,3 +66,11 @@ The [Ubuntu 26.10 measurements](../documentation/gp1-final/VM_RESULTS.json) reco
 ## 4. Observer cost
 
 The [earlier observation](../documentation/gp1-final/MEASUREMENT.json) used 1.303% of one logical CPU. Five [fresh launches](observer.json) measured 1.428%, 1.138%, 1.114%, 1.094% and 1.045%. Each launch took ten samples. Peak RSS ranged from 27,860 to 28,148 KiB. The first run cost the most. Launch order, background activity and caching were uncontrolled. A speedup claim requires an interleaved comparison with the old build. This observer-only number excludes the lock publisher, dashboard browser and a foreground workload. Compare it with the [next experiment](PROTOCOL.md) before making any claim about whole-service overhead.
+
+## Matched follow-up
+
+In the [three-boot experiment](MATCHED_RESULTS.md), PSI alone at the old threshold would have triggered on 18 quiet CPU and I/O observation windows. Requiring active job misses eliminated those alerts. The separate reclaim experiment found three sustained slowdowns even with low PSI in two cases. The latency constraint in Heracles and the monitoring distinction in SRE chapter 6 motivate measuring both application progress and competing work. Our 75.07% minimum memory peer count failed the lab floor. Those studies supply design principles. Hardware, jobs and objectives differ, so their published effects cannot serve as paired baselines here. [Sources 1, 6, 8 and 11](SOURCES.md)
+
+## Why measure the peer on every RAM comparison?
+
+[The full-window test](RAM_WINDOW_RESULTS.md) reports 4,443 background copies in one D window against 6,804 under observation. The foreground latency result would have hidden that loss in competing work. Heracles places constraints on a latency-sensitive service while accounting for other useful work. Our fixture measures the latency tail and the count of completed jobs separately. The test uses one guest, one bounded foreground and one continuous job per arm. It has no common throughput unit with a production cluster. See [the literature register](SOURCES.md) and [the scheduling follow-up](RAM_PEER_RESULTS.md).

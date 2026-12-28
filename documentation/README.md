@@ -1,5 +1,7 @@
 # AIOS project documentation
 
+[Ubuntu 26.10 contention study](../research/WORKLOAD_RESULTS.md) covers real CPU hashing, memory reclaim and direct I/O. Six unloaded and three loaded recovery checks passed. The policy gate stayed closed in all nine D trials.
+
 Use [the current engineering package](gp1-final/READINESS.md) for the Ubuntu 26.10 release. Earlier plans, passive captures and the November midterm slides are historical. Keep the original university templates private.
 
 This folder is the curated software-engineering documentation set for the AIOS graduation project. It was reviewed against the project workspace on **19 November 2026**. It contains the current deliverables and diagram sources/exports; superseded presentations, temporary QA renders, course source files, and the large working-directory ZIP archives are intentionally omitted.

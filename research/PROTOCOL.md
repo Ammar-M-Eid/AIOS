@@ -1,8 +1,20 @@
 # Next comparison on the Ubuntu 26.10 guest
 
+**RAM result under verified guest kernel reservation.** With guest CPU 1 reserved, median paired p95 fell 96.69% over all 90 responses. The competing worker retained at least 80% of its reference jobs in 9/9 pairs. Its worst result was 81.34%. The experiment passed the predeclared lab test. This condition enrolls the competing worker on a dedicated guest vCPU. Normal operation remains read-only.
+
+[Full study](../research/RAM_RESERVED_RESULTS.md) · [All job counts](../research/ram-window/reserved/summary.json) · [Two-page review](../research/ram-window/reserved/RAM-window.pdf)
+
+**Earlier scheduler studies.** With separate guest CPUs, full-window p95 fell in 9/9 pairs. The median paired reduction was 95.56%. The competing worker kept at least 80% of its reference job count in 8/9 pairs. Its lowest ratio was 77.97%. This profile failed the screen. Default scheduling reduced median paired p95 by 94.04% and retained at least 80% of peer work in 8/9 pairs. Its weakest pair retained 65.30%. Service operation stays read-only.
+
+[Two-page RAM comparison](../research/ram-window/peer/RAM-window.pdf) · [All nine guest CPU pairs](../research/RAM_PEER_RESULTS.md) · [Default scheduler](../research/RAM_WINDOW_RESULTS.md) · [Audit response](../documentation/gp1-final/REVIEW_RESPONSE.md)
+
+**Earlier matched comparison.** The fixed CPU weight reduced median paired p95 by 18.26% across three Ubuntu 26.10 boots. In a fourth boot the revised memory gate detected all three sustained slowdowns. Each lease raised full-window p95. Keep the service in observation mode. [Matched results](MATCHED_RESULTS.md) and [reproducible evidence](matched/README.md).
+
+**Earlier pilot.** [Ubuntu 26.10 workload results](WORKLOAD_RESULTS.md) cover 45 guest cases. A fixed CPU setting merits replication. The gate abstained in all nine paired policy trials. All three resources recovered under load after an audit fault.
+
 ## Decision to test
 
-Can a simple observer identify sustained loss of useful work at a lower false-alarm rate than a utilization threshold? Can a separately approved actuator improve foreground latency while keeping background work within budget? These are separate experiments. The second depends on a safe first stage. Both are proposals. The archived results in [the pilot](COMPARISON.md) supply no additional independent runs.
+Can a simple observer identify sustained loss of useful work at a lower false-alarm rate than a utilization threshold? Can a separately approved actuator improve foreground latency while keeping background work within budget? These are separate experiments. The second depends on a safe first stage. The initial workload pilot is documented above. The longer independent confirmation remains proposed. The archived results in [the pilot](COMPARISON.md) supply no additional independent runs.
 
 ## Stage A. Observation and labeling
 
@@ -14,7 +26,7 @@ Can a simple observer identify sustained loss of useful work at a lower false-al
 
 ## Stage B. Only in a separately authorized isolated guest
 
-Use the [VM runbook](../tools/vmware/README.md) as the boundary. The current fixture sleeps and requires a separately reviewed workload harness. Never run workload or fault injection on the development host.
+Use the [VM runbook](../tools/vmware/README.md) as the boundary. The new study enables busy workers separately from the sleeping control suite. Use the approved fixture boundary for any later replication. Never run workload or fault injection on the development host.
 
 | Arm | Configuration | Effect estimated |
 |---|---|---|

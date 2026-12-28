@@ -1,0 +1,80 @@
+{
+  "cpu": {
+    "busy": {
+      "tp": 0,
+      "fp": 0,
+      "tn": 6,
+      "fn": 0
+    },
+    "pressure": {
+      "tp": 0,
+      "fp": 6,
+      "tn": 0,
+      "fn": 0
+    },
+    "progress": {
+      "tp": 0,
+      "fp": 0,
+      "tn": 6,
+      "fn": 0
+    },
+    "combined": {
+      "tp": 0,
+      "fp": 0,
+      "tn": 6,
+      "fn": 0
+    }
+  },
+  "memory": {
+    "busy": {
+      "tp": 0,
+      "fp": 0,
+      "tn": 4,
+      "fn": 2
+    },
+    "pressure": {
+      "tp": 0,
+      "fp": 0,
+      "tn": 4,
+      "fn": 2
+    },
+    "progress": {
+      "tp": 0,
+      "fp": 1,
+      "tn": 3,
+      "fn": 2
+    },
+    "combined": {
+      "tp": 0,
+      "fp": 0,
+      "tn": 4,
+      "fn": 2
+    }
+  },
+  "io": {
+    "busy": {
+      "tp": 0,
+      "fp": 0,
+      "tn": 6,
+      "fn": 0
+    },
+    "pressure": {
+      "tp": 0,
+      "fp": 6,
+      "tn": 0,
+      "fn": 0
+    },
+    "progress": {
+      "tp": 0,
+      "fp": 0,
+      "tn": 6,
+      "fn": 0
+    },
+    "combined": {
+      "tp": 0,
+      "fp": 0,
+      "tn": 6,
+      "fn": 0
+    }
+  }
+}
