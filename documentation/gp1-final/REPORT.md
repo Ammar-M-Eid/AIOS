@@ -85,6 +85,14 @@ A follow-up tested a worker that reuses a bounded mapping during an admitted lea
 
 All 18 CPU, memory and disk expiry and audit tests restored their original settings and cleared their journals. Three loaded RAM audit failures restored memory.high in 916.72 to 1019.09 ms from observed application. The observed permit-loss interval to restoration was 25.48 to 101.25 ms. Each guest also passed all nine actuator tests. The benefit depends on worker participation and guest processor enrollment.
 
+The next RAM experiment examined the two earlier exceptions [19]. The original block 2.1 already had an active lease. Its 47 misses occurred with zero high events in the scored interval. Policy declined 2.3 after a single active miss. That case accounted for 61. The new gate accepts those prior inputs, with fresh authorization required on each guest. Elapsed and thread clocks now expose gaps between execution and response time.
+
+The first candidate missed 87/810. Its weakest pair completed 3,879 jobs against 7,886 in observation and 8,361 with the previous controller. It failed the 80% test. The next candidate missed 174/810 with all peer floors intact. The two failed series have separate scores.
+
+Both eight-request histories must record memory stalls and increments in the high counter. A single active miss now qualifies in the lab when both histories also reach 20 ms p95. A verified lease enables the foreground to use two 4 MiB work areas. One helper hashes the second of three 4 MiB reads. The peer writes the same data into a fixed-size view and verifies the 96 MiB destination after timing. The revised worker T missed 25 of 810 deadlines, a 79.2% reduction from the previous 120. In the new series, the earlier worker R missed 226 and observation B missed 761. T kept at least 80 percent of background work in 9/9 blocks against B and 9/9 against R. The minima were 128.09 percent and 124.12 percent. The predeclared comparison passed.
+
+T admitted 9/9 windows. All nine T histories also qualified under the prior gate. The worst block was 3.1 with 6 misses. The median of nine full-burst p95 values was 15.033 ms for T and 23.789 ms for R. Across nine fresh Ubuntu 26.10 launches, all 54 CPU, RAM and disk checks and nine loaded RAM faults restored their controls. The longest loaded rollback was 1023.21 ms from application. Each guest passed 31 Python and nine Rust actuator tests. The fresh second guest recorded four and two misses in blocks 1 and 3. In guest 3, p95 still exceeded 25 ms in two bursts. One enrolled foreground helper shares guest CPU 1 with a cooperating background worker. This finding covers the cooperating lab workload under guest CPU reservation on one host. The ordinary service remains observation-only.
+
 ## 5. Adopted software ethics
 
 Following the ACM Code of Ethics principles on harm, honesty and privacy [11], the design favors data minimization, informed host-owner authorization, safety and transparent reporting. The demonstration uses an opt-in application, aliases lock identities and deletes temporary records on exit. The underlying collector can read process identifiers; restrict raw outputs and retention to the approved environment. Do not publish identifiable telemetry.
@@ -132,3 +140,5 @@ The research log records bibliographic evidence. The new source and rights regis
 [17] Final lab placement study, research/RAM_RESERVED_RESULTS.md, three starts and 1,620 scheduled responses, nine randomized comparisons and three loaded failures.
 
 [18] RAM deadline comparison, research/RAM_DEADLINES.md, research/ram-window/deadline and tools/vmware/deadlines.py, 27 December 2026.
+
+[19] Reserved RAM service and peer trial, research/RAM_TAIL.md and tools/vmware/tail.py. The three launch profiles and scores appear under research/ram-window/tail, research/ram-window/direct and research/ram-window/split.

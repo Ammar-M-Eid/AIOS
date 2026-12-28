@@ -19,3 +19,7 @@ Use parse_proposal, read_proposal and decide for rejection reasons. Trace watch_
 ## Deadline review route
 
 [Guest worker](../tools/vmware/study.py) calls the pressure rule before requesting a lease. [Replay](../tools/vmware/deadlines.py) reads the three transcripts, calls the matched validator, and computes the per-block floor in compare. Follow [the study](../research/RAM_DEADLINES.md) to the recorded counts and [regression checks](../tools/vmware/test_deadlines.py).
+
+## Regression investigation
+
+Trace [policy history](../gp1_demo/pressure_gate.py) to [request samples](../tools/vmware/study.py), [accuracy checks](../tools/vmware/matched.py), [counting](../tools/vmware/tail.py) and [corruption tests](../tools/vmware/test_tail.py). The controller can propose a bounded lease. The kernel, Rust actor and observer journal supply separate evidence. [The comparison](../research/RAM_TAIL.md) links every fresh guest. Verify dynamic results through the CLI.

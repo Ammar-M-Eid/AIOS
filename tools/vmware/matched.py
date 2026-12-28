@@ -17,14 +17,14 @@ ARMS = "ABCD"
 HOME = Path(__file__).resolve().parents[2] / "research" / "matched"
 
 
-def order(seed, *, reclaim=False, ram_window=False, deadlines=False):
+def order(seed, *, reclaim=False, ram_window=False, deadlines=False, tail=False):
     if type(seed) is not int or not 0 <= seed < 2**31:
         raise ValueError("bad experiment seed")
     rng = random.Random(seed)
     sequence = rng.sample(list(RESOURCES), 3)
     if ram_window:
         for block in range(1, 4):
-            for arm in (rng.sample("BDR", 3) if deadlines else rng.sample("BD", 2)):
+            for arm in (rng.sample("BRT" if tail else "BDR", 3) if deadlines else rng.sample("BD", 2)):
                 yield "memory", block, arm
         yield "memory", 0, "F"
         return
@@ -79,6 +79,63 @@ def check_window(w, n, solo):
                 raise ValueError("incompatible percentile")
 
 
+def check_copies(win, direct):
+    view = win.pop("peer_view", None)
+    copied = win.pop("copied_bytes", None)
+    verified = win.pop("verified_bytes", None)
+    jobs = win.get("jobs")
+    if (any(type(v) is not int for v in (jobs, view, copied, verified))
+            or view != int(direct) or jobs < 24 or verified != 96 * 2**20
+            or copied != jobs * 4 * 2**20):
+        raise ValueError("inconsistent background work")
+
+
+def check_samples(win, expected):
+    """Verify every arrival from the guest monotonic clock before aggregating."""
+    mode = win.pop("workspace", None)
+    if type(mode) is not int or mode != expected:
+        raise ValueError("incorrect scratch profile")
+    timing = win.pop("timing_ns", None)
+    thread = win.pop("thread_ns", None)
+    if (type(timing) is not list or type(thread) is not list
+            or len(timing) != 90 or len(thread) != 90):
+        raise ValueError("incomplete request samples")
+    previous = 0
+    elapsed = []
+    start_lags = []
+    active_count = 0
+    for i, (sample, cpu) in enumerate(zip(timing, thread)):
+        if (type(sample) is not list or len(sample) != 3
+                or any(type(v) is not int for v in sample)
+                or type(cpu) is not int or cpu <= 0):
+            raise ValueError("bad time sample")
+        issue, finish, active = sample
+        release = i * 50_000_000
+        if (issue < max(previous, release) or not 0 < active <= finish - issue
+                or cpu > active + 1_000_000):
+            raise ValueError("invalid request clocks")
+        previous = finish
+        elapsed.append(finish - release)
+        start_lags.append(issue - release)
+        active_count += active > 25_000_000
+    first = win.pop("first_missed", None)
+    if type(first) is not int or first != sum(v > 25_000_000 for v in elapsed[:30]):
+        raise ValueError("wrong first-window count")
+    ordered = sorted(elapsed)
+    derived = dict(
+        active_misses=active_count,
+        missed=sum(v > 25_000_000 for v in elapsed),
+        late=sum(v > 100_000_000 for v in elapsed),
+        p50=round(ordered[44] / 1e6, 3),
+        p95=round(ordered[85] / 1e6, 3),
+        early_p95=round(sorted(elapsed[:30])[28] / 1e6, 3),
+        queue_ms=round(max(start_lags) / 1e6, 3),
+        drained_ms=round(max(0, previous - 4_500_000_000) / 1e6, 3),
+    )
+    if any(win.get(key) != value for key, value in derived.items()):
+        raise ValueError("scored timings disagree")
+
+
 def matrix_size(reclaim, ram_window, deadlines):
     if ram_window:
         return 10 if deadlines else 7
@@ -86,8 +143,14 @@ def matrix_size(reclaim, ram_window, deadlines):
 
 
 def validate(
-    seed, trials, *, reclaim=False, ram_window=False, peer_lane=False, deadlines=False
+    seed, trials, *, reclaim=False, ram_window=False, peer_lane=False, deadlines=False, tail=False, direct_peer=False, split_checks=False
 ):
+    if split_checks and not direct_peer:
+        raise ValueError("split treatment needs direct peer")
+    if direct_peer and not tail:
+        raise ValueError("peer views require tail timing")
+    if tail and not deadlines:
+        raise ValueError("tail study requires burst evidence")
     if deadlines and not peer_lane:
         raise ValueError("deadlines require peer placement")
     digest = None
@@ -96,7 +159,7 @@ def validate(
     if not isinstance(trials, list) or len(trials) != matrix_size(reclaim, ram_window, deadlines):
         raise ValueError("unexpected matrix size")
     for r, (kind, block, arm) in zip(
-        trials, order(seed, reclaim=reclaim, ram_window=ram_window, deadlines=deadlines)
+        trials, order(seed, reclaim=reclaim, ram_window=ram_window, deadlines=deadlines, tail=tail)
     ):
         keys = {
             "resource",
@@ -157,8 +220,23 @@ def validate(
                 win = win.copy()
                 proof = win.pop("checksum", None)
                 maps = win.pop("mappings", None)
-                uses_buffer = arm in ("R", "F") and r["applied"]
-                if type(maps) is not int or maps != (1 if uses_buffer else 270):
+                uses_buffer = arm in ("R", "T", "F") and r["applied"]
+                if tail:
+                    mode = 1 if direct_peer or arm == "R" else 2
+                    split = split_checks and uses_buffer and arm in ("T", "F")
+                    if split_checks:
+                        sibling = win.pop("sibling_ns", None)
+                        if (type(sibling) is not list or len(sibling) != (90 if split else 0)
+                                or any(type(c) is not int or c <= 0 for c in sibling)):
+                            raise ValueError("unverified helper accounting")
+                        mode = 4 if split else mode
+                    check_samples(win, mode if uses_buffer else 0)
+                    if direct_peer:
+                        check_copies(win, arm in ("T", "F"))
+                expected_maps = 1 if uses_buffer else 270
+                if tail and split:
+                    expected_maps = 2
+                if type(maps) is not int or maps != expected_maps:
                     raise ValueError("wrong mapping count")
                 if not isinstance(proof, str) or not re.fullmatch("[0-9a-f]{64}", proof):
                     raise ValueError("missing workload digest")
@@ -167,8 +245,8 @@ def validate(
                 digest = proof
             check_window(win, count, arm == "solo")
         old = all(x["missed"] >= 2 and x["psi"] >= 1 for x in r["pre"])
-        rule = eligible(kind, r["pre"])
-        changed = arm in ("C", "F") or (arm in ("D", "R") and rule) or (arm == "A" and old)
+        rule = eligible(kind, r["pre"], near_budget=tail and arm == "T")
+        changed = arm in ("C", "F") or (arm in ("D", "R", "T") and rule) or (arm == "A" and old)
         before, after = (
             ("67108864", "167772160" if ram_window else "134217728")
             if kind == "memory"
@@ -205,7 +283,7 @@ def check_recovery(row, changed, prior, leased):
             raise ValueError("lease failed to cover burst or expire")
     elif duration is not None:
         raise ValueError("unrequested lease")
-    expected = leased if changed and row["arm"] in ("D", "R") else prior
+    expected = leased if changed and row["arm"] in ("D", "R", "T") else prior
     if row["end_setting"] != expected:
         raise ValueError("wrong value at burst end")
 
@@ -214,7 +292,7 @@ RESERVATION = "AIOS_PEER_RESERVE isolated=1 nohz_full=1"
 
 
 def parse(
-    text, *, reclaim=False, ram_window=False, peer_lane=False, reserve_peer=False, deadlines=False
+    text, *, reclaim=False, ram_window=False, peer_lane=False, reserve_peer=False, deadlines=False, tail=False, direct_peer=False, split_checks=False
 ):
     text = re.sub(r"\x1b(?:\[[0-9;]*m|\(B)", "", text)
     if text.count("AIOS_RECLAIM_CHECK") != int(reclaim):
@@ -247,6 +325,33 @@ def parse(
         )
     ):
         raise ValueError("unexpected deadline mode")
+    if text.count("AIOS_TAIL_CHECK") != int(tail) or (
+        tail and (
+            not deadlines
+            or not text.index("AIOS_DEADLINE_BURST")
+            < text.index("AIOS_TAIL_CHECK")
+            < text.index("AIOS_RAM_WINDOW")
+        )
+    ):
+        raise ValueError("unexpected tail profile")
+    if text.count("AIOS_DIRECT_PEER") != int(direct_peer) or (
+        direct_peer and (
+            not tail
+            or not text.index("AIOS_TAIL_CHECK")
+            < text.index("AIOS_DIRECT_PEER")
+            < text.index("AIOS_RAM_WINDOW")
+        )
+    ):
+        raise ValueError("unexpected direct peer mode")
+    if text.count("AIOS_SPLIT_CHECKS") != int(split_checks) or (
+        split_checks and (
+            not direct_peer
+            or not text.index("AIOS_DIRECT_PEER")
+            < text.index("AIOS_SPLIT_CHECKS")
+            < text.index("AIOS_RAM_WINDOW")
+        )
+    ):
+        raise ValueError("unexpected split profile")
     controls = extract(text)
     labels = (
         "AIOS_LAB_BEGIN",
@@ -314,7 +419,7 @@ def parse(
         raise ValueError("default lease outside lab band")
     validate(
         seed, trials, reclaim=reclaim, ram_window=ram_window,
-        peer_lane=peer_lane, deadlines=deadlines,
+        peer_lane=peer_lane, deadlines=deadlines, tail=tail, direct_peer=direct_peer, split_checks=split_checks,
     )
     record = dict(seed=seed, controls=controls, trials=trials)
     if reserve_peer:

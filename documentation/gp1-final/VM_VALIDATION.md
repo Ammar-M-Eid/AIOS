@@ -63,3 +63,13 @@ Three additional Ubuntu 26.10 boots of a0541d4 on one host each ran three B/D/R 
 The revised worker R missed 120 of 810 deadlines. In the same blocks the previous controller D missed 446 and observation B missed 751. The previous reserved series recorded 235/810. R retained at least 80% of B's background work in 9/9 blocks. Its minimum was 90.43% (7,287 of 8,058 copies). Median paired p95 fell 97.96% against observation. The predeclared study passed.
 
 All 18 CPU, memory and disk expiry and audit tests restored their original settings and cleared their journals. Three loaded RAM audit failures restored memory.high in 916.72 to 1019.09 ms from observed application. The observed permit-loss interval to restoration was 25.48 to 101.25 ms.
+
+## Fresh launches for RAM tail validation
+
+Images from 54cf8f8, c4ec4a0 and 00ef763 each ran on three fresh offline Ubuntu 26.10 guests. Each guest had two vCPUs, a fresh 512 MiB disk and 3072 MiB RAM. All arms retained 50 ms spacing and 90 scheduled 12 MiB responses. The primary and the actor used guest CPU 0. During an enrolled T run the foreground helper shared guest CPU 1 with the competing loop.
+
+The first candidate missed 87/810. Its weakest pair completed 3,879 jobs against 7,886 in observation and 8,361 with the previous controller. It failed the 80% test. The next candidate missed 174/810 with all peer floors intact. The two failed series have separate scores.
+
+The revised worker T missed 25 of 810 deadlines, a 79.2% reduction from the previous 120. In the new series, the earlier worker R missed 226 and observation B missed 761. T kept at least 80% of background work in 9/9 blocks against B and 9/9 against R. The minima were 128.09% and 124.12%. The predeclared comparison passed.
+
+Across nine fresh Ubuntu 26.10 launches, all 54 CPU, RAM and disk checks and nine loaded RAM faults restored their controls. The longest loaded rollback was 1023.21 ms from application. Each guest passed 31 Python and nine Rust actuator tests. The direct peer retained ownership of its view through a forced fault. Independent Rust readback confirmed 64 MiB after permit loss. See research/RAM_TAIL.md for raw counts and limits.

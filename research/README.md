@@ -1,5 +1,9 @@
 # AIOS research and engineering review
 
+**RAM control on nine fresh Ubuntu 26.10 boots.** The revised worker T missed 25 of 810 deadlines, a 79.2% reduction from the previous 120. In the new series, the earlier worker R missed 226 and observation B missed 761. T kept at least 80% of background work in 9/9 blocks against B and 9/9 against R. The minima were 128.09% and 124.12%. The predeclared comparison passed. One enrolled foreground helper shares guest CPU 1 with a cooperating background worker. This finding covers the cooperating lab workload under guest CPU reservation on one host. The ordinary service remains observation-only.
+
+[All 27 blocks](../research/RAM_TAIL.md) · [Three-page comparison](../research/ram-window/RAM-tail.pdf) · [Timing summary](../research/ram-window/split/summary.json) · [Rejected trial](../research/ram-window/tail/summary.json)
+
 **RAM deadlines on three new Ubuntu 26.10 boots.** The revised worker missed 120 of 810 deadlines. In the same study the previous controller missed 446 and observation missed 751. The previous reserved series recorded 235/810. The revised worker retained at least 80% of the observation arm's background work in 9/9 blocks. Its minimum was 90.43% (7,287 of 8,058 copies). Median paired p95 fell 97.96% against observation. The predeclared study passed. This result covers a cooperating synthetic worker on reserved guest CPUs.
 
 [Nine-block comparison](../research/RAM_DEADLINES.md) · [One-page results](../research/ram-window/deadline/RAM-deadlines.pdf) · [Replay data](../research/ram-window/deadline/summary.json)
@@ -52,3 +56,7 @@ python3 -B -m unittest tools.vmware.test_results
 ```
 
 The scripts print JSON. Compare output to [graphs](graphs.json), [observer](observer.json) and [pressure](pressure.json). Timing varies across runs. The pressure reader requires a trusted schema 1 collector manifest and checks digests and archive structure first. The private pilot ran on Windows with the standard Python library. It emits aggregate values only. Its time windows are specific to this protocol. A new capture schedule needs a separate analysis plan.
+
+## Reading the RAM tail score
+
+Replay [the six launches](RAM_TAIL.md) under the predeclared study profile. Preserve the first series and its failed background comparisons even if the direct destination passes. The exact evidence stores 90 request clock triples per timed arm, with two earlier eight-job histories, so calculate misses from nanoseconds. The former 120 score only has aggregate windows. Keep the historical boot 2 cases in the [regression suite](../tools/vmware/test_tail.py).

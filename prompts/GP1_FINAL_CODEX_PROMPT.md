@@ -1,5 +1,34 @@
 # AIOS — GP1 final-semester defense readiness and execution prompt for Codex
 
+## RAM handoff | ubuntu-ram-tail above ubuntu-ram-deadlines
+
+Check out ubuntu-ram-tail above ubuntu-ram-deadlines and verify HEAD against origin. Read [all three series](../research/RAM_TAIL.md) and [the protocol](../research/RAM_WINDOW_PLAN.md) before using the archived notes. The original 120 is the reserved burst-reuse study. The 235 belongs to its predecessor. Keep all 27 new blocks and each loaded fault in separate cohorts. The private-mapping pilot used 54cf8f8. The direct destination run used c4ec4a0. Split checks used 00ef763. All three used the local Ubuntu 26.10 ISO on the same VMware host. Fresh boots verify the guest. The observer and replay checks in WSL cover compatibility.
+
+The revised worker T missed 25 of 810 deadlines, a 79.2% reduction from the previous 120. In the new series, the earlier worker R missed 226 and observation B missed 761. T kept at least 80% of background work in 9/9 blocks against B and 9/9 against R. The minima were 128.09% and 124.12%. The predeclared comparison passed.
+
+The first candidate missed 87/810. Its weakest pair completed 3,879 jobs against 7,886 in observation and 8,361 with the previous controller. It failed the 80% test. The next candidate missed 174/810 with all peer floors intact. The two failed series have separate scores. T admitted 9/9 windows. All nine T histories also qualified under the prior gate. The worst block was 3.1 with 6 misses. The median of nine full-burst p95 values was 15.033 ms for T and 23.789 ms for R. One enrolled foreground helper shares guest CPU 1 with a cooperating background worker. This finding covers the cooperating lab workload under guest CPU reservation on one host. The ordinary service remains observation-only. Across nine fresh Ubuntu 26.10 launches, all 54 CPU, RAM and disk checks and nine loaded RAM faults restored their controls. The longest loaded rollback was 1023.21 ms from application. Each guest passed 31 Python and nine Rust actuator tests.
+
+Run the Bash instructions in [research/RAM_TAIL.md](../research/RAM_TAIL.md), then python3 -B -m unittest tools.vmware.test_tail. Compare all three JSON outputs with their saved summaries and inspect the weakest copy ratio. Rebuild and check the private Graphify index per ai-context/GRAPH.md. Branch defaults stay read-only. Models and presentation slides remain deferred. Future replication should use a second physical host and an independent application. Keep every abstention and adverse measurement. Review both controls and the first-30 counts. Never pool the failed profile with its successor.
+
+The original boot 2 missed 47 and 61 in blocks 1 and 3. Those are archived measurements. New boot 2 missed four and two against concurrent counts of eight and four. The prior rule would also have admitted all nine new T histories. The archived single-miss regression test is the evidence for the rule change. The primary and competing workers cooperate. Guest CPU 1 is shared in treatment. T missed more deadlines than R in 1.2, 2.2 and 3.1. Inspect 3.1 and 3.2 where T p95 exceeded 25 ms and preserve all 25 misses. The first 30 arrivals per burst contributed 22. Loaded F checks recovery only. Keep the observer read-only.
+
+Both WSL demo paths, the Linux suites and the locked Rust tests passed. Verify current GitHub Actions before release. Review the whole branch diff before following the historic notes below.
+
+
+## Historical checkpoints
+
+## RAM tail | ubuntu-ram-tail on ubuntu-ram-deadlines
+
+Keep the failed huge-page and peer-only profiles. The peer-only candidate recorded 174/810 with all peer counts above 80%. CPU timing and RAM counters motivate a final separate split-check profile. Complete the three predeclared fresh boots and offline tests. Keep controls independent. Use research/RAM_WINDOW_PLAN.md. All ordinary service defaults remain passive.
+
+## Active tail replay | ubuntu-ram-tail
+
+Launcher 54cf8f8 failed peer retention on boots 1 and 2. Keep all three boots. Follow-up image uses --tail --direct-peer and a cooperating memoryview loop after equal 4 MiB writes in the histories. Preserve separate populations, exact timing samples, peer counts versus B and R and every loaded fault. Read research/RAM_WINDOW_PLAN.md. Work remains open until all three direct trials and offline validators complete. AI remains deferred.
+
+## ubuntu-ram-tail | from dfab27c
+
+The deadline regression study is frozen in research/RAM_WINDOW_PLAN.md. Verify last series with tools.vmware.test_deadlines. Keep three boots in order and both reference arms. Inspect controls, hashes, timings and every copy ratio. Scores pending. Keep automatic control disabled and defer models and slides.
+
 ## 27 December 2026 | ubuntu-ram-deadlines above ubuntu-ram-window
 
 Use this task branch and verify HEAD against origin. Earlier stop points below describe closed series. Study launcher a0541d4 completed all three reserved Ubuntu 26.10 guest boots in order. [Read the results](../research/RAM_DEADLINES.md) and [replay](../tools/vmware/deadlines.py) every block with python3 -B -m tools.vmware.deadlines research/ram-window/deadline/boot-{1,2,3}.txt. Run python3 -B -m unittest tools.vmware.test_deadlines and python tools/local_graph.py --check. Refresh the private Graphify index after staging changes.

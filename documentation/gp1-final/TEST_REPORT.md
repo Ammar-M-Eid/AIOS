@@ -103,3 +103,16 @@ From the repository run python3 -B -m unittest tools.vmware.test_ram_window. The
 The revised worker R missed 120 of 810 deadlines. In the same blocks the previous controller D missed 446 and observation B missed 751. The previous reserved series recorded 235/810. R retained at least 80% of B's background work in 9/9 blocks. Its minimum was 90.43% (7,287 of 8,058 copies). Median paired p95 fell 97.96% against observation. The predeclared study passed. R applied in 8/9 blocks and D applied in 5/9. Every abstention counts. Boot 2 block 3 accounted for 61 misses after the pressure gate declined R. In block 1 of that guest, R received a lease and still missed 47. The 25 ms target starts at each scheduled arrival. Admission time precedes the burst.
 
 All 18 CPU, memory and disk expiry and audit tests restored their original settings and cleared their journals. Three loaded RAM audit failures restored memory.high in 916.72 to 1019.09 ms from observed application. The observed permit-loss interval to restoration was 25.48 to 101.25 ms. Each new guest passed 31 Python checks and nine Rust actuator cases including restart. The logs and replay summary appear under research/ram-window/deadline.
+
+## 15. Tail latency and verified copies
+
+The original block 2.1 already had an active lease. Its 47 misses occurred with zero high events in the scored interval. Policy declined 2.3 after a single active miss. That case accounted for 61. The new gate accepts those prior inputs, with fresh authorization required on each guest. Thread and wall samples now separate waiting from active time.
+
+The first candidate missed 87/810. Its weakest pair completed 3,879 jobs against 7,886 in observation and 8,361 with the previous controller. It failed the 80% test. The next candidate missed 174/810 with all peer floors intact. The two failed series have separate scores.
+
+The revised worker T missed 25 of 810 deadlines, a 79.2% reduction from the previous 120. In the new series, the earlier worker R missed 226 and observation B missed 761. T kept at least 80% of background work in 9/9 blocks against B and 9/9 against R. The minima were 128.09% and 124.12%. The predeclared comparison passed. Peer copies in the weakest B comparison were 8,166 versus 6,375 in 2.2. The weakest R comparison had 8,166 versus 6,579 in 2.2.
+
+T admitted 9/9 windows. All nine T histories also qualified under the prior gate. The worst block was 3.1 with 6 misses. The median of nine full-burst p95 values was 15.033 ms for T and 23.789 ms for R. Across nine fresh Ubuntu 26.10 launches, all 54 CPU, RAM and disk checks and nine loaded RAM faults restored their controls. The longest loaded rollback was 1023.21 ms from application. Each guest passed 31 Python and nine Rust actuator tests. Compare all six ordinary checks per launch through tools.vmware.tail. See research/RAM_TAIL.md.
+
+
+The second fresh guest missed four deadlines in block 1 and two in block 3. Reference R missed eight and four. In boot 3, T exceeded the per-request 25 ms target at p95 in blocks 1 and 2. The first 30 requests in each scored burst accounted for 22 of T's 25 misses. Keep the detailed per-burst data for repeat validation.

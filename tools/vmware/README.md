@@ -68,3 +68,39 @@ Use a separate launcher for revision a0541d4 with the verified local ISO. Follow
     python3 -B -m tools.vmware.deadlines first.log second.log third.log
 
 Require AIOS_DEADLINE_BURST after live enrollment, ten rows per start, all six controls, 31 Python passes, nine Rust passes including socket restart and final lab completion. Keep raw transcripts private. B observes, D tests the previous memory lease and R adds opt-in reuse inside the participating worker after readback. F checks restoration under load. Reuse lasts at most one scored burst and gives the worker no cgroup privileges. The normal service starts in observation. See [the predeclared follow-up](../../research/RAM_WINDOW_PLAN.md) and [paired outcomes](../../research/RAM_DEADLINES.md).
+
+## RAM tail study on the reserved guest
+
+Follow the isolated deployment above with Ubuntu 26.10, two guest CPUs, 3072 MiB, no NIC and a new blank 512 MiB disk for each launch. Append --tail to the deadline launcher arguments. Build one image. Preserve each serial transcript privately until the validator accepts it. Require AIOS_TAIL_CHECK after AIOS_DEADLINE_BURST, nine B/R/T cases per boot in seeded order and a tenth F case at the end. Stop after three fresh boots and keep every loss.
+
+    sh tools/vmware/build.sh "$ISO" "$NEW_ISO" --study --reclaim --ram-window --peer-lane --reserve-peer --deadlines --tail
+    python3 -B -m tools.vmware.tail one.log two.log three.log
+    python3 -B -m unittest tools.vmware.test_tail
+
+The worker records scheduled offsets for issue and finish, elapsed active time and thread CPU time in nanoseconds. The serial allowlist includes job counters, clock offsets, seeds, digests and test outcomes. Ignore unrelated console output when publishing. Release offsets start at zero on each scored burst. The worker records first-touch and teardown inside the response interval. The peer job count is uncapped in all arms and lives on guest CPU 1. The reviewer must check both T/B and T/R against 80% using integer counts. See [the frozen plan](../../research/RAM_WINDOW_PLAN.md).
+
+### Direct peer confirmation
+
+For the second three-boot study append --direct-peer immediately after --tail. Check AIOS_DIRECT_PEER and require separate launches. Rebuild without overwriting either launcher. A working direct-mode guest records the same SHA-256 proof, request clock triples and copy counts plus peer_view, verified_bytes and copied_bytes. Only T and the forced F act on the peer opt-in. Both reference arms continue the original full slice loop. Every arm copies the same 0x5A-filled chunk into the 24 slots. The peer validates every destination byte after the timed loop. Failure aborts that guest.
+
+    python3 -B -m tools.vmware.tail --direct-peer first.log second.log third.log
+
+Use revision 54cf8f8 to reproduce the first treatment and separate image. See [outcomes](../../research/RAM_TAIL.md) for the second study revision. Controller enrollment remains restricted to the guest. The standard launcher has no direct peer flag.
+
+## Enrolled two-lane checks
+
+Use the same isolated 26.10 envelope and append --split-checks after --direct-peer on the local launcher. The frozen follow-up revision is 00ef763. All arms keep two vCPUs. All primary foreground processes use CPU 0 and competing jobs run on CPU 1. On verified T or F only, one application-owned thread also uses CPU 1 to read and hash the middle of three chunks in a second private scratch area. It has the same UID, process, authorization scope and leaf as the main thread. It has no actuator interface. The peer loses exclusivity, so examine copy retention in every pair. A burst with no lease cannot open a second mapping. Verify AIOS_SPLIT_CHECKS before the window, two mappings and 90 positive helper clock readings on every admitted T and forced F, zero helper samples for other arms, one matching digest and all restorations.
+
+    python3 -B -m tools.vmware.tail --direct-peer --split-checks first.log second.log third.log
+
+Read the [whole study](../../research/RAM_TAIL.md) before using these data. This treatment needs an enrolled application capable of independent reads and ordered verification. The normal service starts in observation mode.
+
+The three series use distinct orders and marker combinations. Keeping --direct-peer without --split-checks reproduces the cooperative copy comparison. Every T and loaded F in both modes must use the view, even if the foreground declines the lease. The copy loop has no policy socket or cgroup authority. Treat an assignment count as completed 4 MiB payloads and disclose that memoryview changes the copying implementation.
+
+### Verify helper placement and recovery
+
+Use a separate output file for each optional lab profile. For the helper series the full build line from the repository root is
+
+    sh tools/vmware/build.sh "$ISO" "$NEW_IMAGE" --study --reclaim --ram-window --peer-lane --reserve-peer --deadlines --tail --direct-peer --split-checks
+
+A response is late if it completes over 25 ms after its scheduled release. The foreground checksums parts 1 and 3. Its bounded helper reads and hashes part 2. Confirm the three ordered digests, the helper CPU samples, every peer count, and the six-second lease readbacks. A different replication may abstain. Count every abstention. On a loaded fault check the original 64 MiB setting at burst end and the permit loss interval separately. The signed-off configuration is opt-in and uses application cooperation. The dashboard provides no actuator interface.
