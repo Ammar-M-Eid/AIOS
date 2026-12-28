@@ -1,3 +1,5 @@
+from contextlib import closing
+import sqlite3
 import json
 import unittest.mock
 import subprocess
@@ -75,7 +77,6 @@ class Observer(unittest.TestCase):
                     http.shutdown()
             with unittest.mock.patch.object(runtime.time,"monotonic_ns",return_value=frame["mono_ns"]+dg.TTL+1):
                 self.assertEqual(runtime.status(home)["diagnostic"]["state"],"unknown")
-            import sqlite3
-            with sqlite3.connect(home/"audit.sqlite3") as db:
+            with closing(sqlite3.connect(home / "audit.sqlite3")) as db, db:
                 db.execute("UPDATE events SET payload='{}' WHERE id=1")
             self.assertFalse(storage.verify(home))

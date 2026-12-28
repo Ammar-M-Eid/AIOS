@@ -1,4 +1,5 @@
 use super::*;
+use std::os::unix::fs::PermissionsExt;
 
 struct Fixture {
     dir: PathBuf,
@@ -25,6 +26,7 @@ impl Fixture {
             format!("77 (task) {}888 0", "0 ".repeat(19)),
         )
         .unwrap();
+        fs::write(dir.join("77/status"), "Uid: 2001 2001 2001 2001").unwrap();
         let permit = dir.join("permit");
         fs::write(&permit, format!("{} {}", RUN, monotonic().unwrap())).unwrap();
         let t = Target {
@@ -59,8 +61,11 @@ fn admission() {
     for bad in ["cpu 201", "io 150", "memory.max 100", "cpu 99 extra"] {
         assert!(f.t.authorize(&msg.replace("cpu 150", bad), 2001).is_err());
     }
-    assert!(f.t.authorize(&msg.replace("888", "889"), 2001).is_err());
-    fs::write(&f.t.permit, format!("{RUN} 0")).unwrap();
+    assert!(f
+        .t
+        .authorize(&msg.replace("77 888", "77 889"), 2001)
+        .is_err());
+    fs::write(&f.t.permit, format!("{RUN} {}", u64::MAX)).unwrap();
     assert!(f.t.authorize(&msg, 2001).is_err());
 }
 #[test]
@@ -205,4 +210,121 @@ fn refuse_live_or_ambiguous_socket_and_allow_clean_restart() {
     fs::write(&socket, "other").unwrap();
     assert!(endpoint::bind(&f.dir, uid).is_err());
     assert_eq!(fs::read_to_string(&socket).unwrap(), "other");
+}
+
+#[test]
+fn non_leaf_and_protected_targets_are_rejected() {
+    let mut f = Fixture::new();
+    fs::write(f.dir.join("77/status"), "Uid: 2001 0 2001 2001").unwrap();
+    assert!(f.t.identity().is_err());
+    fs::write(f.dir.join("77/status"), "Uid: 2001 2001 2001 2001").unwrap();
+    let child = f.t.group.join("other");
+    fs::create_dir(&child).unwrap();
+    assert!(f.t.write("150").is_err());
+    assert_eq!(f.t.value().unwrap(), "100");
+    fs::remove_dir(&child).unwrap();
+    for pid in [1, std::process::id()] {
+        f.t.pid = pid;
+        fs::write(f.t.group.join("cgroup.procs"), pid.to_string()).unwrap();
+        assert_eq!(f.t.identity().unwrap_err().to_string(), "protected target");
+    }
+}
+
+#[test]
+fn journal_failure_and_revoked_admission_do_not_write() {
+    let f = Fixture::new();
+    let (mut a, _b) = UnixStream::pair().unwrap();
+    fs::create_dir(f.dir.join("leases.log")).unwrap();
+    assert!(lease(
+        false,
+        &f.t,
+        &f.dir,
+        &mut a,
+        RUN.into(),
+        monotonic().unwrap(),
+        150
+    )
+    .is_err());
+    assert_eq!(f.t.value().unwrap(), "100");
+    assert!(f.dir.join("pending").exists());
+
+    let f = Fixture::new();
+    fs::remove_file(&f.t.permit).unwrap();
+    f.t.write("150").unwrap();
+    assert!(lease(
+        false,
+        &f.t,
+        &f.dir,
+        &mut a,
+        RUN.into(),
+        monotonic().unwrap(),
+        120
+    )
+    .is_err());
+    assert_eq!(f.t.value().unwrap(), "150");
+    let log = fs::read_to_string(f.dir.join("leases.log")).unwrap();
+    assert!(log.contains("ABORTED"));
+    assert!(!log.contains("RESTORED"));
+    assert!(!f.dir.join("pending").exists());
+}
+
+#[test]
+fn control_changed_during_lease_preserves_evidence() {
+    let f = Fixture::new();
+    let (mut a, mut b) = UnixStream::pair().unwrap();
+    thread::scope(|s| {
+        s.spawn(|| {
+            b.set_read_timeout(Some(Duration::from_secs(3))).unwrap();
+            let mut reply = [0; 9];
+            b.read_exact(&mut reply).unwrap();
+            assert_eq!(&reply, b"VERIFIED\n");
+            fs::write(f.t.file().unwrap(), "125").unwrap();
+        });
+        assert!(lease(
+            false,
+            &f.t,
+            &f.dir,
+            &mut a,
+            RUN.into(),
+            monotonic().unwrap(),
+            150
+        )
+        .is_err());
+    });
+    assert_eq!(f.t.value().unwrap(), "125");
+    assert!(f.dir.join("pending").exists());
+    assert!(!fs::read_to_string(f.dir.join("leases.log"))
+        .unwrap()
+        .contains("RESTORED"));
+}
+
+#[test]
+fn control_link_cannot_redirect_a_write() {
+    let f = Fixture::new();
+    let other = f.dir.join("other");
+    fs::write(&other, "100").unwrap();
+    let control = f.t.file().unwrap();
+    fs::remove_file(&control).unwrap();
+    std::os::unix::fs::symlink(&other, &control).unwrap();
+    assert!(f.t.write("150").is_err());
+    assert_eq!(fs::read_to_string(other).unwrap(), "100");
+}
+
+#[test]
+fn failed_journal_sync_leaves_control_untouched() {
+    let f = Fixture::new();
+    std::os::unix::fs::symlink("/dev/full", f.dir.join("leases.log")).unwrap();
+    let (mut a, _b) = UnixStream::pair().unwrap();
+    assert!(lease(
+        false,
+        &f.t,
+        &f.dir,
+        &mut a,
+        RUN.into(),
+        monotonic().unwrap(),
+        150
+    )
+    .is_err());
+    assert_eq!(f.t.value().unwrap(), "100");
+    assert!(f.dir.join("pending").exists());
 }

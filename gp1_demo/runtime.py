@@ -9,7 +9,7 @@ import time
 from pathlib import Path
 
 from . import storage
-from .diagnostics import diagnose, fresh, load_json
+from .diagnostics import TTL, diagnose, fresh, load_json
 from .telemetry import Collector
 
 BOOT = Path("/proc/sys/kernel/random/boot_id")
@@ -112,12 +112,28 @@ def decide(sample, prior, proposal, active=False, reason="no proposal"):
             )
             if not active:
                 decision.update(outcome="RECOMMEND", reason="OBSERVE_ONLY")
+            elif target[0] in (1, os.getpid()):
+                decision.update(outcome="DENY", reason="protected process")
+            elif (
+                not prior
+                or sample["run"] != prior["run"]
+                or sample["boot"] != prior["boot"]
+                or sample["mono_ns"] <= prior["mono_ns"]
+                or proposal["mono_ns"] != prior["mono_ns"]
+                or not fresh(sample["mono_ns"], prior["mono_ns"])
+            ):
+                decision.update(outcome="DENY", reason="discontinuous evidence")
             elif any(
                 f["host"]["psi"].get(resource) is None
                 or f["host"]["cpu_pct"].get("cpu") is None
                 or f["host"]["memory_bytes"] is None
+                or f["host"]["interval_ns"] is None
+                or f["host"]["psi"][resource].get("some") is None
+                or f["host"]["psi"][resource]["some"].get("avg10_pct") is None
+                or (resource == "io" and not any(f["host"]["disk_rates"].values()))
                 or not any(
                     (v["pid"], v["start_ticks"]) == target
+                    and v["state"] not in ("Z", "X")
                     and v["cpu_pct"] is not None
                     and (resource != "io" or v["io_rates"] is not None)
                     for v in f["processes"]
@@ -139,6 +155,9 @@ def watch_once(home, permit_dir=None):
         status = "ready"
         if not storage.verify(home):
             status = "audit_failure"
+            if permit is not None:
+                permit.unlink(missing_ok=True)
+            storage.lock_audit(home)
         elif (
             not frames
             or frames[0]["boot"] != BOOT.read_text().strip()
@@ -187,7 +206,7 @@ def watch_once(home, permit_dir=None):
 def check_watchdog(home, permit_dir, last_warning):
     try:
         watch_once(home, permit_dir)
-    except (OSError, ValueError, RuntimeError, KeyError, sqlite3.Error) as exc:
+    except (OSError, ValueError, RuntimeError, KeyError, TypeError, sqlite3.Error) as exc:
         if permit_dir is not None:
             (permit_dir / "permit").unlink(missing_ok=True)
         now = time.monotonic()
@@ -219,12 +238,13 @@ def monitor_health(home, stop):
 
 def status(home):
     frames = storage.window(home)
-    now = time.monotonic_ns()
     watch = storage.heartbeat(home)
     if not frames:
         return dict(state="starting", mode="OBSERVE_ONLY")
     f = frames[0]
     f["collector"] = storage.collector_state(home, f["run"])
+    now = time.monotonic_ns()
+    heartbeat_ttl = 3_000_000_000
     f["sample_fresh"] = f["boot"] == BOOT.read_text().strip() and fresh(
         now, f["mono_ns"]
     )
@@ -233,7 +253,7 @@ def status(home):
     elif f["collector"] != "running":
         state = "collector_" + f["collector"]
     elif (
-        not fresh(now, watch.get("mono_ns"), 3_000_000_000)
+        not fresh(now, watch.get("mono_ns"), heartbeat_ttl)
         or watch.get("run") != f["run"]
     ):
         state = "watchdog_missing"
@@ -246,6 +266,14 @@ def status(home):
     f["state"] = state
     if state != "ready":
         f["mode"] = "OBSERVE_ONLY"
+    else:
+        # The client subtracts the entire request duration before rendering.
+        expires = min(f["mono_ns"] + TTL, watch["mono_ns"] + heartbeat_ttl)
+        f["valid_ms"] = (expires - now) // 1_000_000
+        if "mono_ns" in f["diagnostic"]:
+            f["diagnostic"]["valid_ms"] = (
+                f["diagnostic"]["mono_ns"] + TTL - now
+            ) // 1_000_000
     return f
 
 
@@ -285,6 +313,7 @@ def submit(home, sock, frame, decision):
         watch.get("state") != "ready"
         or phase != "running"
         or watch.get("run") != frame["run"]
+        or (home / "audit.lockout").exists()
         or not fresh(now, decision["source_ns"])
         or not fresh(now, watch.get("mono_ns"), 3_000_000_000)
     ):
@@ -314,9 +343,14 @@ def collect(args):
     try:
         storage.audit(home, "start", run=source.run, mode="OBSERVE_ONLY")
         collect_frames(args, home, source)
+    except storage.AuditLockout:
+        storage.set_collector(home, source.run, "failed")
+        logging.error("collector halted: latched audit failure requires review")
+        raise SystemExit(1) from None
     except KeyboardInterrupt:
         storage.set_collector(home, source.run, "stopped")
-        storage.audit(home, "stop", run=source.run)
+        if not (home / "audit.lockout").exists():
+            storage.audit(home, "stop", run=source.run)
         raise
     except Exception:
         storage.set_collector(home, source.run, "failed")

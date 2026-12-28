@@ -28,7 +28,7 @@ footer{margin:19px 0 48px}.warn{background:#ffeed3;color:#884513}
 <div class="grid">
 <article><h2>CPU utilization</h2><strong id="cpu">—</strong><canvas aria-label="CPU utilization history"></canvas><small id="cpuNote"></small></article>
 <article><h2>Memory used</h2><strong id="ram">—</strong><canvas aria-label="Memory utilization history"></canvas><small id="ramNote"></small></article>
-<article><h2>I/O pressure</h2><strong id="io">—</strong><canvas aria-label="I/O pressure history"></canvas><small>PSI some · 10-second average</small></article>
+<article><h2>I/O pressure</h2><strong id="io">—</strong><canvas aria-label="I/O pressure history"></canvas><small id="ioNote"></small></article>
 </div>
 <div class="grid">
 <article><h2>Deadlock detection</h2><b id="locks"></b></article>
@@ -60,7 +60,9 @@ labels.forEach((title,i)=>{
 });
 function display(){
  document.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===view));
- const out=el('detail');out.replaceChildren();
+ const out=el('detail'),expanded=out.querySelector('details')?.open;
+ const focused=document.activeElement===out.querySelector('summary');
+ out.replaceChildren();
  if(!data?.host){node('p','Awaiting current evidence',out);return}
  const f=data;
  if(view===0){
@@ -68,10 +70,12 @@ function display(){
  node('h2',rows.length+' sampled processes · '+f.omitted+' outside sample limit',out);
  const table=node('table','',out);
  const row=(cells,tag='td')=>{let tr=node('tr','',table);cells.forEach(v=>node(tag,v,tr))};
- row(['PID','State','CPU','RSS MiB','Read MiB/s','Write MiB/s','Decision'],'th');
- const byPid=new Map(f.decisions.map(d=>[d.pid,d]));
- for(const p of rows){const a=byPid.get(p.pid);
- row([p.pid,p.state,pct(p.cpu_pct),bytes(p.rss_bytes),bytes(p.io_rates?.read_bytes_s),bytes(p.io_rates?.write_bytes_s),a.outcome+' · '+(a.resource?a.resource+' '+a.value+' · ':'')+a.reason])}
+ row(['PID','State','CPU','RSS MiB','Read MiB/s','Write MiB/s','Data quality','Decision'],'th');
+ const identity=p=>p.pid+':'+p.start_ticks;
+ const decisions=new Map(f.decisions.map(d=>[identity(d),d]));
+ for(const p of rows){const a=decisions.get(identity(p));
+ const quality=Object.entries(p.quality).map(([k,v])=>friendly(k)+' '+friendly(v)).join(' · ');
+ row([p.pid,p.state,pct(p.cpu_pct),bytes(p.rss_bytes),bytes(p.io_rates?.read_bytes_s),bytes(p.io_rates?.write_bytes_s),quality||'—',a?a.outcome+' · '+(a.resource?a.resource+' '+a.value+' · ':'')+a.reason:'Unavailable'])}
  }else if(view===1){
  const diag=f.diagnostic;
  node('h2','Exclusive mutex waits',out);
@@ -91,15 +95,25 @@ function display(){
  node('h2','Pressure stall time · some tasks waiting',out);
  const table=node('table','',out);
  const row=(values,tag)=>{const tr=node('tr','',table);values.forEach(v=>node(tag,v,tr))};
- row(['Resource','10 seconds','60 seconds','300 seconds'],'th');
- for(const [k,v] of Object.entries(f.host.psi))row([k,...[10,60,300].map(w=>pct(v?.some?.['avg'+w+'_pct']))],'td');
+ row(['Resource','10 seconds','60 seconds','300 seconds','Quality'],'th');
+ for(const [k,v] of Object.entries(f.host.psi))row([k,...[10,60,300].map(w=>pct(v?.some?.['avg'+w+'_pct'])),v?.some?'Measured':friendly(f.quality['psi.'+k]||'unavailable')],'td');
+ node('h2','CPU utilization by core',out);
+ const cores=node('table','',out);
+ for(const [k,v] of Object.entries(f.host.cpu_pct)){
+   if(k==='cpu')continue;
+   const tr=node('tr','',cores);node('th',k,tr);node('td',pct(v),tr);
+   node('td',friendly(f.quality[k]||''),tr)
+ }
  node('h2','Disk throughput by device',out);
  const disks=node('table','',out);
  const diskRow=(values,tag)=>{const tr=node('tr','',disks);values.forEach(v=>node(tag,v,tr))};
  diskRow(['Major:minor','Read MiB/s','Write MiB/s'],'th');
  for(const [k,v] of Object.entries(f.host.disk_rates))diskRow([k,bytes(v?.read_bytes_s),bytes(v?.write_bytes_s)],'td');
- const more=node('details','',out);node('summary','Counters and data quality',more);
- node('pre',JSON.stringify({host:f.host,quality:f.quality,processes:f.processes.map(p=>p.quality)},null,2),more);
+ if(!Object.keys(f.host.disk_rates).length)node('p',friendly(f.quality.disks||'No devices sampled'),out);
+ const more=node('details','',out),summary=node('summary','Counters and data quality',more);
+ more.open=!!expanded;
+ if(focused)summary.focus({preventScroll:true});
+ node('pre',JSON.stringify({host:f.host,quality:f.quality,processes:f.processes.map(p=>({pid:p.pid,quality:p.quality}))},null,2),more);
  }else{
  node('h2',labels[view],out);
  const details=[null,null,null,events,caps];
@@ -110,19 +124,21 @@ async function get(name, signal){
  if(!response.ok)throw Error();
  return response.json()
 }
-let timer,request;
+let timer,request,expiry,evidenceExpiry;
 function clearFrame(state){
+ clearTimeout(expiry);clearTimeout(evidenceExpiry);
  data=null;events=[];caps={};
  put('health',friendly(state).toUpperCase());el('health').classList.add('warn');
  put('mode','READ ONLY');put('meta','Waiting for a current sample');
  for(const id of ['cpu','ram','io'])put(id,'—');
- for(const id of ['cpuNote','ramNote','audit','input'])put(id,'Unavailable');
+ for(const id of ['cpuNote','ramNote','ioNote','audit','input'])put(id,'Unavailable');
  put('locks','Unknown');el('locks').style.color='inherit';
  document.querySelectorAll('canvas').forEach(c=>c.getContext('2d').clearRect(0,0,c.width,c.height));
  display()
 }
 async function tick(){
  clearTimeout(timer);
+ const start=performance.now(),wall=Date.now();
  request?.abort();
  const current=request=new AbortController();
  const deadline=setTimeout(()=>current.abort(),3000);
@@ -134,15 +150,32 @@ async function tick(){
  ]);
  if(request!==current)return;
  if(!f.host||f.state!=='ready'){clearFrame(f.state||'starting');return}
+ // A slow companion endpoint can outlive a ready status response.
+ const elapsed=Math.max(performance.now()-start,Date.now()-wall);
+ const remaining=f.valid_ms-elapsed;
+ if(!Number.isFinite(remaining)||remaining<=0){clearFrame('stale');return}
+ clearTimeout(expiry);clearTimeout(evidenceExpiry);
+ expiry=setTimeout(()=>clearFrame('stale'),remaining);
+ if(['observed_cycle','no_observed_cycle'].includes(f.diagnostic.state)){
+   const left=f.diagnostic.valid_ms-elapsed;
+   if(!Number.isFinite(left)||left<=0)f.diagnostic={state:'unknown',reason:'Snapshot expired'};
+   else evidenceExpiry=setTimeout(()=>{
+     f.diagnostic={state:'unknown',reason:'Snapshot expired'};
+     put('locks','Unknown · snapshot expired');el('locks').style.color='inherit';
+     if(view===1)display()
+   },left)
+ }
  data=f;events=audit;caps=system;
  put('mode',friendly(f.mode)+' / READ ONLY');put('meta',caps.os+' · Target '+caps.project_target+' · '+new Date(f.utc).toLocaleString());
  put('health',friendly(f.state).toUpperCase());el('health').classList.toggle('warn',f.state!=='ready');
- put('cpu',pct(f.host.cpu_pct.cpu));put('cpuNote',f.quality?.cpu==='warmup'?'Warming up':f.host.procs_running+' runnable · '+f.host.procs_blocked+' blocked');
+ put('cpu',pct(f.host.cpu_pct.cpu));put('cpuNote',f.quality.cpu?friendly(f.quality.cpu):[f.host.procs_running??'—','runnable ·',f.host.procs_blocked??'—','blocked'].join(' '));
  const m=f.host.memory_bytes;put('ram',pct(m?100*(1-m.MemAvailable/m.MemTotal):null));
- put('ramNote',m?(m.MemAvailable/2**30).toFixed(2)+' GiB available':'Unavailable');
+ put('ramNote',m?(m.MemAvailable/2**30).toFixed(2)+' GiB available':friendly(f.quality.memory||'Unavailable'));
+ put('ioNote',f.host.psi.io?'PSI some · 10-second average':friendly(f.quality['psi.io']||'Unavailable'));
  put('io',pct(f.host.psi.io?.some.avg10_pct));put('locks',({disabled:'No enrolled application',unknown:'Unknown · check evidence',observed_cycle:'Cycle observed · inspect mutex evidence',no_observed_cycle:'No cycle in snapshot'})[f.diagnostic.state]);el('locks').style.color=f.diagnostic.state==='observed_cycle'?'#b1351d':'inherit';put('input',friendly(f.input_reason||f.input));
  put('audit','Watchdog verified the chain');
- const series=[h.map(x=>x.cpu),h.map(x=>x.ram),h.map(x=>x.pressure.io)];
+ const samples=h.filter(x=>x.run===f.run&&x.mono_ns<=f.mono_ns);
+ const series=[samples.map(x=>x.cpu),samples.map(x=>x.ram),samples.map(x=>x.pressure.io)];
  document.querySelectorAll('canvas').forEach((c,i)=>chart(c,series[i],['#1164bc','#07816c','#b56612'][i]));display()
  }catch{
    if(request===current)clearFrame('offline')
@@ -151,5 +184,9 @@ async function tick(){
    if(request===current)timer=setTimeout(tick,1500)
  }
 }
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){clearTimeout(timer);request?.abort();request=null;clearFrame('paused')}
+ else tick()
+});
 display();tick()
 </script></html>

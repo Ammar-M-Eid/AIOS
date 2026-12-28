@@ -51,6 +51,8 @@ def evaluate(snapshot, now, boot, enrollment):
         or snapshot["boot"] != boot
         or not fresh(now, snapshot["mono_ns"])
         or snapshot["complete"] is not True
+        or not isinstance(enrollment, str)
+        or not TOKEN.fullmatch(enrollment)
         or snapshot["enrollment"] != enrollment
         or not TOKEN.fullmatch(snapshot["run"])
         or snapshot["kind"] != "exclusive-blocking"
@@ -64,6 +66,8 @@ def evaluate(snapshot, now, boot, enrollment):
                 or not all(isinstance(x, str) and TOKEN.fullmatch(x) for x in row)):
             raise ValueError("invalid wait")
         waiter, mutex, owner = row
+        if waiter in graph:
+            raise ValueError("duplicate waiter")
         graph[waiter] = dict(waiter=waiter, mutex=mutex, owner=owner)
         lines.append(" ".join(row))
     try:
@@ -76,7 +80,17 @@ def evaluate(snapshot, now, boot, enrollment):
     count, *paths = result.stdout.splitlines()
     if int(count) != len(paths):
         raise ValueError("incomplete detector result")
-    cycles = [[graph[node] for node in path.split()] for path in paths]
+    cycles = []
+    seen = set()
+    for path in paths:
+        nodes = path.split()
+        if not nodes or not set(nodes).issubset(graph) or len(set(nodes)) != len(nodes) or not seen.isdisjoint(nodes):
+            raise ValueError("invalid cycle")
+        edges = [graph[node] for node in nodes]
+        if any(edge["owner"] != successor for edge, successor in zip(edges, nodes[1:] + nodes[:1])):
+            raise ValueError("detector path does not close")
+        seen.update(nodes)
+        cycles.append(edges)
     return dict(
         state="observed_cycle" if cycles else "no_observed_cycle",
         cycles=cycles,

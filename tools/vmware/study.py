@@ -35,7 +35,7 @@ def runqueue_wait():
 
 def pace_peer(start, completed):
     """Offer CPU 1 to the digest helper after each four completed copies."""
-    if completed % 4:
+    if completed <= 0 or completed % 4:
         return 0
     remaining = start + 500_000_000 - clock()
     if remaining <= 0:

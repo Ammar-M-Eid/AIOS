@@ -2,6 +2,7 @@
 set -eu
 cd /opt/aios
 echo AIOS_LAB_BEGIN
+echo AIOS_SUITE closeout-v1
 grep '^VERSION_ID=' /etc/os-release
 uname -sr
 python3 -V

@@ -315,3 +315,44 @@ class PacedStartupChecks(unittest.TestCase):
         self.assertFalse(result["passed"])
         with self.assertRaisesRegex(ValueError, "opening arms"):
             study(guests[::-1], **options)
+
+
+class PacedEvidence(unittest.TestCase):
+    def test_all_three_boots_and_every_background_floor(self):
+        import json
+
+        folder = TILES.parent / "paced"
+        options = dict(**TILE_OPTIONS, paced=True)
+        boots = [read_tail(folder / f"boot-{i}.txt", **options) for i in range(1, 4)]
+        result = study(boots, **options)
+        self.assertEqual(result, json.loads((folder / "summary.json").read_text()))
+        self.assertTrue(result["passed"])
+        self.assertEqual(result["missed"]["T"], 12)
+        self.assertEqual(result["first_missed"]["T"], 12)
+        self.assertEqual(result["after_30"]["T"], 0)
+        self.assertEqual(result["peer_passes"], {"B": 9, "R": 9})
+        for group in result["boots"]:
+            for block in group:
+                for arm in "BR":
+                    self.assertGreaterEqual(5 * block["jobs"]["T"], 4 * block["jobs"][arm])
+
+    def test_wait_cannot_exceed_actual_sample_span(self):
+        guest = read_tail(TILES.parent / "paced/boot-1.txt", paced=True, **TILE_OPTIONS)
+        win = guest["trials"][0]["work"]
+        win["front_wait_ns"] = win["timing_ns"][9][1] - win["timing_ns"][0][0] + 1
+        with self.assertRaisesRegex(ValueError, "wait exceeds"):
+            boot_blocks(guest, paced=True, **TILE_OPTIONS)
+
+    def test_current_guest_suite_marker_is_bound_to_both_binaries(self):
+        from .matched import parse
+
+        original = (TILES.parent / "paced/boot-2.txt").read_text()
+        current = original.replace("AIOS_LAB_BEGIN", "AIOS_LAB_BEGIN\nAIOS_SUITE closeout-v1")
+        current = current.replace("Ran 41 tests", "Ran 55 tests").replace("ok. 9 passed", "ok. 14 passed")
+        flags = dict(reclaim=True, ram_window=True, peer_lane=True, reserve_peer=True,
+                     deadlines=True, tail=True, paced=True, **TILE_OPTIONS)
+        self.assertEqual(parse(original, **flags), parse(current, **flags))
+        for bad in (current.replace("14 passed", "9 passed"), current.replace("55 tests", "41 tests"),
+                    current.replace("AIOS_SUITE closeout-v1", "AIOS_SUITE other")):
+            with self.assertRaises(ValueError):
+                parse(bad, **flags)
