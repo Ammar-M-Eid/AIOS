@@ -1,5 +1,9 @@
 # Resume AIOS engineering | 27 December 2026
 
+## Startup check | ubuntu-ram-startup based on b1ed578
+
+Read research/RAM_WINDOW_PLAN.md and research/RAM_TAIL.md. Earlier enrolled T missed 25 of 810. The first 30 per block account for 22. All nine first jobs took over 25 ms. Test --startup against the previous T as concurrent R with the same command clock and view. Three new ordered launches required, recovery and copy ratios pending. Never omit startup cost or failed blocks. Ordinary operation stays read-only and model work is deferred.
+
 ## RAM handoff | ubuntu-ram-tail above ubuntu-ram-deadlines
 
 Check out ubuntu-ram-tail above ubuntu-ram-deadlines and verify HEAD against origin. Read [all three series](../research/RAM_TAIL.md) and [the protocol](../research/RAM_WINDOW_PLAN.md) before using the archived notes. The original 120 is the reserved burst-reuse study. The 235 belongs to its predecessor. Keep all 27 new blocks and each loaded fault in separate cohorts. The private-mapping pilot used 54cf8f8. The direct destination run used c4ec4a0. Split checks used 00ef763. All three used the local Ubuntu 26.10 ISO on the same VMware host. Fresh boots verify the guest. The observer and replay checks in WSL cover compatibility.
