@@ -93,6 +93,16 @@ Both eight-request histories must record memory stalls and increments in the hig
 
 T admitted 9/9 windows. All nine T histories also qualified under the prior gate. The worst block was 3.1 with 6 misses. The median of nine full-burst p95 values was 15.033 ms for T and 23.789 ms for R. Across nine fresh Ubuntu 26.10 launches, all 54 CPU, RAM and disk checks and nine loaded RAM faults restored their controls. The longest loaded rollback was 1023.21 ms from application. Each guest passed 31 Python and nine Rust actuator tests. The fresh second guest recorded four and two misses in blocks 1 and 3. In guest 3, p95 still exceeded 25 ms in two bursts. One enrolled foreground helper shares guest CPU 1 with a cooperating background worker. This finding covers the cooperating lab workload under guest CPU reservation on one host. The ordinary service remains observation-only.
 
+### Measuring the first response [20]
+
+The enrolled foreground reader uses one helper to hash the middle slot of each request. Two reusable 512 KiB buffers replace two 4 MiB buffers. Each original slot feeds eight sequential reads into a single digest. Each block still verifies 270 ordered 4 MiB hashes. The first request pays for construction and first touch. The last pays for shutdown. The uncapped background loop shares guest CPU 1 with the helper.
+
+T missed 26 of 270 early deadlines and 26 of 810 overall. The previous worker R missed 21 early and 81 overall on the same boots. T completed at least 80% of the background jobs in 9/9 pairs against observation and 9/9 against R. Minimum retention reached 122.69% and 88.46% respectively. The registered comparison failed.
+
+T met the first deadline in 7/9 blocks. Median first response was 15.401 ms versus 39.386 ms for R. Median initialization was 1.833 ms versus 19.169 ms. T missed 0 after the first 30. T received 9/9 leases. Median paired p95 change against B was -98.78% with boot medians of -98.78%, -99.13%, -98.58%. The median block p95 was 12.584 ms for T and 13.755 ms for R.
+
+The rejected queue recorded 75 missed deadlines, including 49 during startup. The tiled reader still encountered startup jitter. The comparison includes construction, waiting and shutdown. The analysis discloses one amended thread CPU check. The original guest timestamps remain available for review.
+
 ## 5. Adopted software ethics
 
 Following the ACM Code of Ethics principles on harm, honesty and privacy [11], the design favors data minimization, informed host-owner authorization, safety and transparent reporting. The demonstration uses an opt-in application, aliases lock identities and deletes temporary records on exit. The underlying collector can read process identifiers; restrict raw outputs and retention to the approved environment. Do not publish identifiable telemetry.
@@ -142,3 +152,5 @@ The research log records bibliographic evidence. The new source and rights regis
 [18] RAM deadline comparison, research/RAM_DEADLINES.md, research/ram-window/deadline and tools/vmware/deadlines.py, 27 December 2026.
 
 [19] Reserved RAM service and peer trial, research/RAM_TAIL.md and tools/vmware/tail.py. The three launch profiles and scores appear under research/ram-window/tail, research/ram-window/direct and research/ram-window/split.
+
+[20] Six Ubuntu 26.10 startup boots, research/RAM_STARTUP.md and research/ram-window/RAM-startup.pdf. Trace files and scores are under research/ram-window/startup and research/ram-window/tiles.

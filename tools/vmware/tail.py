@@ -14,23 +14,25 @@ from .ram_window import replay
 ROOT = HISTORY / "tail"
 DIRECT = HISTORY / "direct"
 SPLIT = HISTORY / "split"
+STARTUP = HISTORY / "startup"
+TILES = HISTORY / "tiles"
 ARMS = "BRT"
 
 
-def read_tail(path, *, direct_peer=False, split_checks=False):
+def read_tail(path, *, direct_peer=False, split_checks=False, startup=False, tiled=False):
     return replay(
         path, peer_lane=True, reserve_peer=True, deadlines=True,
-        tail=True, direct_peer=direct_peer, split_checks=split_checks,
+        tail=True, direct_peer=direct_peer, split_checks=split_checks, startup=startup, tiled=tiled,
     )
 
 
-def boot_blocks(guest, *, direct_peer=False, split_checks=False):
+def boot_blocks(guest, *, direct_peer=False, split_checks=False, startup=False, tiled=False):
     if guest.get("reservation") != RESERVATION:
         raise ValueError("missing reserved placement")
     trials = guest["trials"]
     validate(
         guest["seed"], trials, reclaim=True, ram_window=True,
-        peer_lane=True, deadlines=True, tail=True, direct_peer=direct_peer, split_checks=split_checks,
+        peer_lane=True, deadlines=True, tail=True, direct_peer=direct_peer, split_checks=split_checks, startup=startup, tiled=tiled,
     )
     if trials[0]["work"]["checksum"] != workload_digest():
         raise ValueError("unexpected scratch content")
@@ -41,6 +43,28 @@ def boot_blocks(guest, *, direct_peer=False, split_checks=False):
         data = {arm: row["work"] for arm, row in cases.items()}
         jobs = {arm: w["jobs"] for arm, w in data.items()}
         metrics = {}
+        if startup:
+            metrics.update(setup_ms={}, teardown_ms={}, first_ms={}, first_issue_ms={},
+                           first_cpu_ms={}, first_helper_ms={}, miss_indices={})
+            for key, window in data.items():
+                issue, end, _ = window["timing_ns"][0]
+                metrics["first_ms"][key] = round(end / 1e6, 6)
+                metrics["first_issue_ms"][key] = round(issue / 1e6, 6)
+                metrics["first_cpu_ms"][key] = round(window["thread_ns"][0] / 1e6, 6)
+                metrics["first_helper_ms"][key] = round(sum(window["sibling_ns"][:1]) / 1e6, 6)
+                metrics["setup_ms"][key] = round(window["startup_ns"] / 1e6, 6)
+                metrics["teardown_ms"][key] = round(window["teardown_ns"] / 1e6, 6)
+                metrics["miss_indices"][key] = [
+                    i for i, (_, f, _) in enumerate(window["timing_ns"])
+                    if f - i * 50_000_000 > 25_000_000
+                ]
+        if tiled:
+            metrics["clock_overlaps"] = {
+                arm: [i for i, (triple, cpu) in enumerate(
+                    zip(win["timing_ns"], win["thread_ns"])
+                ) if cpu > triple[2] + 1_000_000]
+                for arm, win in data.items()
+            }
         if split_checks:
             metrics["helper_ms"] = {
                 k: round(sum(w["sibling_ns"]) / 1e6, 3) for k, w in data.items()
@@ -67,10 +91,13 @@ def boot_blocks(guest, *, direct_peer=False, split_checks=False):
     return blocks
 
 
-def study(boots, *, direct_peer=False, split_checks=False):
+def study(boots, *, direct_peer=False, split_checks=False, startup=False, tiled=False):
     if len(boots) != 3 or len({b["seed"] for b in boots}) != 3:
         raise ValueError("three distinct guest launches required")
-    groups = [boot_blocks(b, direct_peer=direct_peer, split_checks=split_checks) for b in boots]
+    groups = [
+        boot_blocks(b, direct_peer=direct_peer, split_checks=split_checks, startup=startup, tiled=tiled)
+        for b in boots
+    ]
     pairs = [row for group in groups for row in group]
     ref = [
         read_boot(PREVIOUS / f"boot-{i}.txt")
@@ -98,7 +125,37 @@ def study(boots, *, direct_peer=False, split_checks=False):
         and pooled <= -10 and max(medians) < 0
         and all(n == 9 for n in counts.values())
     )
+    extra = {}
+    if startup:
+        archived = [
+            read_tail(SPLIT / f"boot-{n}.txt", direct_peer=True, split_checks=True)
+            for n in (1, 2, 3)
+        ]
+        if {g["seed"] for g in archived}.intersection(b["seed"] for b in boots):
+            raise ValueError("prior split boot reused")
+        old = [t["work"] for g in archived for t in g["trials"] if t["arm"] == "T"]
+        prior = {k: sum(w[k] for w in old) for k in ("missed", "first_missed")}
+        passed = (
+            passed
+            and totals["missed"]["T"] < prior["missed"]
+            and totals["first_missed"]["T"] < min(
+                prior["first_missed"], totals["first_missed"]["R"]
+            )
+        )
+        extra = dict(
+            startup=True, previous_split=prior,
+            previous_first_ms=[round(w["timing_ns"][0][1] / 1e6, 6) for w in old],
+            median_setup_ms={arm: median(row["setup_ms"][arm] for row in pairs) for arm in ARMS},
+            median_first_ms={arm: median(row["first_ms"][arm] for row in pairs) for arm in ARMS},
+            minimum_copies={k: min(row["jobs"][k] for row in pairs) for k in ARMS},
+            after_30={k: totals["missed"][k] - totals["first_missed"][k] for k in ARMS},
+            first_request_misses={
+                k: sum(0 in row["miss_indices"][k] for row in pairs) for k in ARMS
+            },
+        )
     return dict(
+        **extra,
+        **({"tiled": True} if tiled else {}),
         **({"split_checks": True} if split_checks else {}),
         direct_peer=direct_peer,
         seeds=[b["seed"] for b in boots],
@@ -121,8 +178,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--direct-peer", action="store_true")
     parser.add_argument("--split-checks", action="store_true")
+    parser.add_argument("--startup", action="store_true", help="same gate vs the previous split worker")
+    parser.add_argument("--tiled", action="store_true", help="production of full four-MiB hashes in tiles")
     parser.add_argument("boots", nargs=3, type=Path)
     args = parser.parse_args()
-    options = dict(direct_peer=args.direct_peer, split_checks=args.split_checks)
+    options = dict(direct_peer=args.direct_peer, split_checks=args.split_checks, startup=args.startup, tiled=args.tiled)
     records = [read_tail(p, **options) for p in args.boots]
     print(json.dumps(study(records, **options), indent=2, allow_nan=False))

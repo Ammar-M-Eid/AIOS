@@ -88,3 +88,16 @@ Two-lane comparison on Ubuntu 26.10
     python3 -B -m tools.vmware.tail --direct-peer --split-checks research/ram-window/split/boot-{1,2,3}.txt
     python3 -B -m unittest tools.vmware.test_tail
 The three two-lane guests scored 5, 8 and 12 misses. Every block cleared both 80 percent background thresholds. All nine fresh launches passed 31 guest Python cases and nine Rust actuator tests each. Offline WSL passed 31 service tests, 51 review and evidence tests, three detector tests and nine Rust actor tests. Both 16-frame scenarios verified cycle and no-cycle behavior, stale samples, audit integrity and no permit. All test guests shut down.
+
+28 December 2026 | Startup qualification | Ubuntu WSL, unprivileged execution
+
+Ran 31 tests in 9.816s
+OK
+
+Ran 61 tests in 1.551s
+OK
+
+Verified 16 frames, 12 observed_cycle, expired evidence, audit chain intact, no permit
+Verified 16 frames, 12 no_observed_cycle, expired evidence, audit chain intact, no permit
+
+Independent live guest records include all six lab completion markers and test counts under research/ram-window/startup and research/ram-window/tiles. Both latency comparisons failed. The regression suite requires the negative results to remain reproducible.

@@ -73,3 +73,11 @@ The first candidate missed 87/810. Its weakest pair completed 3,879 jobs against
 The revised worker T missed 25 of 810 deadlines, a 79.2% reduction from the previous 120. In the new series, the earlier worker R missed 226 and observation B missed 761. T kept at least 80% of background work in 9/9 blocks against B and 9/9 against R. The minima were 128.09% and 124.12%. The predeclared comparison passed.
 
 Across nine fresh Ubuntu 26.10 launches, all 54 CPU, RAM and disk checks and nine loaded RAM faults restored their controls. The longest loaded rollback was 1023.21 ms from application. Each guest passed 31 Python and nine Rust actuator tests. The direct peer retained ownership of its view through a forced fault. Independent Rust readback confirmed 64 MiB after permit loss. See research/RAM_TAIL.md for raw counts and limits.
+
+## Six independent Ubuntu 26.10 startups
+
+The original launcher 6a2efc0 missed 49 early and 75 overall. The next three launches used fbe39f5. Both cohorts retained all 90 requests per arm and all three forced errors. T missed 26 of 270 early deadlines and 26 of 810 overall. The previous worker R missed 21 early and 81 overall on the same boots. T completed at least 80% of the background jobs in 9/9 pairs against observation and 9/9 against R. Minimum retention reached 122.69% and 88.46% respectively. The registered comparison failed.
+
+All six fresh Ubuntu 26.10 boots passed CPU, memory and I/O expiry and forced recovery checks, 36 controls in total. Each guest passed 31 Python and nine Rust actuator tests. The six additional loaded faults restored 64 MiB. The longest observed delay from loaded revocation to restoration was 77.57 ms.
+
+For the bounded reader, the three loaded fault leases lasted 898.960, 912.610, 895.860 ms. Restoration followed permit revocation by 25.450, 25.750, 0.260 ms respectively. Read research/RAM_STARTUP.md for all block orders, timings, interpretation and the replay amendment. Source traces live in research/ram-window/startup and research/ram-window/tiles.

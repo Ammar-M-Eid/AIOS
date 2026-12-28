@@ -88,12 +88,12 @@ def read(fn, quality, name):
 
 def rates(now, old, elapsed, quality, name):
     if now is None:
-        quality[name] = "unavailable"
+        quality.setdefault(name, "unavailable")
         return None
     if old is None:
         quality[name] = "warmup"
         return None
-    if elapsed <= 0 or any(now[k] < old[k] for k in now):
+    if elapsed <= 0 or now.keys() != old.keys() or any(now[k] < old[k] for k in now):
         quality[name] = "reset"
         return None
     return {k + "_s": (v - old[k]) / elapsed for k, v in now.items()}

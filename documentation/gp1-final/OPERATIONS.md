@@ -116,3 +116,9 @@ The validator recomputes every count from guest-relative monotonic clocks and ve
 
 
 The updated profile requires the same local ISO and a cooperating lab workload. Use the direct copy and split checks only in this isolated guest. The enrollment owner adds both opt-ins after the deadline and tail profiles. All three launches require the synthetic scratch digest, 270 mappings on abstention, two mappings on enabled T, a complete copy footprint and nine positive T decisions for this record. A different replication may abstain. Count each abstention. Verify expiry and recovery even when background work exceeds both comparators.
+
+## Replaying application startup
+
+The enrolled foreground reader uses one helper to hash the middle slot of each request. Two reusable 512 KiB buffers replace two 4 MiB buffers. Each original slot feeds eight sequential reads into a single digest. Each block still verifies 270 ordered 4 MiB hashes. The first request pays for construction and first touch. The last pays for shutdown. The uncapped background loop shares guest CPU 1 with the helper.
+
+Use the authorized Ubuntu 26.10 guest template offline. Append --startup after --split-checks for the first cohort and append --tiled for the confirmation. Replay the allowlisted serial files using tools.vmware.tail in the exact recorded mode. Follow tools/vmware/README.md for commands. Check the permit, readback, close and loaded restoration before interpreting latency. Preserve refusal as a whole measured burst. Stop on a missing proof, recovery record or changed release count. The tiled study failed with 26 misses. Keep the previous reference.

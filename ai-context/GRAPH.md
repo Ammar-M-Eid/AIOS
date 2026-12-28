@@ -23,3 +23,7 @@ Use parse_proposal, read_proposal and decide for rejection reasons. Trace watch_
 ## Regression investigation
 
 Trace [policy history](../gp1_demo/pressure_gate.py) to [request samples](../tools/vmware/study.py), [accuracy checks](../tools/vmware/matched.py), [counting](../tools/vmware/tail.py) and [corruption tests](../tools/vmware/test_tail.py). The controller can propose a bounded lease. The kernel, Rust actor and observer journal supply separate evidence. [The comparison](../research/RAM_TAIL.md) links every fresh guest. Verify dynamic results through the CLI.
+
+## First arrival and shutdown
+
+Follow [the enrolled reader and DigestLane](../tools/vmware/study.py) through [request-clock validation](../tools/vmware/matched.py) to [per-pair scoring](../tools/vmware/tail.py), [Linux proof and mutation tests](../tools/vmware/test_startup.py) and [two-page evidence generation](../tools/vmware/startup_report.py). Check [the study](../research/RAM_STARTUP.md) for the clock amendment and the rejected cohort. Graph edges establish code references. Replay determines the scores.

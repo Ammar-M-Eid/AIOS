@@ -12,13 +12,17 @@ def encode(obj):
     return json.dumps(obj, sort_keys=True, allow_nan=False, separators=(",", ":"))
 
 
-def connect(home, name="samples", readonly=False):
+def connect(home, name="samples", readonly=False, create=True):
     path = (Path(home) / (name + ".sqlite3")).resolve()
     if readonly:
         db = sqlite3.connect(path.as_uri() + "?mode=ro", uri=True, timeout=2)
         db.execute("PRAGMA query_only=ON")
     else:
-        db = sqlite3.connect(path, timeout=3)
+        db = (
+            sqlite3.connect(path, timeout=3)
+            if create
+            else sqlite3.connect(path.as_uri() + "?mode=rw", uri=True, timeout=3)
+        )
         db.execute("PRAGMA synchronous=FULL")
     return db
 
@@ -50,6 +54,8 @@ def init(home):
 
 
 def save(home, sample, keep=600, mib=128):
+    if type(keep) is not int or keep < 1 or type(mib) is not int or mib < 1:
+        raise ValueError("invalid retention bounds")
     with closing(connect(home)) as db, db:
         pages = mib * 1024**2 // db.execute("PRAGMA page_size").fetchone()[0]
         if db.execute(f"PRAGMA max_page_count={pages}").fetchone()[0] > pages:
@@ -63,6 +69,8 @@ def save(home, sample, keep=600, mib=128):
 
 
 def window(home, count=1):
+    if type(count) is not int or count < 1:
+        raise ValueError("invalid window size")
     with closing(connect(home, readonly=True)) as db:
         rows = db.execute(
             "SELECT sample FROM frames ORDER BY id DESC LIMIT ?", (count,)
@@ -92,9 +100,12 @@ def verify(home):
 
 
 def audit(home, kind, **details):
-    with closing(connect(home, "audit")) as db, db:
+    with closing(connect(home, "audit", create=False)) as db, db:
         db.execute("BEGIN IMMEDIATE")
-        seq, prev = db.execute("SELECT seq,hash FROM head WHERE singleton=1").fetchone()
+        head = db.execute("SELECT seq,hash FROM head WHERE singleton=1").fetchone()
+        if head is None:
+            raise RuntimeError("missing audit head")
+        seq, prev = head
         tail = db.execute(
             "SELECT id,hash FROM events ORDER BY id DESC LIMIT 1"
         ).fetchone()
@@ -122,6 +133,7 @@ def heartbeat(home, data=None):
         with closing(connect(home, readonly=True)) as db:
             row = db.execute("SELECT value FROM health WHERE id=1").fetchone()
             return json.loads(row[0]) if row else {}
+
 
 def set_collector(home, run, state):
     """A separate slot keeps the independent watchdog from masking a stop."""

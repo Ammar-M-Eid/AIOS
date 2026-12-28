@@ -1,7 +1,7 @@
 #!/bin/sh
 # Run on Linux or Ubuntu WSL from the project root with the verified Ubuntu desktop ISO.
 set -eu
-[ "$#" -le 11 ] || exit 2
+[ "$#" -le 13 ] || exit 2
 case "${3:-}" in
     --study|"") ;;
     *) echo "optional third argument must be --study" >&2; exit 2 ;;
@@ -30,6 +30,12 @@ fi
 if [ "${11:-}" ] && { [ "${10:-}" != "--direct-peer" ] || [ "${11}" != "--split-checks" ]; }; then
     exit 2
 fi
+if [ "${12:-}" ] && { [ "${11:-}" != "--split-checks" ] || [ "${12}" != "--startup" ]; }; then
+    exit 2
+fi
+if [ "${13:-}" ] && { [ "${12:-}" != "--startup" ] || [ "${13}" != "--tiled" ]; }; then
+    exit 2
+fi
 iso="${1:?give the path to ubuntu-26.10-desktop-amd64.iso}"
 dest="${2:?give a new launcher.iso output path}"
 test ! -e "$dest"
@@ -47,4 +53,4 @@ binary(){
 items=[json.loads(line) for line in sys.stdin if line.startswith("{")]
 print(next(i["executable"] for i in items if i.get("executable") and i.get("target",{}).get("name")=="aios-actuator"))' < "$1"
 }
-python3 -B tools/vmware/build_helper.py "$stage" "$dest" "$(binary "$stage/tests")" "$(binary "$stage/build")" ${3:+"$3"} ${4:+"$4"} ${5:+"$5"} ${6:+"$6"} ${7:+"$7"} ${8:+"$8"} ${9:+"$9"} ${10:+"${10}"} ${11:+"${11}"}
+python3 -B tools/vmware/build_helper.py "$stage" "$dest" "$(binary "$stage/tests")" "$(binary "$stage/build")" ${3:+"$3"} ${4:+"$4"} ${5:+"$5"} ${6:+"$6"} ${7:+"$7"} ${8:+"$8"} ${9:+"$9"} ${10:+"${10}"} ${11:+"${11}"} ${12:+"${12}"} ${13:+"${13}"}

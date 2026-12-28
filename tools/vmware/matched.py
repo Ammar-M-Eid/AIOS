@@ -90,7 +90,23 @@ def check_copies(win, direct):
         raise ValueError("inconsistent background work")
 
 
-def check_samples(win, expected):
+def check_startup(win, enabled):
+    """Validate synchronous construction and teardown inside measured jobs."""
+    init = win.pop("startup_ns", None)
+    close = win.pop("teardown_ns", None)
+    if (type(init) is not int or type(close) is not int
+            or min(init, close) < 0 or enabled and min(init, close) == 0
+            or not enabled and (init or close)):
+        raise ValueError("invalid workspace lifetime")
+    t = win.get("timing_ns")
+    if (type(t) is not list or len(t) != 90
+            or any(type(t[i]) is not list or len(t[i]) != 3
+                   or type(t[i][2]) is not int or cost > t[i][2]
+                   for i, cost in [(0, init), (-1, close)])):
+        raise ValueError("setup or teardown outside active service")
+
+
+def check_samples(win, expected, *, tiled=False):
     """Verify every arrival from the guest monotonic clock before aggregating."""
     mode = win.pop("workspace", None)
     if type(mode) is not int or mode != expected:
@@ -111,13 +127,26 @@ def check_samples(win, expected):
             raise ValueError("bad time sample")
         issue, finish, active = sample
         release = i * 50_000_000
+        # Thread CPU stops just AFTER the wall-clock finish. New guest
+        # recordings therefore bound it by the next issue, when available.
+        # Keep the historical check for older profiles and the last job.
+        limit = active
+        if tiled and i + 1 < len(timing):
+            nxt = timing[i + 1]
+            if type(nxt) is not list or len(nxt) != 3 or type(nxt[0]) is not int:
+                raise ValueError("invalid successor")
+            limit = nxt[0] - issue
         if (issue < max(previous, release) or not 0 < active <= finish - issue
-                or cpu > active + 1_000_000):
+                or cpu > limit + 1_000_000):
             raise ValueError("invalid request clocks")
         previous = finish
         elapsed.append(finish - release)
         start_lags.append(issue - release)
         active_count += active > 25_000_000
+    # Include a whole-burst check so gaps between requests cannot inflate
+    # the total primary CPU budget. The helper has its own thread clock.
+    if tiled and sum(thread) > sum(row[2] for row in timing) + 1_000_000:
+        raise ValueError("thread CPU exceeds burst service")
     first = win.pop("first_missed", None)
     if type(first) is not int or first != sum(v > 25_000_000 for v in elapsed[:30]):
         raise ValueError("wrong first-window count")
@@ -143,8 +172,12 @@ def matrix_size(reclaim, ram_window, deadlines):
 
 
 def validate(
-    seed, trials, *, reclaim=False, ram_window=False, peer_lane=False, deadlines=False, tail=False, direct_peer=False, split_checks=False
+    seed, trials, *, reclaim=False, ram_window=False, peer_lane=False, deadlines=False, tail=False, direct_peer=False, split_checks=False, startup=False, tiled=False
 ):
+    if tiled and not startup:
+        raise ValueError("tiled replay requires startup mode")
+    if startup and not split_checks:
+        raise ValueError("startup requires enrolled helper")
     if split_checks and not direct_peer:
         raise ValueError("split treatment needs direct peer")
     if direct_peer and not tail:
@@ -223,16 +256,20 @@ def validate(
                 uses_buffer = arm in ("R", "T", "F") and r["applied"]
                 if tail:
                     mode = 1 if direct_peer or arm == "R" else 2
-                    split = split_checks and uses_buffer and arm in ("T", "F")
+                    split = split_checks and uses_buffer and (startup or arm in ("T", "F"))
                     if split_checks:
                         sibling = win.pop("sibling_ns", None)
                         if (type(sibling) is not list or len(sibling) != (90 if split else 0)
                                 or any(type(c) is not int or c <= 0 for c in sibling)):
                             raise ValueError("unverified helper accounting")
                         mode = 4 if split else mode
-                    check_samples(win, mode if uses_buffer else 0)
+                    if startup:
+                        if split and arm != "R":
+                            mode = 6 if tiled else 5
+                        check_startup(win, uses_buffer)
+                    check_samples(win, mode if uses_buffer else 0, tiled=tiled)
                     if direct_peer:
-                        check_copies(win, arm in ("T", "F"))
+                        check_copies(win, arm in ("T", "F") or startup and arm == "R")
                 expected_maps = 1 if uses_buffer else 270
                 if tail and split:
                     expected_maps = 2
@@ -245,7 +282,7 @@ def validate(
                 digest = proof
             check_window(win, count, arm == "solo")
         old = all(x["missed"] >= 2 and x["psi"] >= 1 for x in r["pre"])
-        rule = eligible(kind, r["pre"], near_budget=tail and arm == "T")
+        rule = eligible(kind, r["pre"], near_budget=tail and (arm == "T" or startup and arm == "R"))
         changed = arm in ("C", "F") or (arm in ("D", "R", "T") and rule) or (arm == "A" and old)
         before, after = (
             ("67108864", "167772160" if ram_window else "134217728")
@@ -292,7 +329,7 @@ RESERVATION = "AIOS_PEER_RESERVE isolated=1 nohz_full=1"
 
 
 def parse(
-    text, *, reclaim=False, ram_window=False, peer_lane=False, reserve_peer=False, deadlines=False, tail=False, direct_peer=False, split_checks=False
+    text, *, reclaim=False, ram_window=False, peer_lane=False, reserve_peer=False, deadlines=False, tail=False, direct_peer=False, split_checks=False, startup=False, tiled=False
 ):
     text = re.sub(r"\x1b(?:\[[0-9;]*m|\(B)", "", text)
     if text.count("AIOS_RECLAIM_CHECK") != int(reclaim):
@@ -352,6 +389,20 @@ def parse(
         )
     ):
         raise ValueError("unexpected split profile")
+    if text.count("AIOS_STARTUP_CHECK") != int(startup) or (
+        startup and (
+            not split_checks or not text.index("AIOS_SPLIT_CHECKS")
+            < text.index("AIOS_STARTUP_CHECK") < text.index("AIOS_RAM_WINDOW")
+        )
+    ):
+        raise ValueError("unexpected startup profile")
+    if text.count("AIOS_TILED_CHECK") != int(tiled) or (
+        tiled and (
+            not startup or not text.index("AIOS_STARTUP_CHECK")
+            < text.index("AIOS_TILED_CHECK") < text.index("AIOS_RAM_WINDOW")
+        )
+    ):
+        raise ValueError("unexpected half-MiB profile")
     controls = extract(text)
     labels = (
         "AIOS_LAB_BEGIN",
@@ -419,7 +470,7 @@ def parse(
         raise ValueError("default lease outside lab band")
     validate(
         seed, trials, reclaim=reclaim, ram_window=ram_window,
-        peer_lane=peer_lane, deadlines=deadlines, tail=tail, direct_peer=direct_peer, split_checks=split_checks,
+        peer_lane=peer_lane, deadlines=deadlines, tail=tail, direct_peer=direct_peer, split_checks=split_checks, startup=startup, tiled=tiled,
     )
     record = dict(seed=seed, controls=controls, trials=trials)
     if reserve_peer:

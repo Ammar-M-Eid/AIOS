@@ -58,3 +58,9 @@ The [third experiment](../research/RAM_TAIL.md) adds one enrolled helper thread 
 ## Two-lane application opt-in
 
 Revision 00ef763 keeps both foreground mappings in the enrolled memory group. The primary subject stays on guest CPU 0. A single enrolled helper shares CPU 1 with the unrestricted peer. Startup and shutdown count against response time. The middle digest must join before the next arrival can be processed. The worker sends no policy commands. For evidence use [the individual job clocks](../research/RAM_TAIL.md) and [the replay](../tools/vmware/tail.py). The default profile starts without the helper.
+
+## Startup ownership
+
+The [enrolled worker](../tools/vmware/study.py) uses the existing single foreground cgroup with a timing-only command channel. The independent policy service still checks enrollment, freshness and bounds and the Rust actuator alone changes memory.high. The worker receives its scoped reuse profile after readback. Its single helper hashes one part of the current request on guest CPU 1. The primary handles the other two and checks the ordered digest before completing the response. The permit monitor can restore the enrolled leaf while both workers run. The extra view belongs to the policy UID and grants no cgroup ownership. See UC-07, UC-08, UC-10, UC-12, UC-13 and UC-15 in the [catalog](../documentation/requirements/AIOS_Use_Case_Catalog.csv).
+
+The tiled study uses one 512 KiB buffer per lane and one incremental digest per 4 MiB slot. The single helper shares the foreground identity and memory budget. It operates on a read descriptor in the same guest. The previous executor runs in the same comparison with 4 MiB per lane. Enrollment, readback, deadline and watchdog rules apply to both.

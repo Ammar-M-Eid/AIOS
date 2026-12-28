@@ -68,3 +68,5 @@ Open the updated cover and speaker notes on the presentation machine. The team s
 
 - AIOS-GP1-Workload.pptx `f29f7cf2378332112d7e9f17f1ead4f8c131b5542ed0496093f2adfc4dbb088c`
 - AIOS-GP1-Workload.pdf `7d2714a774e30e0d1b3677fbf515fe93b83d8ddbb50a298c78ed1a0f0160b8fa`
+
+For the latest RAM comparison include [the two-page table](../../research/ram-window/RAM-startup.pdf), [all clocks and caveats](../../research/RAM_STARTUP.md) and both startup and tiles evidence folders.

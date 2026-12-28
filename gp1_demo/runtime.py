@@ -133,29 +133,46 @@ def decide(sample, prior, proposal, active=False, reason="no proposal"):
 
 def watch_once(home, permit_dir=None):
     permit = permit_dir / "permit" if permit_dir is not None else None
-    frames = storage.window(home)
-    now = time.monotonic_ns()
-    status = "ready"
-    if not storage.verify(home):
-        status = "audit_failure"
-    elif (
-        not frames
-        or frames[0]["boot"] != BOOT.read_text().strip()
-        or not fresh(now, frames[0]["mono_ns"])
-    ):
-        status = "stale"
-    elif (phase := storage.collector_state(home, frames[0]["run"])) != "running":
-        status = "collector_" + phase
-    previous = storage.heartbeat(home)
-    if status != previous.get("state") and status != "audit_failure":
-        storage.audit(home, "watchdog", state=status)
-    state = dict(state=status, mono_ns=now, run=frames[0]["run"] if frames else None)
-    storage.heartbeat(home, state)
-    if status == "ready" and permit is not None:
-        atomic(permit, f"{state['run']} {now}\n", 0o640)
-    elif permit is not None:
-        permit.unlink(missing_ok=True)
-    return state
+    issued = False
+    try:
+        frames = storage.window(home)
+        status = "ready"
+        if not storage.verify(home):
+            status = "audit_failure"
+        elif (
+            not frames
+            or frames[0]["boot"] != BOOT.read_text().strip()
+            or not fresh(time.monotonic_ns(), frames[0]["mono_ns"])
+        ):
+            status = "stale"
+        elif (phase := storage.collector_state(home, frames[0]["run"])) != "running":
+            status = "collector_" + phase
+        if status != "ready" and permit is not None:
+            permit.unlink(missing_ok=True)
+        previous = storage.heartbeat(home)
+        if status != previous.get("state") and status != "audit_failure":
+            storage.audit(home, "watchdog", state=status)
+        # Verification and audit I/O can block. Never renew an expired frame.
+        now = time.monotonic_ns()
+        if status == "ready" and not fresh(now, frames[0]["mono_ns"]):
+            status = "stale"
+            if permit is not None:
+                permit.unlink(missing_ok=True)
+        state = dict(state=status, mono_ns=now, run=frames[0]["run"] if frames else None)
+        storage.heartbeat(home, state)
+        if status == "ready" and permit is not None:
+            phase = storage.collector_state(home, frames[0]["run"])
+            if phase == "running" and fresh(time.monotonic_ns(), frames[0]["mono_ns"]):
+                atomic(permit, f"{state['run']} {now}\n", 0o640)
+                issued = True
+            else:
+                permit.unlink(missing_ok=True)
+                state.update(state="stale", mono_ns=time.monotonic_ns())
+                storage.heartbeat(home, state)
+        return state
+    finally:
+        if not issued and permit is not None:
+            permit.unlink(missing_ok=True)
 
 
 def check_watchdog(home, permit_dir, last_warning):
@@ -225,12 +242,14 @@ def status(home):
 
 def submit(home, sock, frame, decision):
     watch = storage.heartbeat(home)
+    phase = storage.collector_state(home, frame["run"])
     now = time.monotonic_ns()
     if (
         watch.get("state") != "ready"
-        or storage.collector_state(home, frame["run"]) != "running"
-        or watch["run"] != frame["run"]
-        or not fresh(now, watch["mono_ns"], 3_000_000_000)
+        or phase != "running"
+        or watch.get("run") != frame["run"]
+        or not fresh(now, watch.get("mono_ns"), 3_000_000_000)
+        or not fresh(now, decision.get("source_ns"))
         or not storage.verify(home)
     ):
         decision.update(outcome="DENY", reason="health lockout")
@@ -249,6 +268,20 @@ def submit(home, sock, frame, decision):
         )
     )
     storage.audit(home, "lease_request", run=frame["run"], request=msg)
+    # Audit verification and recording may outlast the proposal/heartbeat TTL.
+    watch = storage.heartbeat(home)
+    phase = storage.collector_state(home, frame["run"])
+    now = time.monotonic_ns()
+    if (
+        watch.get("state") != "ready"
+        or phase != "running"
+        or watch.get("run") != frame["run"]
+        or not fresh(now, decision["source_ns"])
+        or not fresh(now, watch.get("mono_ns"), 3_000_000_000)
+    ):
+        decision.update(outcome="DENY", reason="authorization expired")
+        storage.audit(home, "lease_result", run=frame["run"], request=msg, outcome="DENY")
+        return
     with socket.socket(socket.AF_UNIX) as s:
         s.settimeout(0.6)
         s.connect(str(sock))

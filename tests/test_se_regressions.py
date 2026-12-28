@@ -1,0 +1,90 @@
+"""Portable regression fixtures for runtime safety boundaries."""
+
+import json
+import sqlite3
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from gp1_demo import diagnostics, runtime, storage, telemetry
+
+
+class SafetyRegression(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.home = Path(temp.name)
+        storage.init(self.home)
+        storage.set_collector(self.home, "run", "running")
+        self.permit = self.home / "permit"
+        self.permit.write_text("previous permit")
+        self.boot = self.home / "boot"
+        self.boot.write_text("boot-id")
+
+    def test_watchdog_retracts_permit_on_read_exception(self):
+        with patch.object(storage, "window", side_effect=sqlite3.OperationalError):
+            with self.assertRaises(sqlite3.OperationalError):
+                runtime.watch_once(self.home, self.home)
+        self.assertFalse(self.permit.exists())
+
+    def test_watchdog_does_not_renew_frame_expiring_during_audit(self):
+        storage.save(self.home, {"run": "run", "boot": "boot-id", "mono_ns": 100})
+        with patch.object(runtime, "BOOT", self.boot), patch.object(
+            runtime.time, "monotonic_ns", side_effect=[100, 6_000_000_100]
+        ):
+            self.assertEqual(runtime.watch_once(self.home, self.home)["state"], "stale")
+        self.assertFalse(self.permit.exists())
+
+    def test_audit_cannot_recreate_missing_database(self):
+        path = self.home / "audit.sqlite3"
+        path.unlink()
+        with self.assertRaises(sqlite3.OperationalError):
+            storage.audit(self.home, "test")
+        self.assertFalse(path.exists())
+
+    def test_expired_proposal_never_connects(self):
+        storage.heartbeat(self.home, {"state": "ready", "run": "run", "mono_ns": 6_000_000_000})
+        decision = {"source_ns": 1}
+        with patch.object(runtime.time, "monotonic_ns", return_value=6_000_000_000), patch.object(runtime.socket, "socket") as sock:
+            runtime.submit(self.home, "unused", {"run": "run"}, decision)
+            sock.assert_not_called()
+        self.assertEqual(decision["outcome"], "DENY")
+
+    def test_heartbeat_revoked_after_audit_never_connects(self):
+        decision = dict(source_ns=100, pid=12, start_ticks=2, resource="cpu", value=100)
+        with patch.object(runtime.time, "monotonic_ns", return_value=100), patch.object(
+            storage, "heartbeat", side_effect=[
+                {"state": "ready", "run": "run", "mono_ns": 100},
+                {"state": "stale", "run": "run", "mono_ns": 100},
+            ]
+        ), patch.object(runtime.socket, "socket") as sock:
+            runtime.submit(self.home, "unused", {"run": "run"}, decision)
+            sock.assert_not_called()
+        self.assertEqual(decision["outcome"], "DENY")
+        self.assertEqual(storage.events(self.home)[0]["details"]["outcome"], "DENY")
+
+    def test_invalid_retention_bounds(self):
+        for value in (0, -1, True):
+            with self.assertRaises(ValueError):
+                storage.save(self.home, {}, keep=value)
+            with self.assertRaises(ValueError):
+                storage.window(self.home, value)
+
+    def test_strict_json_parser(self):
+        # Linux input path checks are covered in the runtime integration suite.
+        for raw in ('{"version":1,"version":2}', '{"value":NaN}', '{"value":Infinity}'):
+            with self.assertRaises(ValueError):
+                json.loads(raw, object_pairs_hook=diagnostics.unique_object,
+                           parse_constant=diagnostics.invalid_constant)
+        with self.assertRaises(ValueError):
+            runtime.parse_proposal(None, {}, 1)
+
+    def test_counter_schema_change_warms_up(self):
+        quality = {}
+        self.assertIsNone(telemetry.rates({"a": 1}, {"b": 2}, 1, quality, "rate"))
+        self.assertEqual(quality["rate"], "reset")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -19,10 +19,54 @@ DEADLINE_STUDY = sys.platform == "linux" and "aios.deadlines" in Path("/proc/cmd
 TAIL = sys.platform == "linux" and "aios.tail" in Path("/proc/cmdline").read_text().split()
 DIRECT_PEER = sys.platform == "linux" and "aios.direct_peer" in Path("/proc/cmdline").read_text().split()
 SPLIT_CHECKS = sys.platform == "linux" and "aios.split_checks" in Path("/proc/cmdline").read_text().split()
+STARTUP = sys.platform == "linux" and "aios.startup" in Path("/proc/cmdline").read_text().split()
+TILED = sys.platform == "linux" and "aios.tiled" in Path("/proc/cmdline").read_text().split()
 # Offline replay imports the order seed on workstations without procfs.
 PEER_LANE = sys.platform == "linux" and "aios.peer_lane" in Path("/proc/cmdline").read_text().split()
 STEP = 50_000_000
 SEED = 2610493
+
+
+class DigestLane:
+    """One enrolled middle read outstanding, no work beyond the current request."""
+
+    def __init__(self, compute, *, compact=False):
+        # Charge imports, thread creation, and the first page faults to release 0.
+        if compact:
+            # The guest image uses CPython's native FIFO. No queue module bootstrap.
+            from _queue import SimpleQueue
+        else:
+            from queue import SimpleQueue
+        from threading import Thread
+
+        self.requests = SimpleQueue()
+        self.replies = SimpleQueue()
+        self.thread = Thread(target=self._serve, args=(compute,), daemon=True)
+        self.thread.start()
+
+    def _serve(self, compute):
+        while (slot := self.requests.get()) is not None:
+            try:
+                result = compute(slot)
+            except Exception as exc:
+                self.replies.put(exc)
+                return
+            self.replies.put(result)
+
+    def begin(self, slot):
+        self.requests.put(slot)
+
+    def finish(self):
+        result = self.replies.get(timeout=2)
+        if isinstance(result, Exception):
+            raise result
+        return result
+
+    def close(self):
+        self.requests.put(None)
+        self.thread.join(timeout=1)
+        if self.thread.is_alive():
+            raise RuntimeError("digest helper did not exit")
 
 
 def worker(group, role, resource, pipe, commands, disk, uid, gid):
@@ -62,6 +106,15 @@ def worker(group, role, resource, pipe, commands, disk, uid, gid):
     side_costs = []
 
     def piece(work, slot):
+        if len(work) == MIB // 2:
+            # Hash the complete 4 MiB in order using one small workspace per lane.
+            digest = hashlib.sha256()
+            for offset in range(0, 4 * MIB, len(work)):
+                pos = slot * 4 * MIB + offset
+                if os.preadv(disk, [work], pos) != len(work):
+                    raise OSError("short tiled read")
+                digest.update(work)
+            return digest.digest()
         if os.preadv(disk, [work], slot * len(work)) != len(work):
             raise OSError("short page-cache read")
         return hashlib.sha256(work).digest()
@@ -87,10 +140,13 @@ def worker(group, role, resource, pipe, commands, disk, uid, gid):
                 if helper is not None:
                     # The second slot is independent. Commit digests in disk order.
                     base_slot = i * 3
-                    second = helper.submit(sibling, (base_slot + 1) % 24)
+                    if reuse in (5, 6):
+                        helper.begin((base_slot + 1) % 24)
+                    else:
+                        second = helper.submit(sibling, (base_slot + 1) % 24)
                     first = piece(scratch, base_slot % 24)
                     third = piece(scratch, (base_slot + 2) % 24)
-                    middle, cost = second.result()
+                    middle, cost = helper.finish() if reuse in (5, 6) else second.result()
                     side_costs.append(cost)
                     for value in (first, middle, third):
                         record.update(value)
@@ -124,7 +180,11 @@ def worker(group, role, resource, pipe, commands, disk, uid, gid):
         if direct and not (DIRECT_PEER and TAIL and role == "back"
                            and resource == "memory" and duration == 90 * STEP):
             raise RuntimeError("invalid peer opt-in")
-        if reuse == 4 and not (SPLIT_CHECKS and DIRECT_PEER and TAIL):
+        if reuse == 6 and not TILED:
+            raise RuntimeError("tiled scratch requires enrolled experiment")
+        if reuse in (5, 6) and not STARTUP:
+            raise RuntimeError("unexpected startup worker")
+        if reuse in (4, 5, 6) and not (SPLIT_CHECKS and DIRECT_PEER and TAIL):
             raise RuntimeError("unapproved helper")
         if reuse and not direct and not (DEADLINE_STUDY and resource == "memory" and role == "front"
                           and duration == 90 * STEP and repeat == 3 and not delay):
@@ -137,6 +197,8 @@ def worker(group, role, resource, pipe, commands, disk, uid, gid):
             record = hashlib.sha256() if scored else None
             mappings = 0
             cpu_times = []
+            setup_ns = 0
+            close_ns = 0
             for due in range(start, end, STEP):
                 wait = due - clock()
                 if wait > 0:
@@ -149,29 +211,42 @@ def worker(group, role, resource, pipe, commands, disk, uid, gid):
                     cpu_start = time.thread_time_ns()
                 # Charge first touch to job zero. No speculative work before arrival.
                 if reuse and scratch is None:
+                    part_bytes = MIB // 2 if reuse == 6 else 4 * MIB
                     if reuse == 2:
                         # Keep the mapping local to this process. Charge any page
                         # faults and teardown inside the original release schedule.
                         scratch = mmap.mmap(-1, 4 * MIB, flags=mmap.MAP_PRIVATE)
                         scratch.madvise(mmap.MADV_HUGEPAGE)
                     else:
-                        scratch = mmap.mmap(-1, 4 * MIB)
+                        scratch = mmap.mmap(-1, part_bytes)
                     mappings += 1
-                    if reuse == 4:
-                        from concurrent.futures import ThreadPoolExecutor
-
-                        side = mmap.mmap(-1, 4 * MIB)
+                    if reuse in (4, 5, 6):
+                        side = mmap.mmap(-1, part_bytes)
                         mappings += 1
-                        helper = ThreadPoolExecutor(max_workers=1)
+                        if reuse in (5, 6):
+                            helper = DigestLane(sibling, compact=reuse == 6)
+                        else:
+                            from concurrent.futures import ThreadPoolExecutor
+
+                            helper = ThreadPoolExecutor(max_workers=1)
+                    if STARTUP:
+                        setup_ns = clock() - active
                 job(count)
                 if scratch is not None and due + STEP == end:
                     if helper is not None:
-                        helper.shutdown(wait=True)
+                        if STARTUP:
+                            close_start = clock()
+                        if reuse in (5, 6):
+                            helper.close()
+                        else:
+                            helper.shutdown(wait=True)
                         helper = None
                         side.close()
                         side = None
                     scratch.close()
                     scratch = None
+                    if STARTUP and reuse in (4, 5, 6):
+                        close_ns = clock() - close_start
                 finish = clock()
                 if TAIL and scored:
                     cpu_times.append(time.thread_time_ns() - cpu_start)
@@ -184,6 +259,8 @@ def worker(group, role, resource, pipe, commands, disk, uid, gid):
                     if SPLIT_CHECKS:
                         print(json.dumps(side_costs), file=pipe, flush=True)
                         side_costs.clear()
+                        if STARTUP:
+                            print(setup_ns, close_ns, file=pipe, flush=True)
             print(json.dumps(readings), file=pipe, flush=True)
         else:
             verify = DIRECT_PEER and duration == 90 * STEP
@@ -292,7 +369,7 @@ def window(front, back, group, rival, resource, count, delay=False, reuse=False,
     profile = {}
     if DEADLINE_STUDY and count == 90:
         proof, maps = front.stdout.readline().split()
-        if int(maps) != (2 if reuse == 4 else 1 if reuse else 270):
+        if int(maps) != (2 if reuse in (4, 5, 6) else 1 if reuse else 270):
             raise RuntimeError("wrong foreground allocation count")
         profile.update(checksum=proof, mappings=int(maps))
         if TAIL:
@@ -300,8 +377,11 @@ def window(front, back, group, rival, resource, count, delay=False, reuse=False,
             profile["workspace"] = int(reuse)
             if SPLIT_CHECKS:
                 profile["sibling_ns"] = json.loads(front.stdout.readline())
-                if len(profile["sibling_ns"]) != (90 if reuse == 4 else 0):
+                if len(profile["sibling_ns"]) != (90 if reuse in (4, 5, 6) else 0):
                     raise RuntimeError("checksum accounting error")
+                if STARTUP:
+                    setup, close = map(int, front.stdout.readline().split())
+                    profile.update(startup_ns=setup, teardown_ns=close)
     readings = json.loads(front.stdout.readline())
     if TAIL and count == 90:
         profile["timing_ns"] = readings
@@ -495,7 +575,7 @@ def compare(
         def run(n):
             return window(
                 front, back, fg, bg, resource, n, delayed, n == 90 and reuse,
-                DIRECT_PEER and n == 90 and arm in ("T", "F"),
+                DIRECT_PEER and n == 90 and (arm in ("T", "F") or STARTUP and arm == "R"),
             )
 
         def overhead():
@@ -515,7 +595,9 @@ def compare(
         a, b = run(8), run(8)
         decision_start = clock()
         legacy = all(x["missed"] >= 2 and x["psi"] >= 1 for x in (a, b))
-        gate = eligible(resource, [a, b], near_budget=TAIL and arm == "T")
+        gate = eligible(resource, [a, b], near_budget=TAIL and (
+            arm == "T" or STARTUP and arm == "R"
+        ))
         info = dict(
             resource=resource,
             block=block,
@@ -548,7 +630,9 @@ def compare(
                     "audit",
                 )
         if DEADLINE_STUDY and info["applied"]:
-            if SPLIT_CHECKS and arm in ("T", "F"):
+            if STARTUP and arm in ("T", "F"):
+                reuse = 6 if TILED else 5
+            elif SPLIT_CHECKS and (arm in ("T", "F") or STARTUP and arm == "R"):
                 reuse = 4
             elif TAIL and not DIRECT_PEER and arm in ("T", "F"):
                 reuse = 2
@@ -710,6 +794,12 @@ def suite(lab):
         if SPLIT_CHECKS:
             lab.require(DIRECT_PEER, "shared checksum requires verified copies")
             print("AIOS_SPLIT_CHECKS", flush=True)
+        if STARTUP:
+            lab.require(SPLIT_CHECKS, "startup requires split profile")
+            print("AIOS_STARTUP_CHECK", flush=True)
+        if TILED:
+            lab.require(STARTUP, "tiled checks require startup clocks")
+            print("AIOS_TILED_CHECK", flush=True)
         print("AIOS_RAM_WINDOW", flush=True)
         # Avoid measuring system bring-up in the first randomized arm.
         time.sleep(60)
