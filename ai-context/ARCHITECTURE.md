@@ -1,5 +1,9 @@
 # Architecture
 
+**RAM control on nine fresh Ubuntu 26.10 boots.** The revised worker T missed 25 of 810 deadlines, a 79.2% reduction from the previous 120. In the new series, the earlier worker R missed 226 and observation B missed 761. T kept at least 80% of background work in 9/9 blocks against B and 9/9 against R. The minima were 128.09% and 124.12%. The predeclared comparison passed. One enrolled foreground helper shares guest CPU 1 with a cooperating background worker. This finding covers the cooperating lab workload under guest CPU reservation on one host. The ordinary service remains observation-only.
+
+[All 27 blocks](../research/RAM_TAIL.md) · [Three-page comparison](../research/ram-window/RAM-tail.pdf) · [Timing summary](../research/ram-window/split/summary.json) · [Rejected trial](../research/ram-window/tail/summary.json)
+
 **RAM deadlines on three new Ubuntu 26.10 boots.** The revised worker missed 120 of 810 deadlines. In the same study the previous controller missed 446 and observation missed 751. The previous reserved series recorded 235/810. The revised worker retained at least 80% of the observation arm's background work in 9/9 blocks. Its minimum was 90.43% (7,287 of 8,058 copies). Median paired p95 fell 97.96% against observation. The predeclared study passed. This result covers a cooperating synthetic worker on reserved guest CPUs.
 
 [Nine-block comparison](../research/RAM_DEADLINES.md) · [One-page results](../research/ram-window/deadline/RAM-deadlines.pdf) · [Replay data](../research/ram-window/deadline/summary.json)
@@ -42,3 +46,15 @@ Only the enrolled guest worker cooperated. After the Rust actuator verified a 64
 ## Tail admission boundary
 
 The [pressure rule](../gp1_demo/pressure_gate.py) receives two eight-response summaries. Only the guest controller T opts into near_budget. UC-02 supplies measurements. UC-07 gates policy, UC-08 requires actor revalidation, UC-10 governs the RAM write and UC-15 scores overhead and workload impact. See the [use-case catalog](../documentation/requirements/AIOS_Use_Case_Catalog.csv). Admission still sends a proposal via the collector and private actor socket. Only Rust controls the six-second 160 MiB threshold. The front process creates one private 4 MiB workspace and requests huge pages on verified T application. A hint cannot guarantee the kernel chose large pages. Revocation restores the owned leaf asynchronously. The process closes its own mapping with the last job. The ordinary service remains read-only.
+
+## Cooperating destination
+
+The next launcher removes the foreground page-size hint and reuses R's original mapping. With --direct-peer, the back worker opts into a view of its own 96 MiB region. This cooperation holds no authority over a setting. All B/R/T workers write 0x5A across the same slots. The loop reports complete 4 MiB assignments and verifies every destination byte after the timed period. Disable enrollment by dropping the opt-in at launcher build time. Memory policy denial still blocks lease and foreground mapping reuse. The loaded rollback path proceeds independently of the local copy loop.
+
+## Split verification handoff
+
+The [third experiment](../research/RAM_TAIL.md) adds one enrolled helper thread to the foreground worker only in the authorized guest profile. Its executor starts on demand, hashes slot 1 of each three-part request and joins within that burst. The main thread hashes slots 0 and 2 and combines all three digests in slot order. Thread clocks are stored separately. The actor still tracks the original process and memory group. GPU and other kernel interfaces are outside this path. The helper shares the guest CPU used by the background worker. The uncapped job counter and a byte-level destination check protect the admission test against silent data loss.
+
+## Two-lane application opt-in
+
+Revision 00ef763 keeps both foreground mappings in the enrolled memory group. The primary subject stays on guest CPU 0. A single enrolled helper shares CPU 1 with the unrestricted peer. Startup and shutdown count against response time. The middle digest must join before the next arrival can be processed. The worker sends no policy commands. For evidence use [the individual job clocks](../research/RAM_TAIL.md) and [the replay](../tools/vmware/tail.py). The default profile starts without the helper.

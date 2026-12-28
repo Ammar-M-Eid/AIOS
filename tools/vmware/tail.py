@@ -13,23 +13,24 @@ from .ram_window import replay
 
 ROOT = HISTORY / "tail"
 DIRECT = HISTORY / "direct"
+SPLIT = HISTORY / "split"
 ARMS = "BRT"
 
 
-def read_tail(path, *, direct_peer=False):
+def read_tail(path, *, direct_peer=False, split_checks=False):
     return replay(
         path, peer_lane=True, reserve_peer=True, deadlines=True,
-        tail=True, direct_peer=direct_peer,
+        tail=True, direct_peer=direct_peer, split_checks=split_checks,
     )
 
 
-def boot_blocks(guest, *, direct_peer=False):
+def boot_blocks(guest, *, direct_peer=False, split_checks=False):
     if guest.get("reservation") != RESERVATION:
         raise ValueError("missing reserved placement")
     trials = guest["trials"]
     validate(
         guest["seed"], trials, reclaim=True, ram_window=True,
-        peer_lane=True, deadlines=True, tail=True, direct_peer=direct_peer,
+        peer_lane=True, deadlines=True, tail=True, direct_peer=direct_peer, split_checks=split_checks,
     )
     if trials[0]["work"]["checksum"] != workload_digest():
         raise ValueError("unexpected scratch content")
@@ -39,7 +40,13 @@ def boot_blocks(guest, *, direct_peer=False):
         cases = {t["arm"]: t for t in trials if t["block"] == block}
         data = {arm: row["work"] for arm, row in cases.items()}
         jobs = {arm: w["jobs"] for arm, w in data.items()}
+        metrics = {}
+        if split_checks:
+            metrics["helper_ms"] = {
+                k: round(sum(w["sibling_ns"]) / 1e6, 3) for k, w in data.items()
+            }
         blocks.append(dict(
+            **metrics,
             block=block,
             order="".join(cases),
             applied={arm: row["applied"] for arm, row in cases.items()},
@@ -60,10 +67,10 @@ def boot_blocks(guest, *, direct_peer=False):
     return blocks
 
 
-def study(boots, *, direct_peer=False):
+def study(boots, *, direct_peer=False, split_checks=False):
     if len(boots) != 3 or len({b["seed"] for b in boots}) != 3:
         raise ValueError("three distinct guest launches required")
-    groups = [boot_blocks(b, direct_peer=direct_peer) for b in boots]
+    groups = [boot_blocks(b, direct_peer=direct_peer, split_checks=split_checks) for b in boots]
     pairs = [row for group in groups for row in group]
     ref = [
         read_boot(PREVIOUS / f"boot-{i}.txt")
@@ -92,6 +99,7 @@ def study(boots, *, direct_peer=False):
         and all(n == 9 for n in counts.values())
     )
     return dict(
+        **({"split_checks": True} if split_checks else {}),
         direct_peer=direct_peer,
         seeds=[b["seed"] for b in boots],
         boots=groups,
@@ -112,7 +120,9 @@ def study(boots, *, direct_peer=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--direct-peer", action="store_true")
+    parser.add_argument("--split-checks", action="store_true")
     parser.add_argument("boots", nargs=3, type=Path)
     args = parser.parse_args()
-    records = [read_tail(p, direct_peer=args.direct_peer) for p in args.boots]
-    print(json.dumps(study(records, direct_peer=args.direct_peer), indent=2, allow_nan=False))
+    options = dict(direct_peer=args.direct_peer, split_checks=args.split_checks)
+    records = [read_tail(p, **options) for p in args.boots]
+    print(json.dumps(study(records, **options), indent=2, allow_nan=False))

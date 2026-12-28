@@ -143,8 +143,10 @@ def matrix_size(reclaim, ram_window, deadlines):
 
 
 def validate(
-    seed, trials, *, reclaim=False, ram_window=False, peer_lane=False, deadlines=False, tail=False, direct_peer=False
+    seed, trials, *, reclaim=False, ram_window=False, peer_lane=False, deadlines=False, tail=False, direct_peer=False, split_checks=False
 ):
+    if split_checks and not direct_peer:
+        raise ValueError("split treatment needs direct peer")
     if direct_peer and not tail:
         raise ValueError("peer views require tail timing")
     if tail and not deadlines:
@@ -221,10 +223,20 @@ def validate(
                 uses_buffer = arm in ("R", "T", "F") and r["applied"]
                 if tail:
                     mode = 1 if direct_peer or arm == "R" else 2
+                    split = split_checks and uses_buffer and arm in ("T", "F")
+                    if split_checks:
+                        sibling = win.pop("sibling_ns", None)
+                        if (type(sibling) is not list or len(sibling) != (90 if split else 0)
+                                or any(type(c) is not int or c <= 0 for c in sibling)):
+                            raise ValueError("unverified helper accounting")
+                        mode = 4 if split else mode
                     check_samples(win, mode if uses_buffer else 0)
                     if direct_peer:
                         check_copies(win, arm in ("T", "F"))
-                if type(maps) is not int or maps != (1 if uses_buffer else 270):
+                expected_maps = 1 if uses_buffer else 270
+                if tail and split:
+                    expected_maps = 2
+                if type(maps) is not int or maps != expected_maps:
                     raise ValueError("wrong mapping count")
                 if not isinstance(proof, str) or not re.fullmatch("[0-9a-f]{64}", proof):
                     raise ValueError("missing workload digest")
@@ -280,7 +292,7 @@ RESERVATION = "AIOS_PEER_RESERVE isolated=1 nohz_full=1"
 
 
 def parse(
-    text, *, reclaim=False, ram_window=False, peer_lane=False, reserve_peer=False, deadlines=False, tail=False, direct_peer=False
+    text, *, reclaim=False, ram_window=False, peer_lane=False, reserve_peer=False, deadlines=False, tail=False, direct_peer=False, split_checks=False
 ):
     text = re.sub(r"\x1b(?:\[[0-9;]*m|\(B)", "", text)
     if text.count("AIOS_RECLAIM_CHECK") != int(reclaim):
@@ -331,6 +343,15 @@ def parse(
         )
     ):
         raise ValueError("unexpected direct peer mode")
+    if text.count("AIOS_SPLIT_CHECKS") != int(split_checks) or (
+        split_checks and (
+            not direct_peer
+            or not text.index("AIOS_DIRECT_PEER")
+            < text.index("AIOS_SPLIT_CHECKS")
+            < text.index("AIOS_RAM_WINDOW")
+        )
+    ):
+        raise ValueError("unexpected split profile")
     controls = extract(text)
     labels = (
         "AIOS_LAB_BEGIN",
@@ -398,7 +419,7 @@ def parse(
         raise ValueError("default lease outside lab band")
     validate(
         seed, trials, reclaim=reclaim, ram_window=ram_window,
-        peer_lane=peer_lane, deadlines=deadlines, tail=tail, direct_peer=direct_peer,
+        peer_lane=peer_lane, deadlines=deadlines, tail=tail, direct_peer=direct_peer, split_checks=split_checks,
     )
     record = dict(seed=seed, controls=controls, trials=trials)
     if reserve_peer:

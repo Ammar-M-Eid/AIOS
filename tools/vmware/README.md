@@ -86,3 +86,21 @@ For the second three-boot study append --direct-peer immediately after --tail. C
     python3 -B -m tools.vmware.tail --direct-peer first.log second.log third.log
 
 Use revision 54cf8f8 to reproduce the first treatment and separate image. See [outcomes](../../research/RAM_TAIL.md) for the second study revision. Controller enrollment remains restricted to the guest. The standard launcher has no direct peer flag.
+
+## Enrolled two-lane checks
+
+Use the same isolated 26.10 envelope and append --split-checks after --direct-peer on the local launcher. The frozen follow-up revision is 00ef763. All arms keep two vCPUs. All primary foreground processes use CPU 0 and competing jobs run on CPU 1. On verified T or F only, one application-owned thread also uses CPU 1 to read and hash the middle of three chunks in a second private scratch area. It has the same UID, process, authorization scope and leaf as the main thread. It has no actuator interface. The peer loses exclusivity, so examine copy retention in every pair. A burst with no lease cannot open a second mapping. Verify AIOS_SPLIT_CHECKS before the window, two mappings and 90 positive helper clock readings on every admitted T and forced F, zero helper samples for other arms, one matching digest and all restorations.
+
+    python3 -B -m tools.vmware.tail --direct-peer --split-checks first.log second.log third.log
+
+Read the [whole study](../../research/RAM_TAIL.md) before using these data. This treatment needs an enrolled application capable of independent reads and ordered verification. The normal service starts in observation mode.
+
+The three series use distinct orders and marker combinations. Keeping --direct-peer without --split-checks reproduces the cooperative copy comparison. Every T and loaded F in both modes must use the view, even if the foreground declines the lease. The copy loop has no policy socket or cgroup authority. Treat an assignment count as completed 4 MiB payloads and disclose that memoryview changes the copying implementation.
+
+### Verify helper placement and recovery
+
+Use a separate output file for each optional lab profile. For the helper series the full build line from the repository root is
+
+    sh tools/vmware/build.sh "$ISO" "$NEW_IMAGE" --study --reclaim --ram-window --peer-lane --reserve-peer --deadlines --tail --direct-peer --split-checks
+
+A response is late if it completes over 25 ms after its scheduled release. The foreground checksums parts 1 and 3. Its bounded helper reads and hashes part 2. Confirm the three ordered digests, the helper CPU samples, every peer count, and the six-second lease readbacks. A different replication may abstain. Count every abstention. On a loaded fault check the original 64 MiB setting at burst end and the permit loss interval separately. The signed-off configuration is opt-in and uses application cooperation. The dashboard provides no actuator interface.

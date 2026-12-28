@@ -104,3 +104,15 @@ Only the enrolled guest worker cooperated. After the Rust actuator verified a 64
 
     python3 -B -m tools.vmware.deadlines research/ram-window/deadline/boot-{1,2,3}.txt
     python3 -B -m unittest tools.vmware.test_deadlines
+
+## 12. Replay the three request studies
+
+The validator recomputes every count from guest-relative monotonic clocks and verifies the fixed scratch digest, randomized order, policy inputs, placement and loaded rollback. Check every T job count against B and R with 5T >= 4B and 5T >= 4R. Archive ordinary and forced recoveries separately. One enrolled foreground helper shares guest CPU 1 with a cooperating background worker. This finding covers the cooperating lab workload under guest CPU reservation on one host. The ordinary service remains observation-only.
+
+    python3 -B -m tools.vmware.tail research/ram-window/tail/boot-{1,2,3}.txt
+    python3 -B -m tools.vmware.tail --direct-peer research/ram-window/direct/boot-{1,2,3}.txt
+    python3 -B -m tools.vmware.tail --direct-peer --split-checks research/ram-window/split/boot-{1,2,3}.txt
+    python3 -B -m unittest tools.vmware.test_tail
+
+
+The updated profile requires the same local ISO and a cooperating lab workload. Use the direct copy and split checks only in this isolated guest. The enrollment owner adds both opt-ins after the deadline and tail profiles. All three launches require the synthetic scratch digest, 270 mappings on abstention, two mappings on enabled T, a complete copy footprint and nine positive T decisions for this record. A different replication may abstain. Count each abstention. Verify expiry and recovery even when background work exceeds both comparators.

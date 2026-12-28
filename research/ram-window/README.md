@@ -63,3 +63,7 @@ Replay the three new B/D/R guest logs from the repository root. The historical r
     python3 -B -m unittest tools.vmware.test_deadlines
 
 Compare parsed JSON with [the saved summary](deadline/summary.json). Use Bash for brace expansion or list the three files individually in boot order.
+
+## Tail study
+
+Use [the case-by-case study](../RAM_TAIL.md) and [the handout](RAM-tail.pdf). All three profiles use their own comparator counts. Use python3 -B -m tools.vmware.tail_report to rebuild from source with ReportLab.

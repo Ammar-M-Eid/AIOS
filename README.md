@@ -1,5 +1,11 @@
 # AIOS
 
+**RAM deadlines fell from 120 to 25 misses in 810 scheduled responses.** The final three fresh Ubuntu 26.10 boots retained at least 80% of completed background work in every matched comparison. The lowest share was 128.09% against observation and 124.12% against the previous controller. The latter missed 226 in these same blocks.
+
+This lab profile needs two cooperating applications. One foreground helper shares the peer's guest CPU. The peer writes into a fixed buffer through a writable view. All three arms verified every byte of the 96 MiB destination after timing. The ordinary service stays read-only.
+
+[All 27 blocks](research/RAM_TAIL.md) · [Three-page comparison](research/ram-window/RAM-tail.pdf) · [Timing summary](research/ram-window/split/summary.json) · [Rejected trial](research/ram-window/tail/summary.json)
+
 **RAM deadlines on three new Ubuntu 26.10 boots.** The revised worker missed 120 of 810 deadlines. In the same study the previous controller missed 446 and observation missed 751. The previous reserved series recorded 235/810. The revised worker retained at least 80% of the observation arm's background work in 9/9 blocks. Its minimum was 90.43% (7,287 of 8,058 copies). Median paired p95 fell 97.96% against observation. The predeclared study passed. This result covers a cooperating synthetic worker on reserved guest CPUs.
 
 [Nine-block comparison](research/RAM_DEADLINES.md) · [One-page results](research/ram-window/deadline/RAM-deadlines.pdf) · [Replay data](research/ram-window/deadline/summary.json)
