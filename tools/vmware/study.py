@@ -20,6 +20,7 @@ TAIL = sys.platform == "linux" and "aios.tail" in Path("/proc/cmdline").read_tex
 DIRECT_PEER = sys.platform == "linux" and "aios.direct_peer" in Path("/proc/cmdline").read_text().split()
 SPLIT_CHECKS = sys.platform == "linux" and "aios.split_checks" in Path("/proc/cmdline").read_text().split()
 STARTUP = sys.platform == "linux" and "aios.startup" in Path("/proc/cmdline").read_text().split()
+TILED = sys.platform == "linux" and "aios.tiled" in Path("/proc/cmdline").read_text().split()
 # Offline replay imports the order seed on workstations without procfs.
 PEER_LANE = sys.platform == "linux" and "aios.peer_lane" in Path("/proc/cmdline").read_text().split()
 STEP = 50_000_000
@@ -29,9 +30,13 @@ SEED = 2610493
 class DigestLane:
     """One enrolled middle read outstanding, no work beyond the current request."""
 
-    def __init__(self, compute):
+    def __init__(self, compute, *, compact=False):
         # Charge imports, thread creation, and the first page faults to release 0.
-        from queue import SimpleQueue
+        if compact:
+            # The guest image uses CPython's native FIFO. No queue module bootstrap.
+            from _queue import SimpleQueue
+        else:
+            from queue import SimpleQueue
         from threading import Thread
 
         self.requests = SimpleQueue()
@@ -101,6 +106,15 @@ def worker(group, role, resource, pipe, commands, disk, uid, gid):
     side_costs = []
 
     def piece(work, slot):
+        if len(work) == MIB // 2:
+            # Hash the complete 4 MiB in order using one small workspace per lane.
+            digest = hashlib.sha256()
+            for offset in range(0, 4 * MIB, len(work)):
+                pos = slot * 4 * MIB + offset
+                if os.preadv(disk, [work], pos) != len(work):
+                    raise OSError("short tiled read")
+                digest.update(work)
+            return digest.digest()
         if os.preadv(disk, [work], slot * len(work)) != len(work):
             raise OSError("short page-cache read")
         return hashlib.sha256(work).digest()
@@ -126,13 +140,13 @@ def worker(group, role, resource, pipe, commands, disk, uid, gid):
                 if helper is not None:
                     # The second slot is independent. Commit digests in disk order.
                     base_slot = i * 3
-                    if reuse == 5:
+                    if reuse in (5, 6):
                         helper.begin((base_slot + 1) % 24)
                     else:
                         second = helper.submit(sibling, (base_slot + 1) % 24)
                     first = piece(scratch, base_slot % 24)
                     third = piece(scratch, (base_slot + 2) % 24)
-                    middle, cost = helper.finish() if reuse == 5 else second.result()
+                    middle, cost = helper.finish() if reuse in (5, 6) else second.result()
                     side_costs.append(cost)
                     for value in (first, middle, third):
                         record.update(value)
@@ -166,9 +180,11 @@ def worker(group, role, resource, pipe, commands, disk, uid, gid):
         if direct and not (DIRECT_PEER and TAIL and role == "back"
                            and resource == "memory" and duration == 90 * STEP):
             raise RuntimeError("invalid peer opt-in")
-        if reuse == 5 and not STARTUP:
+        if reuse == 6 and not TILED:
+            raise RuntimeError("tiled scratch requires enrolled experiment")
+        if reuse in (5, 6) and not STARTUP:
             raise RuntimeError("unexpected startup worker")
-        if reuse in (4, 5) and not (SPLIT_CHECKS and DIRECT_PEER and TAIL):
+        if reuse in (4, 5, 6) and not (SPLIT_CHECKS and DIRECT_PEER and TAIL):
             raise RuntimeError("unapproved helper")
         if reuse and not direct and not (DEADLINE_STUDY and resource == "memory" and role == "front"
                           and duration == 90 * STEP and repeat == 3 and not delay):
@@ -195,19 +211,20 @@ def worker(group, role, resource, pipe, commands, disk, uid, gid):
                     cpu_start = time.thread_time_ns()
                 # Charge first touch to job zero. No speculative work before arrival.
                 if reuse and scratch is None:
+                    part_bytes = MIB // 2 if reuse == 6 else 4 * MIB
                     if reuse == 2:
                         # Keep the mapping local to this process. Charge any page
                         # faults and teardown inside the original release schedule.
                         scratch = mmap.mmap(-1, 4 * MIB, flags=mmap.MAP_PRIVATE)
                         scratch.madvise(mmap.MADV_HUGEPAGE)
                     else:
-                        scratch = mmap.mmap(-1, 4 * MIB)
+                        scratch = mmap.mmap(-1, part_bytes)
                     mappings += 1
-                    if reuse in (4, 5):
-                        side = mmap.mmap(-1, 4 * MIB)
+                    if reuse in (4, 5, 6):
+                        side = mmap.mmap(-1, part_bytes)
                         mappings += 1
-                        if reuse == 5:
-                            helper = DigestLane(sibling)
+                        if reuse in (5, 6):
+                            helper = DigestLane(sibling, compact=reuse == 6)
                         else:
                             from concurrent.futures import ThreadPoolExecutor
 
@@ -219,7 +236,7 @@ def worker(group, role, resource, pipe, commands, disk, uid, gid):
                     if helper is not None:
                         if STARTUP:
                             close_start = clock()
-                        if reuse == 5:
+                        if reuse in (5, 6):
                             helper.close()
                         else:
                             helper.shutdown(wait=True)
@@ -228,7 +245,7 @@ def worker(group, role, resource, pipe, commands, disk, uid, gid):
                         side = None
                     scratch.close()
                     scratch = None
-                    if STARTUP and reuse in (4, 5):
+                    if STARTUP and reuse in (4, 5, 6):
                         close_ns = clock() - close_start
                 finish = clock()
                 if TAIL and scored:
@@ -352,7 +369,7 @@ def window(front, back, group, rival, resource, count, delay=False, reuse=False,
     profile = {}
     if DEADLINE_STUDY and count == 90:
         proof, maps = front.stdout.readline().split()
-        if int(maps) != (2 if reuse in (4, 5) else 1 if reuse else 270):
+        if int(maps) != (2 if reuse in (4, 5, 6) else 1 if reuse else 270):
             raise RuntimeError("wrong foreground allocation count")
         profile.update(checksum=proof, mappings=int(maps))
         if TAIL:
@@ -360,7 +377,7 @@ def window(front, back, group, rival, resource, count, delay=False, reuse=False,
             profile["workspace"] = int(reuse)
             if SPLIT_CHECKS:
                 profile["sibling_ns"] = json.loads(front.stdout.readline())
-                if len(profile["sibling_ns"]) != (90 if reuse in (4, 5) else 0):
+                if len(profile["sibling_ns"]) != (90 if reuse in (4, 5, 6) else 0):
                     raise RuntimeError("checksum accounting error")
                 if STARTUP:
                     setup, close = map(int, front.stdout.readline().split())
@@ -614,7 +631,7 @@ def compare(
                 )
         if DEADLINE_STUDY and info["applied"]:
             if STARTUP and arm in ("T", "F"):
-                reuse = 5
+                reuse = 6 if TILED else 5
             elif SPLIT_CHECKS and (arm in ("T", "F") or STARTUP and arm == "R"):
                 reuse = 4
             elif TAIL and not DIRECT_PEER and arm in ("T", "F"):
@@ -780,6 +797,9 @@ def suite(lab):
         if STARTUP:
             lab.require(SPLIT_CHECKS, "startup requires split profile")
             print("AIOS_STARTUP_CHECK", flush=True)
+        if TILED:
+            lab.require(STARTUP, "tiled checks require startup clocks")
+            print("AIOS_TILED_CHECK", flush=True)
         print("AIOS_RAM_WINDOW", flush=True)
         # Avoid measuring system bring-up in the first randomized arm.
         time.sleep(60)

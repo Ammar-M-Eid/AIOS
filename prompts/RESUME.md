@@ -1,5 +1,9 @@
 # Resume AIOS engineering | 27 December 2026
 
+## Startup recheck | ubuntu-ram-startup from b1ed578
+
+First launcher 6a2efc0 already failed its admission-to-release study. Boot 1 recorded 20 early and 22 full misses in the first T block alone. Complete all three launches and retain them without reordering. A separately qualified bounded confirmation enables --tiled after --startup. See research/RAM_WINDOW_PLAN.md for all thresholds. Gate, profile, permits, watcher and clocks remain fixed. Require the past 22/25 baseline, matched R and both integer peer floors. Study images and private logs remain outside Git. No automatic actions outside the enrolled guest. Verify the private Graphify index before handoff.
+
 ## Startup check | ubuntu-ram-startup based on b1ed578
 
 Read research/RAM_WINDOW_PLAN.md and research/RAM_TAIL.md. Earlier enrolled T missed 25 of 810. The first 30 per block account for 22. All nine first jobs took over 25 ms. Test --startup against the previous T as concurrent R with the same command clock and view. Three new ordered launches required, recovery and copy ratios pending. Never omit startup cost or failed blocks. Ordinary operation stays read-only and model work is deferred.
