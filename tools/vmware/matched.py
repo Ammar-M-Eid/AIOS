@@ -17,13 +17,18 @@ ARMS = "ABCD"
 HOME = Path(__file__).resolve().parents[2] / "research" / "matched"
 
 
-def order(seed, *, reclaim=False, ram_window=False, deadlines=False, tail=False):
+def order(seed, *, reclaim=False, ram_window=False, deadlines=False, tail=False, opening=None):
     if type(seed) is not int or not 0 <= seed < 2**31:
         raise ValueError("bad experiment seed")
     rng = random.Random(seed)
     sequence = rng.sample(list(RESOURCES), 3)
     if ram_window:
         for block in range(1, 4):
+            if opening:
+                first = ("BRT".index(opening) + block - 1) % 3
+                for j in range(3):
+                    yield "memory", block, "BRT"[(first + j) % 3]
+                continue
             for arm in (rng.sample("BRT" if tail else "BDR", 3) if deadlines else rng.sample("BD", 2)):
                 yield "memory", block, arm
         yield "memory", 0, "F"
@@ -172,7 +177,7 @@ def matrix_size(reclaim, ram_window, deadlines):
 
 
 def validate(
-    seed, trials, *, reclaim=False, ram_window=False, peer_lane=False, deadlines=False, tail=False, direct_peer=False, split_checks=False, startup=False, tiled=False
+    seed, trials, *, reclaim=False, ram_window=False, peer_lane=False, deadlines=False, tail=False, direct_peer=False, split_checks=False, startup=False, tiled=False, paced=False
 ):
     if tiled and not startup:
         raise ValueError("tiled replay requires startup mode")
@@ -191,8 +196,13 @@ def validate(
         raise ValueError("peer placement requires RAM window")
     if not isinstance(trials, list) or len(trials) != matrix_size(reclaim, ram_window, deadlines):
         raise ValueError("unexpected matrix size")
+    opening = None
+    if paced:
+        if not tiled or not isinstance(trials[0], dict) or trials[0].get("arm") not in ("B", "R", "T"):
+            raise ValueError("invalid paced opening")
+        opening = trials[0]["arm"]
     for r, (kind, block, arm) in zip(
-        trials, order(seed, reclaim=reclaim, ram_window=ram_window, deadlines=deadlines, tail=tail)
+        trials, order(seed, reclaim=reclaim, ram_window=ram_window, deadlines=deadlines, tail=tail, opening=opening)
     ):
         keys = {
             "resource",
@@ -254,6 +264,16 @@ def validate(
                 proof = win.pop("checksum", None)
                 maps = win.pop("mappings", None)
                 uses_buffer = arm in ("R", "T", "F") and r["applied"]
+                if paced:
+                    wait = win.pop("front_wait_ns", -1)
+                    if wait is not None and (type(wait) is not int or wait <= 0):
+                        raise ValueError("invalid run-queue wait")
+                    pauses = win.pop("peer_pauses", None)
+                    enabled = uses_buffer and arm in ("T", "F")
+                    if (type(pauses) is not int or type(win.get("jobs")) is not int
+                            or not 0 <= pauses <= win["jobs"] // 4
+                            or bool(pauses) != enabled):
+                        raise ValueError("invalid peer pacing evidence")
                 if tail:
                     mode = 1 if direct_peer or arm == "R" else 2
                     split = split_checks and uses_buffer and (startup or arm in ("T", "F"))
@@ -268,6 +288,8 @@ def validate(
                             mode = 6 if tiled else 5
                         check_startup(win, uses_buffer)
                     check_samples(win, mode if uses_buffer else 0, tiled=tiled)
+                    if paced and wait is not None and wait > r["work"]["timing_ns"][9][1]:
+                        raise ValueError("run-queue wait exceeds elapsed time")
                     if direct_peer:
                         check_copies(win, arm in ("T", "F") or startup and arm == "R")
                 expected_maps = 1 if uses_buffer else 270
@@ -329,7 +351,7 @@ RESERVATION = "AIOS_PEER_RESERVE isolated=1 nohz_full=1"
 
 
 def parse(
-    text, *, reclaim=False, ram_window=False, peer_lane=False, reserve_peer=False, deadlines=False, tail=False, direct_peer=False, split_checks=False, startup=False, tiled=False
+    text, *, reclaim=False, ram_window=False, peer_lane=False, reserve_peer=False, deadlines=False, tail=False, direct_peer=False, split_checks=False, startup=False, tiled=False, paced=False
 ):
     text = re.sub(r"\x1b(?:\[[0-9;]*m|\(B)", "", text)
     if text.count("AIOS_RECLAIM_CHECK") != int(reclaim):
@@ -403,6 +425,11 @@ def parse(
         )
     ):
         raise ValueError("unexpected half-MiB profile")
+    markers = re.findall(r"^AIOS_PACED ([BRT])\r?$", text, re.MULTILINE)
+    if (text.count("AIOS_PACED") != int(paced) or len(markers) != int(paced)
+            or paced and (not tiled or not text.index("AIOS_TILED_CHECK")
+                          < text.index("AIOS_PACED") < text.index("AIOS_RAM_WINDOW"))):
+        raise ValueError("unexpected paced profile")
     controls = extract(text)
     labels = (
         "AIOS_LAB_BEGIN",
@@ -424,7 +451,7 @@ def parse(
         "Traceback (most recent" in text
         or not re.search(r"^OK\s*$", text, re.MULTILINE)
         or not rust_success
-        or not re.search(r"Ran 31 tests in [0-9.]+s", text)
+        or not re.search(r"Ran " + ("41" if paced else "31") + r" tests in [0-9.]+s", text)
         or text.count("AIOS_MATCH ") != matrix_size(reclaim, ram_window, deadlines)
     ):
         raise ValueError("incomplete guest tests")
@@ -470,8 +497,10 @@ def parse(
         raise ValueError("default lease outside lab band")
     validate(
         seed, trials, reclaim=reclaim, ram_window=ram_window,
-        peer_lane=peer_lane, deadlines=deadlines, tail=tail, direct_peer=direct_peer, split_checks=split_checks, startup=startup, tiled=tiled,
+        peer_lane=peer_lane, deadlines=deadlines, tail=tail, direct_peer=direct_peer, split_checks=split_checks, startup=startup, tiled=tiled, paced=paced,
     )
+    if paced and trials[0]["arm"] != markers[0]:
+        raise ValueError("wrong opening arm")
     record = dict(seed=seed, controls=controls, trials=trials)
     if reserve_peer:
         record["reservation"] = RESERVATION

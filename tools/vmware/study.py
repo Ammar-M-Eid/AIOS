@@ -21,6 +21,29 @@ DIRECT_PEER = sys.platform == "linux" and "aios.direct_peer" in Path("/proc/cmdl
 SPLIT_CHECKS = sys.platform == "linux" and "aios.split_checks" in Path("/proc/cmdline").read_text().split()
 STARTUP = sys.platform == "linux" and "aios.startup" in Path("/proc/cmdline").read_text().split()
 TILED = sys.platform == "linux" and "aios.tiled" in Path("/proc/cmdline").read_text().split()
+PACED = next((v.partition("=")[2] for v in Path("/proc/cmdline").read_text().split()
+              if v.startswith("aios.paced=")), "") if sys.platform == "linux" else ""
+
+
+def runqueue_wait():
+    """Linux per-thread run-queue wait. An unavailable clock stays unknown."""
+    try:
+        return int(Path("/proc/thread-self/schedstat").read_text().split()[1])
+    except (OSError, IndexError, ValueError):
+        return None
+
+
+def pace_peer(start, completed):
+    """Offer CPU 1 to the digest helper after each four completed copies."""
+    if completed % 4:
+        return 0
+    remaining = start + 500_000_000 - clock()
+    if remaining <= 0:
+        return 0
+    time.sleep(min(250_000, remaining) / 1e9)
+    return 1
+
+
 # Offline replay imports the order seed on workstations without procfs.
 PEER_LANE = sys.platform == "linux" and "aios.peer_lane" in Path("/proc/cmdline").read_text().split()
 STEP = 50_000_000
@@ -176,7 +199,11 @@ def worker(group, role, resource, pipe, commands, disk, uid, gid):
     print("ready", file=pipe, flush=True)
     for line in commands:
         start, duration, delay, reuse = map(int, line.split())
-        direct = reuse == 3
+        paced = reuse == 7
+        if paced and not (PACED in ("B", "R", "T") and TILED and STARTUP):
+            raise RuntimeError("unenrolled peer pacing")
+        pauses = 0
+        direct = reuse in (3, 7)
         if direct and not (DIRECT_PEER and TAIL and role == "back"
                            and resource == "memory" and duration == 90 * STEP):
             raise RuntimeError("invalid peer opt-in")
@@ -199,11 +226,14 @@ def worker(group, role, resource, pipe, commands, disk, uid, gid):
             cpu_times = []
             setup_ns = 0
             close_ns = 0
+            queue_delta = None
             for due in range(start, end, STEP):
                 wait = due - clock()
                 if wait > 0:
                     time.sleep(wait / 1e9)
                 issue = clock()
+                if PACED and scored and count == 0:
+                    queue_start = runqueue_wait()
                 if delay:
                     time.sleep(0.035)
                 active = clock()
@@ -247,6 +277,10 @@ def worker(group, role, resource, pipe, commands, disk, uid, gid):
                     scratch = None
                     if STARTUP and reuse in (4, 5, 6):
                         close_ns = clock() - close_start
+                if PACED and scored and count == 9:
+                    queue_end = runqueue_wait()
+                    if queue_start is not None and queue_end is not None and queue_end > queue_start:
+                        queue_delta = queue_end - queue_start
                 finish = clock()
                 if TAIL and scored:
                     cpu_times.append(time.thread_time_ns() - cpu_start)
@@ -261,6 +295,8 @@ def worker(group, role, resource, pipe, commands, disk, uid, gid):
                         side_costs.clear()
                         if STARTUP:
                             print(setup_ns, close_ns, file=pipe, flush=True)
+            if PACED and scored:
+                print(json.dumps(queue_delta), file=pipe, flush=True)
             print(json.dumps(readings), file=pipe, flush=True)
         else:
             verify = DIRECT_PEER and duration == 90 * STEP
@@ -274,6 +310,8 @@ def worker(group, role, resource, pipe, commands, disk, uid, gid):
                 while clock() < end:
                     job(count)
                     count += 1
+                    if paced:
+                        pauses += pace_peer(start, count)
             finally:
                 if direct:
                     destination.release()
@@ -281,6 +319,8 @@ def worker(group, role, resource, pipe, commands, disk, uid, gid):
             if verify:
                 if count < 24 or resident.count(0x5A) != len(resident):
                     raise RuntimeError("incomplete background footprint")
+                if PACED:
+                    print(pauses, file=pipe, flush=True)
                 print(count, int(direct), len(resident), count * len(chunk),
                       file=pipe, flush=True)
             else:
@@ -363,7 +403,7 @@ def window(front, back, group, rival, resource, count, delay=False, reuse=False,
     start = t + 10_000_000
     for p in (front, back):
         if p:
-            mode = int(reuse) if p is front else 3 * int(direct)
+            mode = int(reuse) if p is front else (7 if PACED and reuse == 6 and direct else 3 * int(direct))
             p.stdin.write(f"{start} {duration} {int(delay)} {mode}\n")
             p.stdin.flush()
     profile = {}
@@ -382,6 +422,8 @@ def window(front, back, group, rival, resource, count, delay=False, reuse=False,
                 if STARTUP:
                     setup, close = map(int, front.stdout.readline().split())
                     profile.update(startup_ns=setup, teardown_ns=close)
+    if PACED and count == 90:
+        profile["front_wait_ns"] = json.loads(front.stdout.readline())
     readings = json.loads(front.stdout.readline())
     if TAIL and count == 90:
         profile["timing_ns"] = readings
@@ -389,6 +431,8 @@ def window(front, back, group, rival, resource, count, delay=False, reuse=False,
             f - i * STEP > 25_000_000 for i, (_, f, _) in enumerate(readings[:30])
         )
     if DIRECT_PEER and count == 90:
+        if PACED:
+            profile["peer_pauses"] = int(back.stdout.readline())
         work, view, covered, copied = map(int, back.stdout.readline().split())
         if view != int(direct) or covered != 96 * MIB or copied != work * 4 * MIB:
             raise RuntimeError("peer accounting mismatch")
@@ -800,12 +844,19 @@ def suite(lab):
         if TILED:
             lab.require(STARTUP, "tiled checks require startup clocks")
             print("AIOS_TILED_CHECK", flush=True)
+        if PACED:
+            lab.require(TILED and PACED in ("B", "R", "T"), "invalid paced profile")
+            print("AIOS_PACED", PACED, flush=True)
         print("AIOS_RAM_WINDOW", flush=True)
         # Avoid measuring system bring-up in the first randomized arm.
         time.sleep(60)
     for resource in resources:
         plans = [] if ram_window else [(0, "solo"), (0, "delay")]
         for block in range(1, 4):
+            if PACED:
+                first = ("BRT".index(PACED) + block - 1) % 3
+                plans.extend((block, "BRT"[(first + j) % 3]) for j in range(3))
+                continue
             plans.extend(
                 (block, arm)
                 for arm in (

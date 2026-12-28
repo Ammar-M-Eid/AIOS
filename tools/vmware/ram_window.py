@@ -8,7 +8,7 @@ from statistics import median
 from .matched import RESERVATION, parse
 
 
-def replay(path, *, peer_lane=False, reserve_peer=False, deadlines=False, tail=False, direct_peer=False, split_checks=False, startup=False, tiled=False):
+def replay(path, *, peer_lane=False, reserve_peer=False, deadlines=False, tail=False, direct_peer=False, split_checks=False, startup=False, tiled=False, paced=False):
     return parse(
         path.read_text(encoding="utf8", errors="replace"),
         reclaim=True,
@@ -20,7 +20,7 @@ def replay(path, *, peer_lane=False, reserve_peer=False, deadlines=False, tail=F
         direct_peer=direct_peer,
         split_checks=split_checks,
         startup=startup,
-        tiled=tiled,
+        tiled=tiled, paced=paced,
     )
 
 

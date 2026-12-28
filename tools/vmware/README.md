@@ -126,3 +126,21 @@ Use launcher source fbe39f5 with a separate output image for the three fresh Ubu
     python3 -B -m tools.vmware.startup_report
 
 Run the brace expansion in Bash. Omit --tiled and use the startup directory for the rejected experiment. Compare the two summary.json files independently. Inspect clock_overlaps for diagnostic thread CPU samples that exceeded the previous service bound. [Validation amendment and scores](../../research/RAM_STARTUP.md).
+
+## Paced startup candidate
+
+The [tiled study](../../research/RAM_STARTUP.md) recorded 26 misses. Twenty occurred on two opening bursts. Setup took under 2 ms on both. CPU contention is a hypothesis. No paced guest result is available yet.
+
+This opt-in experiment changes the cooperating background worker only after the tiled foreground workspace is authorized for T or the loaded fault F. After each four complete 4 MiB copies it requests a pause of at most 250 microseconds, capped by time remaining in the first 500 ms. Linux may resume it later. This may reduce peer throughput. Both 80% per-block floors remain mandatory. B and R keep their original behavior. The default service and all historical profiles retain their previous settings.
+
+Use only the approved isolated guest procedure above. Prepare three images from the same revision and base ISO. Boot each once in B, R, T opening order with fresh scratch media. Within a boot rotate the opening arm across the three blocks. Keep every run, including failures. Save the three redacted serial records separately. The worker variants, their opening order and pacing form a new cohort. Comparing these runs to historical runs alone cannot establish causation.
+
+```bash
+for arm in B R T; do
+  sh tools/vmware/build.sh "$ISO" "paced-$arm.iso" --study --reclaim --ram-window --peer-lane --reserve-peer --deadlines --tail --direct-peer --split-checks --startup --tiled --paced="$arm" || exit 1
+done
+# After the three independent runs
+python3 -B -m tools.vmware.tail --direct-peer --split-checks --startup --tiled --paced paced-{B,R,T}.txt
+```
+
+The parser requires the paced marker, 41 guest tests, positive pause counts on admitted T/F and zero elsewhere. The report preserves the original 25 ms deadlines, 90 releases at 50 ms spacing, proof of equal work and recovery checks. It includes the maximum issue delay for the first ten scheduled releases and the primary thread's run-queue wait from the first issue through the tenth job. The latter can span more than 500 ms. Missing or non-increasing counters yield null. The helper and host scheduler are outside that counter. The existing acceptance rules still require fewer than 25 total and fewer than 22 early misses, plus improvements against concurrent R and the existing p95 and peer checks. Keep the split reader as reference pending fresh measurements.

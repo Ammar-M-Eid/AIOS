@@ -19,20 +19,20 @@ TILES = HISTORY / "tiles"
 ARMS = "BRT"
 
 
-def read_tail(path, *, direct_peer=False, split_checks=False, startup=False, tiled=False):
+def read_tail(path, *, direct_peer=False, split_checks=False, startup=False, tiled=False, paced=False):
     return replay(
         path, peer_lane=True, reserve_peer=True, deadlines=True,
-        tail=True, direct_peer=direct_peer, split_checks=split_checks, startup=startup, tiled=tiled,
+        tail=True, direct_peer=direct_peer, split_checks=split_checks, startup=startup, tiled=tiled, paced=paced,
     )
 
 
-def boot_blocks(guest, *, direct_peer=False, split_checks=False, startup=False, tiled=False):
+def boot_blocks(guest, *, direct_peer=False, split_checks=False, startup=False, tiled=False, paced=False):
     if guest.get("reservation") != RESERVATION:
         raise ValueError("missing reserved placement")
     trials = guest["trials"]
     validate(
         guest["seed"], trials, reclaim=True, ram_window=True,
-        peer_lane=True, deadlines=True, tail=True, direct_peer=direct_peer, split_checks=split_checks, startup=startup, tiled=tiled,
+        peer_lane=True, deadlines=True, tail=True, direct_peer=direct_peer, split_checks=split_checks, startup=startup, tiled=tiled, paced=paced,
     )
     if trials[0]["work"]["checksum"] != workload_digest():
         raise ValueError("unexpected scratch content")
@@ -58,6 +58,13 @@ def boot_blocks(guest, *, direct_peer=False, split_checks=False, startup=False, 
                     i for i, (_, f, _) in enumerate(window["timing_ns"])
                     if f - i * 50_000_000 > 25_000_000
                 ]
+        if paced:
+            metrics["front_wait_ns"] = {k: w["front_wait_ns"] for k, w in data.items()}
+            metrics["peer_pauses"] = {k: w["peer_pauses"] for k, w in data.items()}
+            metrics["first_500ms_max_issue_lag_ns"] = {
+                k: max(row[0] - i * 50_000_000 for i, row in enumerate(w["timing_ns"][:10]))
+                for k, w in data.items()
+            }
         if tiled:
             metrics["clock_overlaps"] = {
                 arm: [i for i, (triple, cpu) in enumerate(
@@ -91,13 +98,20 @@ def boot_blocks(guest, *, direct_peer=False, split_checks=False, startup=False, 
     return blocks
 
 
-def study(boots, *, direct_peer=False, split_checks=False, startup=False, tiled=False):
+def study(boots, *, direct_peer=False, split_checks=False, startup=False, tiled=False, paced=False):
     if len(boots) != 3 or len({b["seed"] for b in boots}) != 3:
         raise ValueError("three distinct guest launches required")
     groups = [
-        boot_blocks(b, direct_peer=direct_peer, split_checks=split_checks, startup=startup, tiled=tiled)
+        boot_blocks(b, direct_peer=direct_peer, split_checks=split_checks, startup=startup, tiled=tiled, paced=paced)
         for b in boots
     ]
+    if paced:
+        if [b["trials"][0]["arm"] for b in boots] != list("BRT"):
+            raise ValueError("expected opening arms B, R, T in boot order")
+        for directory in (STARTUP, TILES):
+            if set(json.loads((directory / "summary.json").read_text())["seeds"]).intersection(
+                    b["seed"] for b in boots):
+                raise ValueError("reused startup boot")
     pairs = [row for group in groups for row in group]
     ref = [
         read_boot(PREVIOUS / f"boot-{i}.txt")
@@ -155,6 +169,7 @@ def study(boots, *, direct_peer=False, split_checks=False, startup=False, tiled=
         )
     return dict(
         **extra,
+        **({"paced": True} if paced else {}),
         **({"tiled": True} if tiled else {}),
         **({"split_checks": True} if split_checks else {}),
         direct_peer=direct_peer,
@@ -180,8 +195,9 @@ if __name__ == "__main__":
     parser.add_argument("--split-checks", action="store_true")
     parser.add_argument("--startup", action="store_true", help="same gate vs the previous split worker")
     parser.add_argument("--tiled", action="store_true", help="production of full four-MiB hashes in tiles")
+    parser.add_argument("--paced", action="store_true")
     parser.add_argument("boots", nargs=3, type=Path)
     args = parser.parse_args()
-    options = dict(direct_peer=args.direct_peer, split_checks=args.split_checks, startup=args.startup, tiled=args.tiled)
+    options = dict(direct_peer=args.direct_peer, split_checks=args.split_checks, startup=args.startup, tiled=args.tiled, paced=args.paced)
     records = [read_tail(p, **options) for p in args.boots]
     print(json.dumps(study(records, **options), indent=2, allow_nan=False))
