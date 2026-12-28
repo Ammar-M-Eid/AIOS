@@ -1,5 +1,10 @@
 # Defense storyboard and rehearsal
 
+**RAM deadlines on three new Ubuntu 26.10 boots.** The revised worker missed 120 of 810 deadlines. In the same study the previous controller missed 446 and observation missed 751. The previous reserved series recorded 235/810. The revised worker retained at least 80% of the observation arm's background work in 9/9 blocks. Its minimum was 90.43% (7,287 of 8,058 copies). Median paired p95 fell 97.96% against observation. The predeclared study passed. This result covers a cooperating synthetic worker on reserved guest CPUs.
+
+[Nine-block comparison](../../research/RAM_DEADLINES.md) · [One-page results](../../research/ram-window/deadline/RAM-deadlines.pdf) · [Replay data](../../research/ram-window/deadline/summary.json)
+
+
 With guest CPU 1 reserved, median paired p95 fell 96.69% over all 90 responses. The competing worker retained at least 80% of its reference jobs in 9/9 pairs. Its worst result was 81.34%. The experiment passed the predeclared lab test. [Reserved-CPU measurement](../../research/RAM_RESERVED_RESULTS.md) and [qualification rules](../../research/RAM_WINDOW_PLAN.md).
 
 **How can the memory fix work while the workload slows down?** The rule uses completed jobs and high events to flag an impending slowdown. In the fourth guest the new gate flagged three positive histories, including two that escaped the old rule. A short increase of memory.high lowered early p95, then the 90-response p95 rose each time. In one block the competing worker completed only 75.07% of its reference jobs. Use [the block table](../../research/MATCHED_RESULTS.md) to explain the release decision.

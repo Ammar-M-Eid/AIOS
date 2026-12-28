@@ -1,0 +1,620 @@
+{
+  "seeds": [
+    249826448,
+    100940805,
+    2091363271
+  ],
+  "boots": [
+    [
+      {
+        "block": 1,
+        "order": "DRB",
+        "applied": {
+          "D": true,
+          "R": true,
+          "B": false
+        },
+        "history_misses": {
+          "D": [
+            8,
+            8
+          ],
+          "R": [
+            1,
+            2
+          ],
+          "B": [
+            3,
+            8
+          ]
+        },
+        "missed": {
+          "D": 63,
+          "R": 0,
+          "B": 90
+        },
+        "active_misses": {
+          "D": 60,
+          "R": 0,
+          "B": 90
+        },
+        "early_p95_ms": {
+          "D": 119.845,
+          "R": 19.833,
+          "B": 891.644
+        },
+        "decision_ms": {
+          "D": 304.44,
+          "R": 255.32,
+          "B": 0.04
+        },
+        "over_100_ms": {
+          "D": 4,
+          "R": 0,
+          "B": 90
+        },
+        "p95_ms": {
+          "D": 97.214,
+          "R": 17.258,
+          "B": 2191.123
+        },
+        "jobs": {
+          "D": 8500,
+          "R": 8998,
+          "B": 6634
+        },
+        "peer_vs_b_pct": 135.635,
+        "peer_vs_d_pct": 105.859,
+        "floor": true,
+        "floor_vs_d": true
+      },
+      {
+        "block": 2,
+        "order": "DBR",
+        "applied": {
+          "D": true,
+          "B": false,
+          "R": true
+        },
+        "history_misses": {
+          "D": [
+            1,
+            8
+          ],
+          "B": [
+            1,
+            8
+          ],
+          "R": [
+            2,
+            1
+          ]
+        },
+        "missed": {
+          "D": 10,
+          "B": 90,
+          "R": 0
+        },
+        "active_misses": {
+          "D": 9,
+          "B": 90,
+          "R": 0
+        },
+        "early_p95_ms": {
+          "D": 44.513,
+          "B": 634.218,
+          "R": 18.107
+        },
+        "decision_ms": {
+          "D": 202.44,
+          "B": 0.03,
+          "R": 279.12
+        },
+        "over_100_ms": {
+          "D": 0,
+          "B": 90,
+          "R": 0
+        },
+        "p95_ms": {
+          "D": 30.732,
+          "B": 1521.549,
+          "R": 16.291
+        },
+        "jobs": {
+          "D": 7645,
+          "B": 8620,
+          "R": 8984
+        },
+        "peer_vs_b_pct": 104.223,
+        "peer_vs_d_pct": 117.515,
+        "floor": true,
+        "floor_vs_d": true
+      },
+      {
+        "block": 3,
+        "order": "BDR",
+        "applied": {
+          "B": false,
+          "D": false,
+          "R": true
+        },
+        "history_misses": {
+          "B": [
+            1,
+            4
+          ],
+          "D": [
+            0,
+            1
+          ],
+          "R": [
+            1,
+            1
+          ]
+        },
+        "missed": {
+          "B": 83,
+          "D": 84,
+          "R": 0
+        },
+        "active_misses": {
+          "B": 83,
+          "D": 83,
+          "R": 0
+        },
+        "early_p95_ms": {
+          "B": 310.694,
+          "D": 219.129,
+          "R": 19.896
+        },
+        "decision_ms": {
+          "B": 0.09,
+          "D": 0.12,
+          "R": 279.12
+        },
+        "over_100_ms": {
+          "B": 77,
+          "D": 74,
+          "R": 0
+        },
+        "p95_ms": {
+          "B": 947.182,
+          "D": 642.196,
+          "R": 19.336
+        },
+        "jobs": {
+          "B": 6926,
+          "D": 8625,
+          "R": 8457
+        },
+        "peer_vs_b_pct": 122.105,
+        "peer_vs_d_pct": 98.052,
+        "floor": true,
+        "floor_vs_d": true
+      }
+    ],
+    [
+      {
+        "block": 1,
+        "order": "RDB",
+        "applied": {
+          "R": true,
+          "D": true,
+          "B": false
+        },
+        "history_misses": {
+          "R": [
+            8,
+            8
+          ],
+          "D": [
+            3,
+            1
+          ],
+          "B": [
+            4,
+            8
+          ]
+        },
+        "missed": {
+          "R": 47,
+          "D": 4,
+          "B": 90
+        },
+        "active_misses": {
+          "R": 45,
+          "D": 4,
+          "B": 90
+        },
+        "early_p95_ms": {
+          "R": 139.861,
+          "D": 25.771,
+          "B": 888.795
+        },
+        "decision_ms": {
+          "R": 281.67,
+          "D": 278.52,
+          "B": 0.1
+        },
+        "over_100_ms": {
+          "R": 3,
+          "D": 0,
+          "B": 90
+        },
+        "p95_ms": {
+          "R": 68.197,
+          "D": 24.827,
+          "B": 2194.097
+        },
+        "jobs": {
+          "R": 8066,
+          "D": 8330,
+          "B": 6403
+        },
+        "peer_vs_b_pct": 125.972,
+        "peer_vs_d_pct": 96.831,
+        "floor": true,
+        "floor_vs_d": true
+      },
+      {
+        "block": 2,
+        "order": "RBD",
+        "applied": {
+          "R": true,
+          "B": false,
+          "D": false
+        },
+        "history_misses": {
+          "R": [
+            1,
+            8
+          ],
+          "B": [
+            1,
+            8
+          ],
+          "D": [
+            0,
+            1
+          ]
+        },
+        "missed": {
+          "R": 1,
+          "B": 90,
+          "D": 90
+        },
+        "active_misses": {
+          "R": 1,
+          "B": 90,
+          "D": 90
+        },
+        "early_p95_ms": {
+          "R": 19.744,
+          "B": 634.305,
+          "D": 415.147
+        },
+        "decision_ms": {
+          "R": 227.74,
+          "B": 0.03,
+          "D": 0.05
+        },
+        "over_100_ms": {
+          "R": 0,
+          "B": 90,
+          "D": 86
+        },
+        "p95_ms": {
+          "R": 15.24,
+          "B": 1519.976,
+          "D": 1014.54
+        },
+        "jobs": {
+          "R": 8529,
+          "B": 7124,
+          "D": 6585
+        },
+        "peer_vs_b_pct": 119.722,
+        "peer_vs_d_pct": 129.522,
+        "floor": true,
+        "floor_vs_d": true
+      },
+      {
+        "block": 3,
+        "order": "DRB",
+        "applied": {
+          "D": true,
+          "R": false,
+          "B": false
+        },
+        "history_misses": {
+          "D": [
+            3,
+            2
+          ],
+          "R": [
+            0,
+            1
+          ],
+          "B": [
+            2,
+            1
+          ]
+        },
+        "missed": {
+          "D": 2,
+          "R": 61,
+          "B": 75
+        },
+        "active_misses": {
+          "D": 2,
+          "R": 61,
+          "B": 75
+        },
+        "early_p95_ms": {
+          "D": 24.089,
+          "R": 25.823,
+          "B": 94.406
+        },
+        "decision_ms": {
+          "D": 252.98,
+          "R": 0.04,
+          "B": 0.04
+        },
+        "over_100_ms": {
+          "D": 0,
+          "R": 48,
+          "B": 59
+        },
+        "p95_ms": {
+          "D": 22.145,
+          "R": 420.492,
+          "B": 394.469
+        },
+        "jobs": {
+          "D": 8310,
+          "R": 7995,
+          "B": 7553
+        },
+        "peer_vs_b_pct": 105.852,
+        "peer_vs_d_pct": 96.209,
+        "floor": true,
+        "floor_vs_d": true
+      }
+    ],
+    [
+      {
+        "block": 1,
+        "order": "BRD",
+        "applied": {
+          "B": false,
+          "R": true,
+          "D": true
+        },
+        "history_misses": {
+          "B": [
+            8,
+            8
+          ],
+          "R": [
+            3,
+            8
+          ],
+          "D": [
+            2,
+            8
+          ]
+        },
+        "missed": {
+          "B": 90,
+          "R": 8,
+          "D": 20
+        },
+        "active_misses": {
+          "B": 90,
+          "R": 5,
+          "D": 20
+        },
+        "early_p95_ms": {
+          "B": 891.419,
+          "R": 107.843,
+          "D": 43.714
+        },
+        "decision_ms": {
+          "B": 0.08,
+          "R": 178.26,
+          "D": 176.85
+        },
+        "over_100_ms": {
+          "B": 90,
+          "R": 2,
+          "D": 0
+        },
+        "p95_ms": {
+          "B": 2219.073,
+          "R": 61.667,
+          "D": 35.236
+        },
+        "jobs": {
+          "B": 8058,
+          "R": 7287,
+          "D": 6343
+        },
+        "peer_vs_b_pct": 90.432,
+        "peer_vs_d_pct": 114.883,
+        "floor": true,
+        "floor_vs_d": true
+      },
+      {
+        "block": 2,
+        "order": "RBD",
+        "applied": {
+          "R": true,
+          "B": false,
+          "D": false
+        },
+        "history_misses": {
+          "R": [
+            1,
+            8
+          ],
+          "B": [
+            0,
+            8
+          ],
+          "D": [
+            0,
+            1
+          ]
+        },
+        "missed": {
+          "R": 0,
+          "B": 90,
+          "D": 90
+        },
+        "active_misses": {
+          "R": 0,
+          "B": 90,
+          "D": 90
+        },
+        "early_p95_ms": {
+          "R": 17.17,
+          "B": 654.938,
+          "D": 415.835
+        },
+        "decision_ms": {
+          "R": 206.15,
+          "B": 0.04,
+          "D": 0.04
+        },
+        "over_100_ms": {
+          "R": 0,
+          "B": 90,
+          "D": 85
+        },
+        "p95_ms": {
+          "R": 15.612,
+          "B": 1573.153,
+          "D": 1022.65
+        },
+        "jobs": {
+          "R": 8528,
+          "B": 8281,
+          "D": 6309
+        },
+        "peer_vs_b_pct": 102.983,
+        "peer_vs_d_pct": 135.172,
+        "floor": true,
+        "floor_vs_d": true
+      },
+      {
+        "block": 3,
+        "order": "DRB",
+        "applied": {
+          "D": false,
+          "R": true,
+          "B": false
+        },
+        "history_misses": {
+          "D": [
+            1,
+            1
+          ],
+          "R": [
+            0,
+            7
+          ],
+          "B": [
+            7,
+            6
+          ]
+        },
+        "missed": {
+          "D": 83,
+          "R": 3,
+          "B": 53
+        },
+        "active_misses": {
+          "D": 83,
+          "R": 3,
+          "B": 52
+        },
+        "early_p95_ms": {
+          "D": 197.12,
+          "R": 25.209,
+          "B": 32.124
+        },
+        "decision_ms": {
+          "D": 0.04,
+          "R": 280.6,
+          "B": 0.17
+        },
+        "over_100_ms": {
+          "D": 74,
+          "R": 0,
+          "B": 0
+        },
+        "p95_ms": {
+          "D": 589.162,
+          "R": 22.042,
+          "B": 67.045
+        },
+        "jobs": {
+          "D": 5230,
+          "R": 7139,
+          "B": 6044
+        },
+        "peer_vs_b_pct": 118.117,
+        "peer_vs_d_pct": 136.501,
+        "floor": true,
+        "floor_vs_d": true
+      }
+    ]
+  ],
+  "missed": {
+    "B": 751,
+    "D": 446,
+    "R": 120
+  },
+  "active_misses": {
+    "B": 750,
+    "D": 441,
+    "R": 115
+  },
+  "applied": {
+    "B": 0,
+    "D": 5,
+    "R": 8
+  },
+  "over_100_ms": {
+    "B": 676,
+    "D": 323,
+    "R": 53
+  },
+  "previous_misses": 235,
+  "median_ms": {
+    "B": 1521.549,
+    "D": 97.214,
+    "R": 19.336
+  },
+  "boot_medians_pct": [
+    -98.929,
+    -96.892,
+    -97.221
+  ],
+  "median_pct": -97.959,
+  "min_peer_pct": 90.432,
+  "min_peer_vs_d_pct": 96.209,
+  "peer_passes": 9,
+  "peer_passes_vs_d": 9,
+  "loaded_revoke_lag_ms": [
+    101.25,
+    50.87,
+    25.48
+  ],
+  "loaded_recovery_ms": [
+    1019.09,
+    1014.55,
+    916.72
+  ],
+  "passed": true
+}

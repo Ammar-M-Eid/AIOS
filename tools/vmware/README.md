@@ -59,3 +59,12 @@ Append `--peer-lane` after `--ram-window` for the separate follow-up. It applies
 Use the placement qualification command and append `--reserve-peer` last. Its boot settings are transient. The Ubuntu kernel uses isolcpus=domain,managed_irq,1 irqaffinity=0 nohz_full=1 rcu_nocbs=1. Enroll only when both active kernel reports identify CPU 1 and both worker affinities match. These settings apply equally to B and D. They only change the disposable guest. Compare within that enrollment.
 
 Run `python3 -B -m tools.vmware.ram_window --peer-lane --reserve-peer` with the three public boot logs in launch order. A transcript for the first placement cannot substitute for verified domain separation. Keep the policy gate unchanged and preserve the 80 percent floor in each individual pair.
+
+## Fresh Ubuntu 26.10 deadline comparison
+
+Use a separate launcher for revision a0541d4 with the verified local ISO. Follow the isolation steps above with a fresh blank 512 MiB scratch disk, unique serial transcript, two vCPUs and 3072 MiB on each of three sequential starts.
+
+    sh tools/vmware/build.sh "$ISO" "$NEW_LAUNCHER" --study --reclaim --ram-window --peer-lane --reserve-peer --deadlines
+    python3 -B -m tools.vmware.deadlines first.log second.log third.log
+
+Require AIOS_DEADLINE_BURST after live enrollment, ten rows per start, all six controls, 31 Python passes, nine Rust passes including socket restart and final lab completion. Keep raw transcripts private. B observes, D tests the previous memory lease and R adds opt-in reuse inside the participating worker after readback. F checks restoration under load. Reuse lasts at most one scored burst and gives the worker no cgroup privileges. The normal service starts in observation. See [the predeclared follow-up](../../research/RAM_WINDOW_PLAN.md) and [paired outcomes](../../research/RAM_DEADLINES.md).

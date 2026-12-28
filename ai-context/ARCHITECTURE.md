@@ -1,5 +1,11 @@
 # Architecture
 
+**RAM deadlines on three new Ubuntu 26.10 boots.** The revised worker missed 120 of 810 deadlines. In the same study the previous controller missed 446 and observation missed 751. The previous reserved series recorded 235/810. The revised worker retained at least 80% of the observation arm's background work in 9/9 blocks. Its minimum was 90.43% (7,287 of 8,058 copies). Median paired p95 fell 97.96% against observation. The predeclared study passed. This result covers a cooperating synthetic worker on reserved guest CPUs.
+
+[Nine-block comparison](../research/RAM_DEADLINES.md) · [One-page results](../research/ram-window/deadline/RAM-deadlines.pdf) · [Replay data](../research/ram-window/deadline/summary.json)
+
+
+
 **RAM result under verified guest kernel reservation.** With guest CPU 1 reserved, median paired p95 fell 96.69% over all 90 responses. The competing worker retained at least 80% of its reference jobs in 9/9 pairs. Its worst result was 81.34%. The experiment passed the predeclared lab test. This condition enrolls the competing worker on a dedicated guest vCPU. Normal operation remains read-only.
 
 [Full study](../research/RAM_RESERVED_RESULTS.md) · [All job counts](../research/ram-window/reserved/summary.json) · [Two-page review](../research/ram-window/reserved/RAM-window.pdf)
@@ -28,3 +34,7 @@ The guest workload sends two foreground windows to [eligible](../gp1_demo/pressu
 ## RAM evaluation window
 
 The [isolated guest builder](../tools/vmware/build_helper.py) adds the window marker. The [guest harness](../tools/vmware/study.py) launches identical observers, permit monitors and actors in both arms. Two windows feed eligible. A positive D history submits a proposal through the collector socket path. The [Rust profile](../actuator/src/main.rs) checks enrollment and exact control values before writing. A polling thread times permit withdrawal, readback and journal clearance during the F fault. [Protocol](../research/RAM_WINDOW_PLAN.md).
+
+## Enrolled workspace
+
+Only the enrolled guest worker cooperated. After the Rust actuator verified a 64 to 160 MiB memory.high lease, the foreground reused a 4 MiB mapping across the scheduled burst. Ordinary service stays in observation mode. The lab passes a burst-local reuse bit after the lease readback. The foreground retains one scratch mapping through that burst, including a watchdog fault. Reuse conveys no actor capability. The actor can independently restore the original threshold while the foreground runs.

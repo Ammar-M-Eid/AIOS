@@ -1,5 +1,17 @@
 # AIOS — GP1 final-semester defense readiness and execution prompt for Codex
 
+## 27 December 2026 | ubuntu-ram-deadlines above ubuntu-ram-window
+
+Use this task branch and verify HEAD against origin. Earlier stop points below describe closed series. Study launcher a0541d4 completed all three reserved Ubuntu 26.10 guest boots in order. [Read the results](../research/RAM_DEADLINES.md) and [replay](../tools/vmware/deadlines.py) every block with python3 -B -m tools.vmware.deadlines research/ram-window/deadline/boot-{1,2,3}.txt. Run python3 -B -m unittest tools.vmware.test_deadlines and python tools/local_graph.py --check. Refresh the private Graphify index after staging changes.
+
+R missed 120 of 810 deadlines. The concurrent lease-only controller D missed 446 and observation B missed 751. The previous reserved series recorded 235/810. R retained at least 80% of B's background work in 9/9 blocks. Its minimum was 90.43% (7,287 of 8,058 copies). The median paired p95 change against B was -97.96%. The predeclared study passed. R applied in 8/9 blocks and D applied in 5/9. Every abstention counts. Boot 2 block 3 accounted for 61 misses after the pressure gate declined R. In block 1 of that guest, R received a lease and still missed 47. The 25 ms target starts at each scheduled arrival. Admission time precedes the burst.
+
+All 18 CPU, memory and disk expiry and audit tests restored their original settings and cleared their journals. Three loaded RAM audit failures restored memory.high in 916.72 to 1019.09 ms from observed application. The observed permit-loss interval to restoration was 25.48 to 101.25 ms. Each boot passed 31 Python and nine Rust checks. The historical 235 came from the reserved series. The concurrent D comparison includes every abstention. Keep all traces. The worker allocates on arrival and closes on completion. Pressure eligibility, owner checks, actor scope and passive service defaults still apply. Inspect the single-active-miss history in boot 2 block 3 before a separately planned replication. Record exact first-30 deadline counts in future guests. Defer models and slides.
+
+The dedicated guest image is powered off. All three launcher hashes match. WSL ran 31 service checks and 40 evidence and review checks plus both 16-second defense scenarios. Inspect the latest GitHub run independently. Keep Graphify output local.
+
+## Prior handoff archive
+
 ## RAM and report checkpoint | 27 December 2026
 
 Checkout ubuntu-ram-window and fetch the [draft PR 10 against main](https://github.com/Ammar-M-Eid/AIOS/pull/10). Compare HEAD with the current remote and check GitHub Actions. Read [the final placement study](../research/RAM_RESERVED_RESULTS.md), [acceptance criteria](../research/RAM_WINDOW_PLAN.md), [evidence guide](../research/ram-window/README.md) and [review response](../documentation/gp1-final/REVIEW_RESPONSE.md). Run python tools/local_graph.py --check. Keep the generated index private.

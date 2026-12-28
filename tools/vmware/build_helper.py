@@ -48,7 +48,7 @@ def archive(entries):
     return data
 
 
-def build(src, output, rust_tests, release, stage, study=False, reclaim=False, ram_window=False, peer_lane=False, reserve_peer=False):
+def build(src, output, rust_tests, release, stage, study=False, reclaim=False, ram_window=False, peer_lane=False, reserve_peer=False, deadlines=False):
     if output.exists():
         raise FileExistsError(output)
     grub = stage / "boot/grub"
@@ -81,6 +81,10 @@ menuentry "AIOS lab (no installation)" {
             " aios.peer_lane aios.reserve_peer isolcpus=domain,managed_irq,1 "
             "irqaffinity=0 nohz_full=1 rcu_nocbs=1 ",
         )
+    if deadlines:
+        if not reserve_peer:
+            raise ValueError("deadlines require --reserve-peer")
+        config = config.replace(" aios.reserve_peer ", " aios.reserve_peer aios.deadlines ")
     if not study:
         config = config.replace(" aios.study ", " ")
     (grub / "grub.cfg").write_text(config)
@@ -174,6 +178,7 @@ if __name__ == "__main__":
     parser.add_argument("--ram-window", action="store_true", help="paired RAM leases only")
     parser.add_argument("--peer-lane", action="store_true", help="separate worker vCPUs in both arms")
     parser.add_argument("--reserve-peer", action="store_true", help="reserve guest CPU 1 for the matched peer")
+    parser.add_argument("--deadlines", action="store_true", help="same RAM request with a burst-scoped workspace")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as folder:
-        build(args.extracted, args.output, args.rust_tests, args.release, Path(folder), args.study, args.reclaim, args.ram_window, args.peer_lane, args.reserve_peer)
+        build(args.extracted, args.output, args.rust_tests, args.release, Path(folder), args.study, args.reclaim, args.ram_window, args.peer_lane, args.reserve_peer, args.deadlines)
