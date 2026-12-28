@@ -36,6 +36,27 @@ class SafetyRegression(unittest.TestCase):
             self.assertEqual(runtime.watch_once(self.home, self.home)["state"], "stale")
         self.assertFalse(self.permit.exists())
 
+    def test_stop_during_heartbeat_is_reported_and_audited(self):
+        storage.save(self.home, {"run": "run", "boot": "boot-id", "mono_ns": 100})
+        with patch.object(runtime, "BOOT", self.boot), patch.object(
+            runtime.time, "monotonic_ns", return_value=100
+        ), patch.object(storage, "collector_state", side_effect=["running", "stopped"]):
+            result = runtime.watch_once(self.home, self.home)
+        self.assertEqual(result["state"], "collector_stopped")
+        self.assertEqual(storage.heartbeat(self.home), result)
+        self.assertEqual(storage.events(self.home)[0]["details"]["state"], "collector_stopped")
+        self.assertFalse(self.permit.exists())
+
+    def test_observer_rechecks_age_after_heartbeat(self):
+        storage.save(self.home, {"run": "run", "boot": "boot-id", "mono_ns": 100})
+        with patch.object(runtime, "BOOT", self.boot), patch.object(
+            runtime.time, "monotonic_ns", side_effect=[100, 100, 6_000_000_100]
+        ):
+            result = runtime.watch_once(self.home)
+        self.assertEqual(result["state"], "stale")
+        self.assertEqual(storage.events(self.home)[0]["details"]["state"], "stale")
+        self.assertEqual(self.permit.read_text(), "previous permit")
+
     def test_audit_cannot_recreate_missing_database(self):
         path = self.home / "audit.sqlite3"
         path.unlink()

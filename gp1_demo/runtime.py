@@ -150,6 +150,7 @@ def watch_once(home, permit_dir=None):
         if status != "ready" and permit is not None:
             permit.unlink(missing_ok=True)
         previous = storage.heartbeat(home)
+        initial_status = status
         if status != previous.get("state") and status != "audit_failure":
             storage.audit(home, "watchdog", state=status)
         # Verification and audit I/O can block. Never renew an expired frame.
@@ -160,15 +161,23 @@ def watch_once(home, permit_dir=None):
                 permit.unlink(missing_ok=True)
         state = dict(state=status, mono_ns=now, run=frames[0]["run"] if frames else None)
         storage.heartbeat(home, state)
-        if status == "ready" and permit is not None:
+        if status == "ready":
             phase = storage.collector_state(home, frames[0]["run"])
-            if phase == "running" and fresh(time.monotonic_ns(), frames[0]["mono_ns"]):
-                atomic(permit, f"{state['run']} {now}\n", 0o640)
-                issued = True
-            else:
+            if phase != "running":
+                status = "collector_" + phase
+            elif not fresh(time.monotonic_ns(), frames[0]["mono_ns"]):
+                status = "stale"
+        if status != state["state"]:
+            state["state"] = status
+            storage.heartbeat(home, state)
+        if status == "ready" and permit is not None:
+            atomic(permit, f"{state['run']} {now}\n", 0o640)
+            issued = True
+        elif status == "stale" or status.startswith("collector_"):
+            if permit is not None:
                 permit.unlink(missing_ok=True)
-                state.update(state="stale", mono_ns=time.monotonic_ns())
-                storage.heartbeat(home, state)
+            if initial_status != status:
+                storage.audit(home, "watchdog", state=status)
         return state
     finally:
         if not issued and permit is not None:

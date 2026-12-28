@@ -1,8 +1,8 @@
 # Resume AIOS engineering | 28 December 2026
 
-## Software hardening | 28 December 2026
+## Software integration | 28 December 2026
 
-PRs #10, #11, #12 and #13 form a draft stack. Their prior Linux observer runs passed. The new hardening commit belongs to the existing #13 head (ubuntu-ram-startup), not main. See [the regression review](../documentation/gp1-final/SE_HARDENING.md). Eight portable regressions passed on Windows Python 3.12; the 61-case offline evidence suite ran with 55 passes and six platform-specific skips. New Linux CI, Rust integration, VM qualification and a fresh local Graphify index remain outstanding. Keep all previous experimental results unchanged. Do not merge or enable controls on the strength of these portable tests.
+PRs #10 through #13 merged into main at c57b3ae. [Linux CI](https://github.com/Ammar-M-Eid/AIOS/actions/runs/52346249528) passed for 07e9eb3. The follow-up on se-watchdog-state distinguishes a collector stop from expiry during heartbeat writes. See [verification and scope](../documentation/gp1-final/SE_HARDENING.md). Check the latest main workflow before a demonstration. Keep the split reader as the RAM reference. New Ubuntu guest trials require an approved isolated session.
 
 ## Startup closeout | ubuntu-ram-startup above ubuntu-ram-tail
 
