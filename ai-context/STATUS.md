@@ -1,5 +1,9 @@
 # Status
 
+## Software hardening | 28 December 2026
+
+PRs #10, #11, #12 and #13 form a draft stack. Their prior Linux observer runs passed. The new hardening commit belongs to the existing #13 head (ubuntu-ram-startup), not main. See [the regression review](../documentation/gp1-final/SE_HARDENING.md). Eight portable regressions passed on Windows Python 3.12; the 61-case offline evidence suite ran with 55 passes and six platform-specific skips. New Linux CI, Rust integration, VM qualification and a fresh local Graphify index remain outstanding. Keep all previous experimental results unchanged. Do not merge or enable controls on the strength of these portable tests.
+
 ## Startup closeout | ubuntu-ram-startup above ubuntu-ram-tail
 
 **Ubuntu 26.10 RAM startup still missed 26 of 810 deadlines.** The smaller buffers cut median first response from 43.64 to 15.40 ms across the archived and fresh series. Seven of nine first requests met 25 ms. Early misses rose from 22 to 26. The two opening bursts on boots 2 and 3 accounted for 20 losses. All 540 later requests met their deadlines.

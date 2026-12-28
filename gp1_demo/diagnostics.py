@@ -18,6 +18,19 @@ def fresh(now, then, ttl=TTL):
     return type(then) is int and 0 <= now - then <= ttl
 
 
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate JSON key")
+        result[key] = value
+    return result
+
+
+def invalid_constant(value):
+    raise ValueError(f"invalid JSON constant: {value}")
+
+
 def load_json(path, limit=262144):
     fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW)
     with os.fdopen(fd, "rb") as f:
@@ -26,13 +39,7 @@ def load_json(path, limit=262144):
         data = f.read(limit + 1)
     if len(data) > limit:
         raise ValueError("oversized input")
-    def unique(pairs):
-        result = dict(pairs)
-        if len(result) != len(pairs):
-            raise ValueError("duplicate snapshot fields")
-        return result
-
-    obj = json.loads(data, object_pairs_hook=unique)
+    obj = json.loads(data, object_pairs_hook=unique_object, parse_constant=invalid_constant)
     if not isinstance(obj, dict):
         raise ValueError("expected object")
     return obj
