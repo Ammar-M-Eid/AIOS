@@ -223,3 +223,95 @@ class ForegroundProof(unittest.TestCase):
                             for j in range(24) for p in range(parts)]
                 self.assertCountEqual(offsets, [expected[i % len(expected)] for i in range(270 * parts)])
                 self.assertEqual(len(json.loads(output[-1])), 90)
+
+
+class PacedStartupChecks(unittest.TestCase):
+    def test_pause_budget(self):
+        from unittest.mock import patch
+        from . import study as worker
+        with patch.object(worker, "clock", side_effect=[0, 499_999_999, 500_000_000]), patch.object(
+            worker.time, "sleep"
+        ) as sleep:
+            self.assertEqual([worker.pace_peer(0, n) for n in (1, 4, 8, 12)], [0, 1, 1, 0])
+            self.assertEqual([c.args[0] for c in sleep.call_args_list], [0.00025, 1e-9])
+
+    def test_worker_copies_and_reports_actual_pauses(self):
+        import io
+        import os
+        import tempfile
+        from contextlib import ExitStack
+        from pathlib import Path
+        from unittest.mock import patch
+        from . import study as worker
+        with ExitStack() as ctx:
+            folder = Path(ctx.enter_context(tempfile.TemporaryDirectory()))
+            (folder / "cgroup.procs").write_text(str(os.getpid()))
+            for name, value in dict(getgroups=[], getuid=10, getgid=10).items():
+                ctx.enter_context(patch.object(os, name, return_value=value, create=True))
+            ctx.enter_context(patch.object(worker.signal, "alarm", create=True))
+            ctx.enter_context(patch.object(worker.os, "sched_setaffinity", create=True))
+            ctx.enter_context(patch.object(worker.time, "sleep"))
+            ctx.enter_context(patch.object(Path, "read_text", return_value=str(os.getpid())))
+            for key in ("TILED", "TAIL", "DIRECT_PEER", "STARTUP", "SPLIT_CHECKS",
+                        "PEER_LANE", "DEADLINE_STUDY"):
+                ctx.enter_context(patch.object(worker, key, True))
+            ctx.enter_context(patch.object(worker, "MIB", 128))
+            ctx.enter_context(patch.object(worker, "PACED", "T"))
+            for mode, pauses in ((7, 6), (3, 0)):
+                pipe = io.StringIO()
+                ticks = [0] * (25 + pauses) + [90 * worker.STEP]
+                with patch.object(worker, "clock", side_effect=ticks):
+                    worker.worker(folder, "back", "memory", pipe, io.StringIO(
+                        f"begin\n0 {90 * worker.STEP} 0 {mode}\n"), -1, 10, 10)
+                self.assertEqual(pipe.getvalue().splitlines()[-2:],
+                                 [str(pauses), "24 1 12288 12288"])
+
+    def test_paced_replay_and_order(self):
+        from .matched import order
+        from .ram_window import replay
+        for opening in "BRT":
+            plan = list(order(42, ram_window=True, deadlines=True, tail=True, opening=opening))
+            self.assertEqual(plan[0][2], opening)
+            self.assertEqual(set(x[2] for x in plan[:9:3]), set("BRT"))
+        with self.assertRaises(ValueError):
+            replay(TILES / "boot-1.txt", peer_lane=True, reserve_peer=True,
+                   deadlines=True, tail=True, paced=True, **TILE_OPTIONS)
+        # In-memory schema fixture only. Never write synthetic rows to the archive.
+        guest = read_tail(TILES / "boot-1.txt", **TILE_OPTIONS)
+        rows = {(t["block"], t["arm"]): t for t in guest["trials"]}
+        guest["trials"] = [rows[b, arm] for _, b, arm in plan]
+        for t in guest["trials"]:
+            t["work"]["front_wait_ns"] = None
+            t["work"]["peer_pauses"] = int(t["arm"] in "TF" and t["applied"])
+        blocks = boot_blocks(guest, paced=True, **TILE_OPTIONS)
+        self.assertEqual(len(blocks), 3)
+        for bad in (0, -1, True, 10**9):
+            guest["trials"][0]["work"]["peer_pauses"] = bad
+            with self.assertRaisesRegex(ValueError, "pacing"):
+                boot_blocks(guest, paced=True, **TILE_OPTIONS)
+
+    def test_three_balanced_synthetic_transcripts(self):
+        import re
+        from .matched import order, parse
+        options = dict(**TILE_OPTIONS, paced=True)
+        guests = []
+        for n, opening in enumerate("BRT", 1):
+            raw = (TILES / f"boot-{n}.txt").read_text(encoding="utf8", errors="replace")
+            rows = [json.loads(line) for line in re.findall(r"AIOS_MATCH (\{[^\n]+\})", raw)]
+            indexed = {(t["block"], t["arm"]): t for t in rows}
+            for t in rows:
+                t["work"]["front_wait_ns"] = None
+                t["work"]["peer_pauses"] = int(t["arm"] in "TF" and t["applied"])
+            plan = order(n, ram_window=True, deadlines=True, tail=True, opening=opening)
+            stream = iter(indexed[b, k] for _, b, k in plan)
+            raw = re.sub(r"AIOS_MATCH \{[^\n]+\}", lambda _: "AIOS_MATCH " + json.dumps(next(stream)), raw)
+            raw = re.sub(r"AIOS_MATCHED [0-9]+", f"AIOS_MATCHED {n}", raw)
+            raw = raw.replace("Ran 31 tests", "Ran 41 tests").replace(
+                "AIOS_TILED_CHECK", "AIOS_TILED_CHECK\nAIOS_PACED " + opening)
+            guests.append(parse(raw, reclaim=True, ram_window=True, peer_lane=True,
+                                reserve_peer=True, deadlines=True, tail=True, **options))
+        result = study(guests, **options)
+        self.assertEqual(result["missed"]["T"], 26)
+        self.assertFalse(result["passed"])
+        with self.assertRaisesRegex(ValueError, "opening arms"):
+            study(guests[::-1], **options)

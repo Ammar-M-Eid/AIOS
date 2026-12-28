@@ -1,5 +1,10 @@
 # Resume AIOS engineering | 28 December 2026
 
+## RAM pacing experiment | ram-paced-start
+
+Base 65c4299. The [opt-in guest profile](../tools/vmware/README.md#paced-startup-candidate) tests bounded peer pauses and balanced opening arms. Offline replay still reproduces 26/810. Four additional fixture checks cover pacing, worker accounting, ordering and three synthetic transcripts. Fresh Ubuntu 26.10 measurements are pending. Preserve the split reference, historical cohorts and both peer floors.
+
+
 ## Software integration | 28 December 2026
 
 PRs #10 through #13 merged into main at c57b3ae. [Linux CI](https://github.com/Ammar-M-Eid/AIOS/actions/runs/52346249528) passed for 07e9eb3. The follow-up on se-watchdog-state distinguishes a collector stop from expiry during heartbeat writes. See [verification and scope](../documentation/gp1-final/SE_HARDENING.md). Check the latest main workflow before a demonstration. Keep the split reader as the RAM reference. New Ubuntu guest trials require an approved isolated session.

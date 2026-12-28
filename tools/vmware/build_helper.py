@@ -48,7 +48,7 @@ def archive(entries):
     return data
 
 
-def build(src, output, rust_tests, release, stage, study=False, reclaim=False, ram_window=False, peer_lane=False, reserve_peer=False, deadlines=False, tail=False, direct_peer=False, split_checks=False, startup=False, tiled=False):
+def build(src, output, rust_tests, release, stage, study=False, reclaim=False, ram_window=False, peer_lane=False, reserve_peer=False, deadlines=False, tail=False, direct_peer=False, split_checks=False, startup=False, tiled=False, paced=None):
     if output.exists():
         raise FileExistsError(output)
     grub = stage / "boot/grub"
@@ -105,6 +105,10 @@ menuentry "AIOS lab (no installation)" {
         if not startup:
             raise ValueError("tiles require --startup")
         config = config.replace(" aios.startup ", " aios.startup aios.tiled ")
+    if paced:
+        if not tiled or paced not in ("B", "R", "T"):
+            raise ValueError("paced startup requires --tiled and opening arm B/R/T")
+        config = config.replace(" aios.tiled ", f" aios.tiled aios.paced={paced} ")
     if not study:
         config = config.replace(" aios.study ", " ")
     (grub / "grub.cfg").write_text(config)
@@ -204,6 +208,7 @@ if __name__ == "__main__":
     parser.add_argument("--split-checks", action="store_true", help="one enrolled digest helper")
     parser.add_argument("--startup", action="store_true", help="bounded helper against the previous executor")
     parser.add_argument("--tiled", action="store_true", help="bounded half-MiB pieces")
+    parser.add_argument("--paced", choices=("B", "R", "T"))
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as folder:
-        build(args.extracted, args.output, args.rust_tests, args.release, Path(folder), args.study, args.reclaim, args.ram_window, args.peer_lane, args.reserve_peer, args.deadlines, args.tail, args.direct_peer, args.split_checks, args.startup, args.tiled)
+        build(args.extracted, args.output, args.rust_tests, args.release, Path(folder), args.study, args.reclaim, args.ram_window, args.peer_lane, args.reserve_peer, args.deadlines, args.tail, args.direct_peer, args.split_checks, args.startup, args.tiled, args.paced)
