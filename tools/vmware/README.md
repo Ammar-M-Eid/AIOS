@@ -104,3 +104,25 @@ Use a separate output file for each optional lab profile. For the helper series 
     sh tools/vmware/build.sh "$ISO" "$NEW_IMAGE" --study --reclaim --ram-window --peer-lane --reserve-peer --deadlines --tail --direct-peer --split-checks
 
 A response is late if it completes over 25 ms after its scheduled release. The foreground checksums parts 1 and 3. Its bounded helper reads and hashes part 2. Confirm the three ordered digests, the helper CPU samples, every peer count, and the six-second lease readbacks. A different replication may abstain. Count every abstention. On a loaded fault check the original 64 MiB setting at burst end and the permit loss interval separately. The signed-off configuration is opt-in and uses application cooperation. The dashboard provides no actuator interface.
+
+## First-response qualification
+
+Use launch source 6a2efc0 on the isolated guest template and a new output. Append --startup after --split-checks. This explicit profile keeps the lease policy fixed between R and T and gives each the same direct peer and two lanes. Previous R and earlier private-mapping transcripts have distinct markers.
+
+    sh tools/vmware/build.sh "$ISO" "$NEW_ISO" --study --reclaim --ram-window --peer-lane --reserve-peer --deadlines --tail --direct-peer --split-checks --startup
+    python3 -B -m tools.vmware.tail --direct-peer --split-checks --startup first.log second.log third.log
+
+Require AIOS_STARTUP_CHECK between AIOS_SPLIT_CHECKS and AIOS_RAM_WINDOW. Store a new allowlisted transcript for each boot. Verify the two histories of eight, all 90 releases and the forced loaded error. B uses 270 timed mappings without a threshold change. R records workspace 4 on admission. T and fault case F record 5 after readback. Lease denial keeps workspace 0 and retains the whole scored burst. The helper thread begins in the first scored request and closes in the final request. Both controls run without time or job caps on the peer. The monitor, requester and primary stay on guest CPU 0. The helper shares guest CPU 1 with the competing process. No default policy or launcher enables the new worker.
+
+Recheck every tuple against the guest-relative release index. Clocks include release delay, setup and teardown. Reject a setup or teardown duration larger than the enclosing execution. Check job retention by comparing five candidate counts with four times each matched denominator. A favorable average cannot override a block loss. Inspect [the timing analysis](../../research/RAM_STARTUP.md) and [replay checks](test_startup.py). Models stay deferred.
+
+### Bounded read confirmation
+
+Use launcher source fbe39f5 with a separate output image for the three fresh Ubuntu 26.10 guests. Keep the settle interval, start order, 512 MiB scratch disk, guest profile and forced rollback from the preceding study. Use the local base ISO. Keep the serial logs private and record only the approved synthetic evidence. The image must emit AIOS_TILED_CHECK after AIOS_STARTUP_CHECK. Only T and the loaded fault use workspace 6 on verified admission. For each 4 MiB slot, eight 512 KiB reads feed one incremental digest. The two lanes use one MiB in total. Setup and shutdown remain charged.
+
+    sh tools/vmware/build.sh "$ISO" "$NEW_ISO" --study --reclaim --ram-window --peer-lane --reserve-peer --deadlines --tail --direct-peer --split-checks --startup --tiled
+    python3 -B -m tools.vmware.tail --direct-peer --split-checks --startup --tiled research/ram-window/tiles/boot-{1,2,3}.txt
+    python3 -B -m unittest tools.vmware.test_startup
+    python3 -B -m tools.vmware.startup_report
+
+Run the brace expansion in Bash. Omit --tiled and use the startup directory for the rejected experiment. Compare the two summary.json files independently. Inspect clock_overlaps for diagnostic thread CPU samples that exceeded the previous service bound. [Validation amendment and scores](../../research/RAM_STARTUP.md).

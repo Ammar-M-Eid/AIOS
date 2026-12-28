@@ -1,5 +1,11 @@
 # RAM lease evidence
 
+**Ubuntu 26.10 RAM startup still missed 26 of 810 deadlines.** The smaller buffers cut median first response from 43.64 to 15.40 ms across the archived and fresh series. Seven of nine first requests met 25 ms. Early misses rose from 22 to 26. The two opening bursts on boots 2 and 3 accounted for 20 losses. All 540 later requests met their deadlines.
+
+The candidate retained at least 88.46% of the previous worker's copies and 122.69% of observation in every pair. The median block p95 was 12.58 ms. The previous worker recorded 21 early and 81 total misses on the same three boots. The candidate failed both historical deadline targets and the paired early target. Keep the previous worker as the reference. The rejected general queue missed 75 deadlines on three separate boots.
+
+[Boot-by-boot study](../RAM_STARTUP.md) | [Results PDF](../ram-window/RAM-startup.pdf) | [Recomputed counts](../ram-window/tiles/summary.json)
+
 [Scored outcome](../RAM_WINDOW_RESULTS.md) · [Protocol](../RAM_WINDOW_PLAN.md) · [VM instructions](../../tools/vmware/README.md) · [Actuator](../../actuator/README.md)
 
 Run from the repository root with Python 3.11 or newer. These operations only read approved aggregate records. Report generation requires ReportLab.

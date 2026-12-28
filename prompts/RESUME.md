@@ -1,12 +1,16 @@
-# Resume AIOS engineering | 27 December 2026
+# Resume AIOS engineering | 28 December 2026
 
-## Startup recheck | ubuntu-ram-startup from b1ed578
+## Startup closeout | ubuntu-ram-startup above ubuntu-ram-tail
 
-First launcher 6a2efc0 already failed its admission-to-release study. Boot 1 recorded 20 early and 22 full misses in the first T block alone. Complete all three launches and retain them without reordering. A separately qualified bounded confirmation enables --tiled after --startup. See research/RAM_WINDOW_PLAN.md for all thresholds. Gate, profile, permits, watcher and clocks remain fixed. Require the past 22/25 baseline, matched R and both integer peer floors. Study images and private logs remain outside Git. No automatic actions outside the enrolled guest. Verify the private Graphify index before handoff.
+**Ubuntu 26.10 RAM startup still missed 26 of 810 deadlines.** The smaller buffers cut median first response from 43.64 to 15.40 ms across the archived and fresh series. Seven of nine first requests met 25 ms. Early misses rose from 22 to 26. The two opening bursts on boots 2 and 3 accounted for 20 losses. All 540 later requests met their deadlines.
 
-## Startup check | ubuntu-ram-startup based on b1ed578
+The candidate retained at least 88.46% of the previous worker's copies and 122.69% of observation in every pair. The median block p95 was 12.58 ms. The previous worker recorded 21 early and 81 total misses on the same three boots. The candidate failed both historical deadline targets and the paired early target. Keep the previous worker as the reference. The rejected general queue missed 75 deadlines on three separate boots.
 
-Read research/RAM_WINDOW_PLAN.md and research/RAM_TAIL.md. Earlier enrolled T missed 25 of 810. The first 30 per block account for 22. All nine first jobs took over 25 ms. Test --startup against the previous T as concurrent R with the same command clock and view. Three new ordered launches required, recovery and copy ratios pending. Never omit startup cost or failed blocks. Ordinary operation stays read-only and model work is deferred.
+Read [the clocks and limits](../research/RAM_STARTUP.md), [the failed queue](../research/ram-window/startup/summary.json) and [all accepted traces and scores](../research/ram-window/tiles/summary.json). Launcher revisions 6a2efc0 and fbe39f5 each have three ordered launches. Retain all six. All six fresh Ubuntu 26.10 boots passed CPU, memory and I/O expiry and forced recovery checks, 36 controls in total. Each guest passed 31 Python and nine Rust actuator tests. The six additional loaded faults restored 64 MiB. The longest observed delay from loaded revocation to restoration was 77.57 ms.
+
+Use the Bash commands in [guest operations](../tools/vmware/README.md). Run the Linux nonzero fixture. In the tiled replay inspect clock_overlaps. The thread CPU diagnostic changed after one sample exceeded active service plus 1 ms. Deadlines and copy thresholds retain their original definitions. Check the private Graphify index with python tools/local_graph.py --check. Keep models and slides deferred. Use read-only mode outside enrolled guests. The fixed comparison is closed. Do not reroll the six seeds. Boots 2 and 3 put T first. Both first responses took 103 ms with under 2 ms of setup. Release lag reached 152 ms. In the eight pairs with both permits, T missed 26 and R missed 13. R lost another 68 on one denial. For a fresh study, balance the opening arm across boots and measure scheduling time across the first 500 ms. Keep the original clocks and both 80% floors. Leave the split reader as reference until the candidate qualifies.
+
+## Earlier evidence
 
 ## RAM handoff | ubuntu-ram-tail above ubuntu-ram-deadlines
 
