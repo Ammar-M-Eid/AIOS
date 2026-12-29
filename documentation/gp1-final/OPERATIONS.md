@@ -1,5 +1,10 @@
 # AIOS installation and demonstration guide
 
+## Current coverage at closeout
+
+For current code use the [build report](SOFTWARE_ENGINEERING_TEST_REPORT.md), [requirements verification](SOFTWARE_ENGINEERING_COMPLETION_MATRIX.csv) and [operator procedure](SOFTWARE_ENGINEERING_RUNBOOK.md). The [paced cohort](RAM_STARTUP_FINAL_RESULTS.md) missed 12 of 810 deadlines. The split series retains 25 of 810 as its historical result. The earlier sections below remain tied to their respective revisions.
+
+
 Project target Ubuntu 26.10. Use tools/vmware/README.md only for isolated validation. The six measurements in VM_RESULTS.json cover expiry and watchdog rollback. Keep the defense launcher separate from this procedure.
 
 Build 23b6a4f. Use a private, single-user Linux guest. The service reads live host and process counters. The optional cycle example uses two real threads in a disposable application. It affects only its own locks.

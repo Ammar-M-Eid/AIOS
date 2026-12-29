@@ -1,5 +1,10 @@
 # Reproduce the Ubuntu 26.10 control trials
 
+## Paced qualification and safety review
+
+**Paced startup passed the three-boot lab test with 12 misses in 810 requests.** All 12 fell in the first 30 requests of a burst. The concurrent split worker missed 83. Each of the nine comparisons kept both background floors. The largest T response reached 207.815 ms. The service defaults to OBSERVE_ONLY. Use the [engineering audit](../../documentation/gp1-final/SOFTWARE_ENGINEERING_FINAL_AUDIT.md), [RAM evidence](../../documentation/gp1-final/RAM_STARTUP_FINAL_RESULTS.md) and [runbook](../../documentation/gp1-final/SOFTWARE_ENGINEERING_RUNBOOK.md) for the current revision. Earlier checkpoints below describe their own cohorts.
+
+
 ## Matched trial workflow for the current branch
 
 Use steps 1 to 5 below with the local Ubuntu 26.10 image. Append `--study` to step 1 and reuse that single launcher on three freshly created guests in sequence. Use a clean disk and unique serial file per guest. With the current study code expect AIOS_MATCHED, 45 AIOS_MATCH rows and AIOS_MATCH_PASS in each, followed by the two test summaries and final pass. Verify each run and preserve failures. For the separate memory check build a second launcher with `--study --reclaim` and a fourth fresh guest. Verify AIOS_RECLAIM_CHECK and 15 rows. Use the offline commands below in a checkout with Python 3.11 or newer.
@@ -129,7 +134,7 @@ Run the brace expansion in Bash. Omit --tiled and use the startup directory for 
 
 ## Paced startup candidate
 
-The [tiled study](../../research/RAM_STARTUP.md) recorded 26 misses. Twenty occurred on two opening bursts. Setup took under 2 ms on both. CPU contention is a hypothesis. No paced guest result is available yet.
+The [tiled study](../../research/RAM_STARTUP.md) recorded 26 misses. Twenty occurred on two opening bursts. Setup took under 2 ms on both. CPU contention is a hypothesis. Read the paced qualification above.
 
 This opt-in experiment changes the cooperating background worker only after the tiled foreground workspace is authorized for T or the loaded fault F. After each four complete 4 MiB copies it requests a pause of at most 250 microseconds, capped by time remaining in the first 500 ms. Linux may resume it later. This may reduce peer throughput. Both 80% per-block floors remain mandatory. B and R keep their original behavior. The default service and all historical profiles retain their previous settings.
 
@@ -143,4 +148,9 @@ done
 python3 -B -m tools.vmware.tail --direct-peer --split-checks --startup --tiled --paced paced-{B,R,T}.txt
 ```
 
-The parser requires the paced marker, 41 guest tests, positive pause counts on admitted T/F and zero elsewhere. The report preserves the original 25 ms deadlines, 90 releases at 50 ms spacing, proof of equal work and recovery checks. It includes the maximum issue delay for the first ten scheduled releases and the primary thread's run-queue wait from the first issue through the tenth job. The latter can span more than 500 ms. Missing or non-increasing counters yield null. The helper and host scheduler are outside that counter. The existing acceptance rules still require fewer than 25 total and fewer than 22 early misses, plus improvements against concurrent R and the existing p95 and peer checks. Keep the split reader as reference pending fresh measurements.
+The f28dadd transcripts require 41 Python and 9 actuator tests. The closeout-v1 launcher requires 55 Python and 14 actuator tests. Replay also requires the paced marker, positive pause counts on admitted T/F and zero elsewhere. The report preserves the original 25 ms deadlines, 90 releases at 50 ms spacing, proof of equal work and recovery checks. It includes the maximum issue delay for the first ten scheduled releases and the primary thread's run-queue wait from the first issue through the tenth job. The latter can span more than 500 ms. Missing or non-increasing counters yield null. The helper and host scheduler are outside that counter. The existing acceptance rules still require fewer than 25 total and fewer than 22 early misses, plus improvements against concurrent R and the existing p95 and peer checks. Use the paced profile only in the registered lab. Keep the split reader available for replay.
+
+
+## Replay the qualified paced study
+
+Use the [qualified trial records](../../documentation/gp1-final/RAM_STARTUP_FINAL_RESULTS.md). For exact workload reproduction build the parent guest release at f28dadd in a separate clean checkout. It reported 41 Python and nine actuator cases. The closeout-v1 smoke suite reports 55 and 14. Historical transcripts retain their original counts and markers.

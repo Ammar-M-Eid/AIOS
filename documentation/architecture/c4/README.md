@@ -1,5 +1,12 @@
 # AIOS C4 architecture
 
+## GP1 implementation boundary
+
+The [forecast contract](../../gp1-final/AI_INTEGRATION_CONTRACT.md) binds one process-scoped reply to its local source window. The optional GP1 adapter runs separately from the proposal reader. The inference-to-policy connection in the design views needs GP2 approval. The monitoring service stores private SQLite samples and a separate audit chain. GP1 implements advisory mutex evidence, a read-only HTTP projection and a separate guest-only lease endpoint. See [the execution trace](../../gp1-final/SOFTWARE_ENGINEERING_FINAL_AUDIT.md).
+
+[Sequence 03a source](../uml-and-supporting-diagrams/18a_forecast_boundary.mmd) · [SVG](../uml-and-supporting-diagrams/18a_forecast_boundary.svg) · [PNG](../uml-and-supporting-diagrams/18a_forecast_boundary.png)
+
+
 This is the curated mirror of the active C4 diagrams in the project workspace. It contains 14 views: system context, container architecture, six scoped component views, dynamic behavior, deployment, and four focused container-relationship views. The service-oriented design is not arranged into horizontal layers.
 
 ## Diagram index

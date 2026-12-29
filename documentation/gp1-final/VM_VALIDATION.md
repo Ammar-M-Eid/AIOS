@@ -1,4 +1,9 @@
 # Ubuntu 26.10 control and rollback
+
+## Paced qualification and safety review
+
+**Paced startup passed the three-boot lab test with 12 misses in 810 requests.** All 12 fell in the first 30 requests of a burst. The concurrent split worker missed 83. Each of the nine comparisons kept both background floors. The largest T response reached 207.815 ms. The service defaults to OBSERVE_ONLY. Use the [engineering audit](../../documentation/gp1-final/SOFTWARE_ENGINEERING_FINAL_AUDIT.md), [RAM evidence](../../documentation/gp1-final/RAM_STARTUP_FINAL_RESULTS.md) and [runbook](../../documentation/gp1-final/SOFTWARE_ENGINEERING_RUNBOOK.md) for the current revision. Earlier checkpoints below describe their own cohorts.
+
 26 December 2026 | AIOS GP1 | Revision 76036bb | VMware Workstation
 
 Six of six trials passed. The kernel returned the requested value and then the original value in every trial. The Rust actuator recorded verification and restoration and cleared the pending journal each time. The independent watchdog withdrew all three faulted permits before lease expiry.

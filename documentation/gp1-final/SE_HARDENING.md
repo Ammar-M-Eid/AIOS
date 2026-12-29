@@ -1,5 +1,10 @@
 # Software engineering hardening
 
+## Current coverage at closeout
+
+For current code use the [build report](SOFTWARE_ENGINEERING_TEST_REPORT.md), [requirements verification](SOFTWARE_ENGINEERING_COMPLETION_MATRIX.csv) and [operator procedure](SOFTWARE_ENGINEERING_RUNBOOK.md). The [paced cohort](RAM_STARTUP_FINAL_RESULTS.md) missed 12 of 810 deadlines. The split series retains 25 of 810 as its historical result. The earlier sections below remain tied to their respective revisions.
+
+
 Base: b672d550ef4a05ee00bca5b5e1273634a6633bd3, draft PR #13 (ubuntu-ram-startup). PRs #10 through #13 merged in order into main at c57b3ae. The [Linux workflow](https://github.com/Ammar-M-Eid/AIOS/actions/runs/52346249528) passed on 07e9eb3. No research measurements, controller defaults, or AI work were changed.
 
 ## Defects and traceability

@@ -1,5 +1,10 @@
 # AIOS research and engineering review
 
+## Paced qualification and safety review
+
+**Paced startup passed the three-boot lab test with 12 misses in 810 requests.** All 12 fell in the first 30 requests of a burst. The concurrent split worker missed 83. Each of the nine comparisons kept both background floors. The largest T response reached 207.815 ms. The service defaults to OBSERVE_ONLY. Use the [engineering audit](../documentation/gp1-final/SOFTWARE_ENGINEERING_FINAL_AUDIT.md), [RAM evidence](../documentation/gp1-final/RAM_STARTUP_FINAL_RESULTS.md) and [runbook](../documentation/gp1-final/SOFTWARE_ENGINEERING_RUNBOOK.md) for the current revision. Earlier checkpoints below describe their own cohorts.
+
+
 **RAM control on nine fresh Ubuntu 26.10 boots.** The revised worker T missed 25 of 810 deadlines, a 79.2% reduction from the previous 120. In the new series, the earlier worker R missed 226 and observation B missed 761. T kept at least 80% of background work in 9/9 blocks against B and 9/9 against R. The minima were 128.09% and 124.12%. The predeclared comparison passed. One enrolled foreground helper shares guest CPU 1 with a cooperating background worker. This finding covers the cooperating lab workload under guest CPU reservation on one host. The ordinary service remains observation-only.
 
 [All 27 blocks](../research/RAM_TAIL.md) · [Three-page comparison](../research/ram-window/RAM-tail.pdf) · [Timing summary](../research/ram-window/split/summary.json) · [Rejected trial](../research/ram-window/tail/summary.json)

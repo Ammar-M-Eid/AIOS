@@ -1,4 +1,9 @@
 # AIOS Software Test Report
+
+## Paced qualification and safety review
+
+**Paced startup passed the three-boot lab test with 12 misses in 810 requests.** All 12 fell in the first 30 requests of a burst. The concurrent split worker missed 83. Each of the nine comparisons kept both background floors. The largest T response reached 207.815 ms. The service defaults to OBSERVE_ONLY. Use the [engineering audit](../../documentation/gp1-final/SOFTWARE_ENGINEERING_FINAL_AUDIT.md), [RAM evidence](../../documentation/gp1-final/RAM_STARTUP_FINAL_RESULTS.md) and [runbook](../../documentation/gp1-final/SOFTWARE_ENGINEERING_RUNBOOK.md) for the current revision. Earlier checkpoints below describe their own cohorts.
+
 Engineering build 23b6a4f. Local execution on Ubuntu 26.04.1 WSL2, kernel 6.18.33.1-microsoft-standard-WSL2, Python 3.14.4 and Rust 1.100.1. The Linux service ran under an unprivileged account. The Rust builds used x86_64-unknown-linux-musl and rust-lld locally. The CI workflow also builds with the native Ubuntu toolchain.
 
 ## 1. Result and decision

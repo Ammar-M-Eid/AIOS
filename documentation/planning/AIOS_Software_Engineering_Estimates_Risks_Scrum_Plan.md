@@ -1,9 +1,14 @@
 # AIOS Software Engineering — Full-Product Estimate, Risk Register, and Scrum Plan
 
+## Current GP1 delivery and acceptance risks
+
+The measured RAM comparison passed the registered screen. Ten losses in a single burst remain significant for a hard service objective. A journal conflict and an audit lockout both block general rollout. Use the [risk register and dependencies](../gp1-final/SOFTWARE_ENGINEERING_REMAINING_WORK.md) and [execution ledger](../gp1-final/SOFTWARE_ENGINEERING_COMPLETION_MATRIX.csv) for the owner and next verification action. Current estimates and earlier roles are planning assumptions pending team review.
+
+
 **26 December 2026 update.** [Ubuntu 26.10 validation](../gp1-final/VM_VALIDATION.md) covers six control and rollback trials. Earlier design and capture statements below retain their original scope.
 
-**Revision:** Deadline-fit reforecast, 17 November 2026  
-**Status:** Detailed estimate and risk companion. The controlling Scrum roles, capacity rules, 16-sprint calendar, risk scoring, Definition of Done and course alignment are in `06_Project_Management/AIOS_Software_Project_Management_Plan.docx`. The official GP2 final date and team availability remain unconfirmed; 9 May is an internal target and 31 May is sensitivity only.  
+**Revision:** Deadline-fit reforecast, 17 November 2026
+**Status:** Detailed estimate and risk companion. The controlling Scrum roles, capacity rules, 16-sprint calendar, risk scoring, Definition of Done and course alignment are in `06_Project_Management/AIOS_Software_Project_Management_Plan.docx`. The official GP2 final date and team availability remain unconfirmed; 9 May is an internal target and 31 May is sensitivity only.
 **Planning evidence:** Team Notion “To Dos” page, read 15 November 2026; project SRS, architecture, safety notes, evidence register, and Ubuntu collection evidence. Notion provides task ownership and dependencies, but no calendar due dates, measured velocity, or effort history.
 
 ## 1. Direct answer and product scope

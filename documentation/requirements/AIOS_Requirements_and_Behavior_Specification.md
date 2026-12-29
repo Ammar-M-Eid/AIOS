@@ -1,5 +1,10 @@
 # AIOS Requirements and Behavior Specification
 
+## GP1 verification scope
+
+Use the [engineering matrix](../gp1-final/SOFTWARE_ENGINEERING_COMPLETION_MATRIX.csv) to connect these requirements to the implementation, tests and verification limits. [The forecast handoff](../gp1-final/AI_INTEGRATION_CONTRACT.md) is versioned and observation-only. The actuator is limited to a supervised lab leaf. Product approvals follow the [open review register](../gp1-final/SOFTWARE_ENGINEERING_REMAINING_WORK.md). These dispositions supplement the catalog and preserve its acceptance conditions.
+
+
 Version 1.0 • 18 November 2026 • Draft for team review
 
 This companion package names every canonical requirement and derives use cases, user stories with acceptance criteria, and sequence diagrams. It covers CPU, RAM, and disk I/O. It describes proposed behavior, not implementation evidence. Canonical shall statements, priorities, verification methods, evidence and status remain in `Ammar_Requirements_Traceability.csv`.

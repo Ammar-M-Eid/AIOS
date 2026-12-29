@@ -2,6 +2,8 @@
 
 Read [status](ai-context/STATUS.md) and the [GP1 audit](documentation/gp1-final/READINESS.md) first. Use the linked source relevant to the task. The canonical design is under documentation/.
 
+Use the [software engineering evidence](documentation/gp1-final/SOFTWARE_ENGINEERING_FINAL_AUDIT.md) for current test counts, guest scope and requirement status. Keep the paced B/R/T study frozen. Historical smoke logs and the closeout image have different suite versions. A new guest test requires a corresponding explicit replay marker and coverage fixture.
+
 ## Scope and safety
 
 AIOS is a Linux user-space optimizer for CPU, memory and I/O pressure. Start in OBSERVE_ONLY. Keep collection, inference, policy, actuation and watchdog separate. Resource-specific control requires independent owner approval, identity and freshness checks, bounded values, readback, audit and guarded recovery. The dashboard is read-only. Do not add arbitrary commands, process termination or memory.max writes.

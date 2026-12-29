@@ -1,5 +1,10 @@
 # Requirements and market traceability
 
+## Current coverage at closeout
+
+For current code use the [build report](../gp1-final/SOFTWARE_ENGINEERING_TEST_REPORT.md), [requirements verification](../gp1-final/SOFTWARE_ENGINEERING_COMPLETION_MATRIX.csv) and [operator procedure](../gp1-final/SOFTWARE_ENGINEERING_RUNBOOK.md). The [paced cohort](../gp1-final/RAM_STARTUP_FINAL_RESULTS.md) missed 12 of 810 deadlines. The split series retains 25 of 810 as its historical result. The earlier sections below remain tied to their respective revisions.
+
+
 **Review date:** 19 November 2026. This note describes the current project baseline and separates proposals from evidence.
 
 ## Requirements baseline

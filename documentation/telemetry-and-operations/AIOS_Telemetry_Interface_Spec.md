@@ -1,5 +1,10 @@
 # AIOS telemetry and shared prediction interface
 
+## GP1 implementation boundary
+
+The [forecast contract](../gp1-final/AI_INTEGRATION_CONTRACT.md) binds one process-scoped reply to its local source window. The optional GP1 adapter runs separately from the proposal reader. The inference-to-policy connection in the design views needs GP2 approval. The monitoring service stores private SQLite samples and a separate audit chain. GP1 implements advisory mutex evidence, a read-only HTTP projection and a separate guest-only lease endpoint. See [the execution trace](../gp1-final/SOFTWARE_ENGINEERING_FINAL_AUDIT.md).
+
+
 **26 December 2026 update.** [Ubuntu 26.10 validation](../gp1-final/VM_VALIDATION.md) covers six control and rollback trials. Earlier design and capture statements below retain their original scope.
 
 **Proposed draft for team agreement.** Model internals and exact API contracts remain with the team.

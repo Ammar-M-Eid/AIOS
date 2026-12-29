@@ -7,11 +7,11 @@
 
 **RAM result under verified guest kernel reservation.** With guest CPU 1 reserved, median paired p95 fell 96.69% over all 90 responses. The competing worker retained at least 80% of its reference jobs in 9/9 pairs. Its worst result was 81.34%. The experiment passed the predeclared lab test. This condition enrolls the competing worker on a dedicated guest vCPU. Normal operation remains read-only.
 
-[Full study](../research/RAM_RESERVED_RESULTS.md) آ· [All job counts](../research/ram-window/reserved/summary.json) آ· [Two-page review](../research/ram-window/reserved/RAM-window.pdf)
+[Full study](../research/RAM_RESERVED_RESULTS.md)  |  [All job counts](../research/ram-window/reserved/summary.json)  |  [Two-page review](../research/ram-window/reserved/RAM-window.pdf)
 
 **Earlier scheduler studies.** With separate guest CPUs, full-window p95 fell in 9/9 pairs. The median paired reduction was 95.56%. The competing worker kept at least 80% of its reference job count in 8/9 pairs. Its lowest ratio was 77.97%. This profile failed the screen. Default scheduling reduced median paired p95 by 94.04% and retained at least 80% of peer work in 8/9 pairs. Its weakest pair retained 65.30%. Service operation stays read-only.
 
-[Two-page RAM comparison](../research/ram-window/peer/RAM-window.pdf) آ· [All nine guest CPU pairs](../research/RAM_PEER_RESULTS.md) آ· [Default scheduler](../research/RAM_WINDOW_RESULTS.md) آ· [Audit response](../documentation/gp1-final/REVIEW_RESPONSE.md)
+[Two-page RAM comparison](../research/ram-window/peer/RAM-window.pdf)  |  [All nine guest CPU pairs](../research/RAM_PEER_RESULTS.md)  |  [Default scheduler](../research/RAM_WINDOW_RESULTS.md)  |  [Audit response](../documentation/gp1-final/REVIEW_RESPONSE.md)
 
 [Ubuntu 26.10 contention study](../research/WORKLOAD_RESULTS.md) covers real CPU hashing, memory reclaim and direct I/O. Six unloaded and three loaded recovery checks passed. The policy gate stayed closed in all nine D trials.
 
@@ -64,7 +64,7 @@ An observed cycle identifies circular wait within this contract. No observed cyc
 
 ## Storage and operational limits
 
-The observer permits 1â€“600 samples and up to 64 requested PIDs. SQLite retains up to 600 frames with a 128 MiB page limit. A separate audit database records lifecycle and diagnostic transitions. A monitoring thread checks freshness and chain consistency. It shares the observer process and cannot survive its failure. The local chain has no external anchor. Replacing the whole database is outside its protection. The HTTP service binds to IPv4 loopback and exposes GET views only. Other local users may reach loopback. Keep both databases and snapshots private and remove them according to the agreed retention policy.
+The observer permits 1 to 600 samples and up to 64 requested PIDs. SQLite retains up to 600 frames with a 128 MiB page limit. A separate audit database records lifecycle and diagnostic transitions. A monitoring thread checks freshness and chain consistency. It shares the observer process and cannot survive its failure. The local chain has no external anchor. Replacing the whole database is outside its protection. The HTTP service binds to IPv4 loopback and exposes GET views only. Other local users may reach loopback. Keep both databases and snapshots private and remove them according to the agreed retention policy.
 
 ## Verification record
 

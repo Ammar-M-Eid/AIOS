@@ -1,22 +1,30 @@
 # Architecture
 
+## Paced qualification and safety review
+
+**Paced startup passed the three-boot lab test with 12 misses in 810 requests.** All 12 fell in the first 30 requests of a burst. The concurrent split worker missed 83. Each of the nine comparisons kept both background floors. The largest T response reached 207.815 ms. The service defaults to OBSERVE_ONLY. Use the [engineering audit](../documentation/gp1-final/SOFTWARE_ENGINEERING_FINAL_AUDIT.md), [RAM evidence](../documentation/gp1-final/RAM_STARTUP_FINAL_RESULTS.md) and [runbook](../documentation/gp1-final/SOFTWARE_ENGINEERING_RUNBOOK.md) for the current revision. Earlier checkpoints below describe their own cohorts.
+
+[AI boundary](../documentation/gp1-final/AI_INTEGRATION_CONTRACT.md) · [Trace matrix](../documentation/gp1-final/SOFTWARE_ENGINEERING_COMPLETION_MATRIX.csv) · [Test ledger](../documentation/gp1-final/SOFTWARE_ENGINEERING_TEST_REPORT.md) · [Revision history](../documentation/gp1-final/SOFTWARE_ENGINEERING_CHANGELOG.md) · [Defense guide](../documentation/gp1-final/SOFTWARE_ENGINEERING_DEFENSE_GUIDE.md)
+
+
+
 **RAM control on nine fresh Ubuntu 26.10 boots.** The revised worker T missed 25 of 810 deadlines, a 79.2% reduction from the previous 120. In the new series, the earlier worker R missed 226 and observation B missed 761. T kept at least 80% of background work in 9/9 blocks against B and 9/9 against R. The minima were 128.09% and 124.12%. The predeclared comparison passed. One enrolled foreground helper shares guest CPU 1 with a cooperating background worker. This finding covers the cooperating lab workload under guest CPU reservation on one host. The ordinary service remains observation-only.
 
-[All 27 blocks](../research/RAM_TAIL.md) · [Three-page comparison](../research/ram-window/RAM-tail.pdf) · [Timing summary](../research/ram-window/split/summary.json) · [Rejected trial](../research/ram-window/tail/summary.json)
+[All 27 blocks](../research/RAM_TAIL.md)  |  [Three-page comparison](../research/ram-window/RAM-tail.pdf)  |  [Timing summary](../research/ram-window/split/summary.json)  |  [Rejected trial](../research/ram-window/tail/summary.json)
 
 **RAM deadlines on three new Ubuntu 26.10 boots.** The revised worker missed 120 of 810 deadlines. In the same study the previous controller missed 446 and observation missed 751. The previous reserved series recorded 235/810. The revised worker retained at least 80% of the observation arm's background work in 9/9 blocks. Its minimum was 90.43% (7,287 of 8,058 copies). Median paired p95 fell 97.96% against observation. The predeclared study passed. This result covers a cooperating synthetic worker on reserved guest CPUs.
 
-[Nine-block comparison](../research/RAM_DEADLINES.md) · [One-page results](../research/ram-window/deadline/RAM-deadlines.pdf) · [Replay data](../research/ram-window/deadline/summary.json)
+[Nine-block comparison](../research/RAM_DEADLINES.md)  |  [One-page results](../research/ram-window/deadline/RAM-deadlines.pdf)  |  [Replay data](../research/ram-window/deadline/summary.json)
 
 
 
 **RAM result under verified guest kernel reservation.** With guest CPU 1 reserved, median paired p95 fell 96.69% over all 90 responses. The competing worker retained at least 80% of its reference jobs in 9/9 pairs. Its worst result was 81.34%. The experiment passed the predeclared lab test. This condition enrolls the competing worker on a dedicated guest vCPU. Normal operation remains read-only.
 
-[Full study](../research/RAM_RESERVED_RESULTS.md) · [All job counts](../research/ram-window/reserved/summary.json) · [Two-page review](../research/ram-window/reserved/RAM-window.pdf)
+[Full study](../research/RAM_RESERVED_RESULTS.md)  |  [All job counts](../research/ram-window/reserved/summary.json)  |  [Two-page review](../research/ram-window/reserved/RAM-window.pdf)
 
 **Earlier scheduler studies.** With separate guest CPUs, full-window p95 fell in 9/9 pairs. The median paired reduction was 95.56%. The competing worker kept at least 80% of its reference job count in 8/9 pairs. Its lowest ratio was 77.97%. This profile failed the screen. Default scheduling reduced median paired p95 by 94.04% and retained at least 80% of peer work in 8/9 pairs. Its weakest pair retained 65.30%. Service operation stays read-only.
 
-[Two-page RAM comparison](../research/ram-window/peer/RAM-window.pdf) · [All nine guest CPU pairs](../research/RAM_PEER_RESULTS.md) · [Default scheduler](../research/RAM_WINDOW_RESULTS.md) · [Audit response](../documentation/gp1-final/REVIEW_RESPONSE.md)
+[Two-page RAM comparison](../research/ram-window/peer/RAM-window.pdf)  |  [All nine guest CPU pairs](../research/RAM_PEER_RESULTS.md)  |  [Default scheduler](../research/RAM_WINDOW_RESULTS.md)  |  [Audit response](../documentation/gp1-final/REVIEW_RESPONSE.md)
 
 **Earlier matched comparison.** The fixed CPU weight reduced median paired p95 by 18.26% across three Ubuntu 26.10 boots. In a fourth boot the revised memory gate detected all three sustained slowdowns. Each lease raised full-window p95. Keep the service in observation mode. [Matched results](../research/MATCHED_RESULTS.md) and [reproducible evidence](../research/matched/README.md).
 
