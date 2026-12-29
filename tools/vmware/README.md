@@ -1,5 +1,14 @@
 # Reproduce the Ubuntu 26.10 control trials
 
+## Three-boot recovery profile
+
+Build the offline launcher using `sh tools/vmware/build.sh UBUNTU_ISO NEW_LAUNCHER --persistence`. This profile is exclusive. Use the [disposable template](controls.vmx.template), two vCPUs, 3072 MiB and a single **new blank 512 MiB** VMware scratch disk. Keep both read-only images attached. Confirm the disk path, network isolation and private serial stream before boot. Use only the dedicated offline VM. The fixture checks the smoke unit, kernel flags, hypervisor, release, network and capacity. It scans for an entirely zeroed disk before formatting. Subsequent boots require the fixture label and checkpoint. Never attach existing data or a host device.
+
+1. Let the automatic monitor and actuator journal cases finish. Save the serial lines through the reboot request. Reuse the same scratch disk and launcher across all phases. If the Ubuntu live session ejects its desktop ISO during reboot, reconnect that same image in the guest's optical drive. Keep the launcher in the other drive.
+2. Wait for a fresh boot and the armed line after the confirmed CPU lease. The fixture suspends only the enrolled actuator and opens an uncommitted sample update. Confirm the armed VM is the isolated test guest. Use Workstation Power Off on that guest within 45 seconds. Confirm the hard stop on the host. A shutdown, guest timeout or failure before arming invalidates the cut. Keep private serial evidence before restarting.
+3. Start the same VM on the original scratch disk. Check the fresh boot, OBSERVE_ONLY run, database integrity, chain prefix, retained sample, pending entry and denied actor startup. Preserve unresolved evidence privately after shutdown. Each independent repetition starts with a fresh disk and distinct VM.
+4. Build a reviewed transcript from the exact marker lines in [the profile](results.py). Insert the host marker VMWARE_HARD_OFF only for a confirmed hard stop between arming and the third boot. Check it with `python3 -B -m tools.vmware.results --persistence path/to/markers.txt`. The reader rejects duplicate, missing, reordered or unknown lines. Transcript replay validates the record structure. Running it alone cannot establish that a hypervisor cut occurred.
+
 ## Lifecycle and storage faults
 
 Use the offline live guest procedure below without workload flags. The default smoke launcher now installs the [monitor unit](../../deploy/aios-monitor.service) only in the ephemeral guest overlay, creates the unprivileged aios account, and tests a private 32 MiB loop-mounted ext4 image. The CPU fault trials operate on distinct delegated sleep fixtures. The policy capacity trial uses a separate 8 MiB tmpfs. Each mount must reach zero available blocks. The actuator journal and serial evidence are outside both full mounts.
@@ -11,7 +20,7 @@ python3 -B -m tools.vmware.results --lifecycle /private/guest/aios-serial.log
 python3 -B -m unittest tools.vmware.test_results
 ```
 
-The lifecycle-v2 replay additionally requires a killed SQLite writer, a nonempty hot journal and verified rollback. The lifecycle-v1 excerpt used tmpfs. Both profiles check guest suite counts, fault sequence and six original control readbacks. Historical study images retain their separate profiles. Do not publish raw output or state files.
+The current lifecycle-v3 launcher expects 56 Python and 15 Rust cases. The study replay binds closeout-v2 to those counts and preserves closeout-v1 at 55 and 14. The lifecycle-v2 replay additionally requires a killed SQLite writer, a nonempty hot journal and verified rollback. The lifecycle-v1 excerpt used tmpfs. Both profiles check guest suite counts, fault sequence and six original control readbacks. Historical study images retain their separate profiles. Do not publish raw output or state files.
 
 ## Paced qualification and safety review
 

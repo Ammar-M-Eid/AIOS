@@ -55,6 +55,13 @@ The collector stores numeric process, boot and cgroup evidence. Never publish th
 
 Use `python3 -B -m gp1_demo.service run --home "$work/live" --port 8765 --count 15` for a finite read-only session and `python3 -B -m gp1_demo.service verify --home "$work/live"` after shutdown. Ordinary terminals should not point to a permit folder. The watchdog and web component share a supervision parent in this mode. If a companion dies, the collector reports failure. The deployment example binds to an unprivileged service account with a local directory created by systemd. Observe the [service unit](../../deploy/aios-monitor.service) and the [conditions](../../gp1_demo/README.md) before considering installation. The collector writes one UTC timestamp per sample. Audit verification uses a different file and sequential order.
 
+### Reboot and actuator journal triage
+
+1. Leave the controller offline and close admissions. Keep the previous private enrollment, pending file, lease log, control readback, local audit and supervisor records. Include an empty pending file. A failed allocation can leave a directory entry without any recoverable owner fields.
+2. Check available blocks, inodes and quota in the actor directory separately from the observer and policy stores. Preserve the original directory for review. Restoring capacity alone provides no authority to resume a pending lease. An absent final record can accompany a verified restoration.
+3. Compare the current boot and run to the last trusted checkpoint. Verify both SQLite stores after ordinary SQLite rollback and verify the audit prefix. Keep the dashboard unavailable until the observer reports a fresh run and current evidence. Treat an unmatched start as an interrupted session.
+4. Reconcile any outstanding action with the operator and a second reviewer. A recreated leaf, a new boot or a different identity invalidates the old enrollment. A matching numeric value cannot identify its writer. Preserve disputed evidence and keep control disabled. Review a new enrollment separately after reconciliation.
+
 ### Service incident triage
 
 On a provisioned guest, inspect the observer from a separate terminal. The dashboard can disappear with its parent. Run these read-only checks while systemd supervises the installed unit.

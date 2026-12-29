@@ -2,6 +2,30 @@
 
 The scoring revision was [f28dadd](https://github.com/Ammar-M-Eid/AIOS/commit/f28dadd062db6af69454a7c9e4f5d25d8e96100c). The software branch follows the [normal PR 15 merge](https://github.com/Ammar-M-Eid/AIOS/commit/5d7812d23396f2237125b561ff95def5cdb0343f). The [Linux check after merge](https://github.com/Ammar-M-Eid/AIOS/actions/runs/52395333908) passed. Historical fixture counts belong to their own source revisions.
 
+## Persistent recovery
+
+**One three-boot sequence passed on a single disposable VMware disk.** The observer produced a new run in OBSERVE_ONLY after clean reboot and after sudden virtual power loss. An outstanding actuator incident survived the cut and blocked startup against a fresh target. [Allowlisted markers](PERSISTENCE_EVIDENCE.txt) آ· [Profile](../../tools/vmware/persistence.py) آ· [Reproduction](../../tools/vmware/README.md#three-boot-recovery-profile)
+
+The P3 launcher used the monitor, collector, watchdog, detector and actuator runtime from the PR 17 merge at `3ffdd7e`. The disposable, offline Ubuntu 26.10 desktop guest used two virtual CPUs, 3072 MiB and a single new 512 MiB ext4 disk. The live image installed the same unprivileged aios unit on each boot. Monitor state, private actuator evidence and a private checkpoint survived on that disk. The supervised tests used a separate, exclusively delegated CPU leaf containing one sleeping target. The normal service had no actuator connection.
+
+| Stage | Observed result |
+|---|---|
+| First boot, admission with zero blocks | A 4 MiB actor-only tmpfs reached zero free blocks before the request. The actor returned a capacity error and exited. CPU weight remained 100. Creating the pending entry succeeded but no payload fit. Treat even an empty entry as unresolved. |
+| First boot, capacity failure during a lease | A different actor verified 150 from a prior 100. The fixture aligned the next log append and consumed all remaining blocks. The readback returned to 100. The actor exited with ENOSPC and no durable restoration row. Pending bytes survived and restart remained denied after the fixture released capacity. |
+| Clean reboot | An orderly stop preceded the checkpoint and explicit unmount. VMware ejected the live desktop ISO during reboot. The same ISO was reconnected after transient live-media read errors. Recovery used the same scratch disk, a different kernel boot ID, a fresh dashboard and export run, the saved audit prefix and an unchanged committed sample. |
+| Hard cut on the second boot | The fixture observed a CPU lease at 150 with a synced verification record and pending file. It froze the actor to hold the cut window and dirtied a 256 KiB sample in a separate uncommitted SQLite transaction. It checked a nonempty rollback journal header, a live monitor and the leased weight. The host confirmed VMware hard power-off of that named VM during the armed window. |
+| Third boot | The kernel reported ext4 recovery. The sample rollback journal was present before service start. Both databases passed integrity checks after reopening. The saved committed sample matched exactly, the earlier audit head was present in the verified chain and the fresh observer reported the new boot. The pending entry and verified lease log survived. A new actuator refused enrollment, preserved pending byte-for-byte and left the newly created CPU leaf at its own prior value. The guest requested poweroff and VMware reported zero running guests. |
+
+The first attempted launch P1 stopped at a duplicate fixture path before journal injection. P2 reached the first denial and then timed out because the existing partially allocated log page still accepted an append. P3 separates policy and journal directories and ends the verified test log on a page boundary before filling the private mount. It asserts both the write failure and kernel readback. Only P3 completed the sequence. The power cut destroys the original in-memory cgroup. A new boot cannot attest to a rollback on the old group.
+
+### Validation boundaries
+
+This checks process and guest recovery against a VMware virtual disk. The physical host, storage controller caches and other guests stayed outside the fault target. The supervisor explicitly started the unit from a live overlay after mounting durable state. Production installation, unattended operating-system boot ordering, repeated cuts at every write boundary and replacement of an entire audit store need separate validation. Pending evidence continues to require operator review.
+
+Linux regression after the guest run passed 56 application tests, 70 offline tests, 15 Rust actuator tests and four detector tests. The unprivileged observer emitted four frames. Windows passed 40 application and 64 offline cases with 16 and six platform exclusions. The three-boot profile runs the incident checks alone. The suite totals here refer to separate Linux and Windows runs.
+
+The independent Linux test redirected the completion log to a full device after verification. It confirmed ENOSPC, restoration, retained evidence and denial after log availability returned. The startup fixture also exercises an empty pending entry. The [replay test](../../tools/vmware/test_results.py) checks the published sequence and negative records. The cut marker is a host observation paired with guest evidence. No serial dumps, guest identifiers or proposal values are required to replay the marker order.
+
 ## Lifecycle
 
 Base PR 16 with runtime and profile changes in `05e2862`. Ubuntu 26.10 live media, two vCPUs, 3072 MiB RAM, fresh 512 MiB disposable disk per boot, VMware, loopback only. The launcher used the cached kernel, initrd, detector, actor and Rust fixtures from the earlier pinned build. The binaries' source files did not change. The live overlay installed the [service](../../deploy/aios-monitor.service) as the unprivileged aios user with private state, an empty capability set and NoNewPrivileges. Login, process and lease identifiers and full transcripts stay private.

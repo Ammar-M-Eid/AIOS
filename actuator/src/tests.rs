@@ -125,7 +125,15 @@ fn watchdog_loss_restores() {
 #[test]
 fn unresolved_lease_blocks_overwrite() {
     let f = Fixture::new();
-    fs::write(f.dir.join("pending"), "prior incident").unwrap();
+    // A zero-block failure may persist the directory entry alone. Its
+    // presence still disallows admission, even with no decodable identity.
+    let pending = f.dir.join("pending");
+    let uid = f.dir.metadata().unwrap().uid();
+    fs::set_permissions(&f.dir, fs::Permissions::from_mode(0o700)).unwrap();
+    fs::write(&pending, b"").unwrap();
+    assert!(endpoint::bind(&f.dir, uid).is_err());
+    assert_eq!(fs::metadata(&pending).unwrap().len(), 0);
+    fs::write(&pending, "prior incident").unwrap();
     let (mut a, _b) = UnixStream::pair().unwrap();
     assert!(lease(
         false,
@@ -308,6 +316,50 @@ fn control_link_cannot_redirect_a_write() {
     std::os::unix::fs::symlink(&other, &control).unwrap();
     assert!(f.t.write("150").is_err());
     assert_eq!(fs::read_to_string(other).unwrap(), "100");
+}
+
+#[test]
+fn full_completion_journal_preserves_evidence_after_restore() {
+    let f = Fixture::new();
+    let (mut service, mut client) = UnixStream::pair().unwrap();
+    let log = f.dir.join("leases.log");
+    let saved = f.dir.join("verified.log");
+    thread::scope(|scope| {
+        scope.spawn(|| {
+            client
+                .set_read_timeout(Some(Duration::from_secs(3)))
+                .unwrap();
+            let mut reply = [0; 9];
+            client.read_exact(&mut reply).unwrap();
+            assert_eq!(&reply, b"VERIFIED\n");
+            fs::rename(&log, &saved).unwrap();
+            std::os::unix::fs::symlink("/dev/full", &log).unwrap();
+        });
+        let result = lease(
+            false,
+            &f.t,
+            &f.dir,
+            &mut service,
+            RUN.into(),
+            monotonic().unwrap(),
+            150,
+        );
+        let error = result.unwrap_err();
+        assert_eq!(
+            error.downcast_ref::<io::Error>().unwrap().raw_os_error(),
+            Some(libc::ENOSPC)
+        );
+    });
+    assert_eq!(f.t.value().unwrap(), "100");
+    let evidence = fs::read(f.dir.join("pending")).unwrap();
+    assert!(!evidence.is_empty());
+    assert!(fs::read_to_string(&saved).unwrap().contains("VERIFIED "));
+    fs::remove_file(log).unwrap();
+    fs::rename(saved, f.dir.join("leases.log")).unwrap();
+    let uid = f.dir.metadata().unwrap().uid();
+    fs::set_permissions(&f.dir, fs::Permissions::from_mode(0o700)).unwrap();
+    assert!(endpoint::bind(&f.dir, uid).is_err());
+    assert_eq!(fs::read(f.dir.join("pending")).unwrap(), evidence);
 }
 
 #[test]

@@ -3,8 +3,8 @@
 set -eu
 [ "$#" -le 14 ] || exit 2
 case "${3:-}" in
-    --study|"") ;;
-    *) echo "optional third argument must be --study" >&2; exit 2 ;;
+    --study|--persistence|"") ;;
+    *) echo "optional third argument must be --study or --persistence" >&2; exit 2 ;;
 esac
 if [ "${4:-}" ] && { [ "$3" != "--study" ] || [ "$4" != "--reclaim" ]; }; then
     exit 2

@@ -4,6 +4,10 @@
 
 [Completion matrix](SOFTWARE_ENGINEERING_COMPLETION_MATRIX.csv) | [Test results](SOFTWARE_ENGINEERING_TEST_REPORT.md) | [Runbook](SOFTWARE_ENGINEERING_RUNBOOK.md) | [RAM study](RAM_STARTUP_FINAL_RESULTS.md) | [Costs](SOFTWARE_ENGINEERING_PERFORMANCE_REPORT.md)
 
+## Persistent recovery follow-up
+
+[Three boots on one ext4 disk](SOFTWARE_ENGINEERING_TEST_REPORT.md#persistent-recovery) retained the audit checkpoint and the committed frame across both reboot and a hard power cut. The observer restarted read-only. Pending evidence denied the actuator permission to start on a new leaf. Storage exhaustion before admission left the setting alone. Exhaustion during a verified lease restored the original CPU weight but prevented the final record. Treat that incident as unresolved in the [fault matrix](FAILURE_AND_RECOVERY_MATRIX.csv). The [requirement counts](SOFTWARE_ENGINEERING_COMPLETION_MATRIX.csv) keep cross-boot reconciliation and policy approval open.
+
 ## Lifecycle follow-up
 
 Requirement 1.9.1 passed in the offline Ubuntu live profile. The unprivileged systemd service exposed a new observation run after restart and a main-process kill. An external read-only query distinguished an unavailable collector from a healthy one during capacity failure. The lab watchdog now requires a matching live collector lock before renewing a permit. A killed actuator still needs supervised recovery. [Fault evidence](SOFTWARE_ENGINEERING_TEST_REPORT.md#lifecycle) and [operator steps](SOFTWARE_ENGINEERING_RUNBOOK.md#service-incident-triage)

@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import unittest
 
-from tools.vmware.results import LIFECYCLE, extract, lifecycle
+from tools.vmware.results import LIFECYCLE, PERSISTENCE, extract, lifecycle, persistence
 
 EVIDENCE = Path(__file__).resolve().parents[2] / "documentation/gp1-final"
 
@@ -32,11 +32,30 @@ class Evidence(unittest.TestCase):
             with self.assertRaises(ValueError):
                 extract("\n".join(lines))
 
+    def test_persistence_requires_host_cut_and_three_boot_order(self):
+        transcript = (EVIDENCE / "PERSISTENCE_EVIDENCE.txt").read_text(encoding="utf8")
+        self.assertEqual(
+            persistence(transcript),
+            {"profile": "persistence-v1", "boots": 3, "hard_cuts": 1, "journal_faults": 2},
+        )
+        for i in range(len(PERSISTENCE)):
+            missing = list(PERSISTENCE)
+            missing.pop(i)
+            with self.assertRaises(ValueError):
+                persistence("\n".join(missing))
+        for invalid in (PERSISTENCE[::-1], PERSISTENCE * 2, (*PERSISTENCE, "private data")):
+            with self.assertRaises(ValueError):
+                persistence("\n".join(invalid))
+
     def test_lifecycle_requires_all_faults_and_clean_suites(self):
         published = (EVIDENCE / "LIFECYCLE_EVIDENCE.txt").read_text(encoding="utf8")
         self.assertEqual(len(lifecycle(published)), 6)
         ext4 = (EVIDENCE / "LIFECYCLE_EXT4_EVIDENCE.txt").read_text(encoding="utf8")
         self.assertEqual(len(lifecycle(ext4)), 6)
+        new = ext4.replace("lifecycle-v2", "lifecycle-v3")
+        with self.assertRaises(ValueError):
+            lifecycle(new)
+        self.assertEqual(lifecycle(new.replace("14 passed", "15 passed")), lifecycle(ext4))
         with self.assertRaises(ValueError):
             lifecycle(ext4.replace("writer_killed", "writer_aborted"))
         # Build a synthetic new-profile run around the frozen control fixtures.

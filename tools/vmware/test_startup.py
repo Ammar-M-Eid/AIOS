@@ -352,7 +352,13 @@ class PacedEvidence(unittest.TestCase):
         flags = dict(reclaim=True, ram_window=True, peer_lane=True, reserve_peer=True,
                      deadlines=True, tail=True, paced=True, **TILE_OPTIONS)
         self.assertEqual(parse(original, **flags), parse(current, **flags))
-        for bad in (current.replace("14 passed", "9 passed"), current.replace("55 tests", "41 tests"),
+        latest = current.replace("closeout-v1", "closeout-v2")
+        fixed = latest.replace("55 tests", "56 tests").replace("14 passed", "15 passed")
+        self.assertEqual(parse(original, **flags), parse(fixed, **flags))
+        removed = "\n".join(line for line in fixed.splitlines() if "allow_clean_restart" not in line)
+        for bad in (latest, removed, fixed.replace("15 passed", "14 passed"),
+                    fixed.replace("56 tests", "55 tests"),
+                    current.replace("14 passed", "9 passed"), current.replace("55 tests", "41 tests"),
                     current.replace("AIOS_SUITE closeout-v1", "AIOS_SUITE other")):
             with self.assertRaises(ValueError):
                 parse(bad, **flags)
