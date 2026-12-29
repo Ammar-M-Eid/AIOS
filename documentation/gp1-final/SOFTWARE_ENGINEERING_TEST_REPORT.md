@@ -2,7 +2,30 @@
 
 The scoring revision was [f28dadd](https://github.com/Ammar-M-Eid/AIOS/commit/f28dadd062db6af69454a7c9e4f5d25d8e96100c). The software branch follows the [normal PR 15 merge](https://github.com/Ammar-M-Eid/AIOS/commit/5d7812d23396f2237125b561ff95def5cdb0343f). The [Linux check after merge](https://github.com/Ammar-M-Eid/AIOS/actions/runs/52395333908) passed. Historical fixture counts belong to their own source revisions.
 
-## Executed matrix
+## Lifecycle
+
+Base PR 16 with runtime and profile changes in `05e2862`. Ubuntu 26.10 live media, two vCPUs, 3072 MiB RAM, fresh 512 MiB disposable disk per boot, VMware, loopback only. The launcher used the cached kernel, initrd, detector, actor and Rust fixtures from the earlier pinned build. The binaries' source files did not change. The live overlay installed the [service](../../deploy/aios-monitor.service) as the unprivileged aios user with private state, an empty capability set and NoNewPrivileges. Login, process and lease identifiers and full transcripts stay private.
+
+**Initial trial A1 failed.** Restart and SIGKILL recovery worked. Storage exhaustion produced a second SQLite error when the collector attempted to log failure to a full store. In a separate CPU leaf, collector SIGKILL left the last frame eligible until the ordinary two-second expiry. The actuator read the prior value back at normal expiry and incorrectly recorded successful completion. The injected interruption therefore failed the recovery criterion and the suite halted. No later cases from that boot are credited.
+
+**Corrections.** The observer recognizes SQLite full, ENOSPC and quota exhaustion. It exits 75 with a capacity diagnostic outside the failed store and preserves the primary exception if the failure state cannot be written. Systemd bounds repeated starts. The watchdog now checks that the collector holds its exclusive lock for the sampled run before every permit renewal. The regression releases that lock while the last frame is still fresh. The permit disappears and the watchdog reports a missing collector.
+
+| Fault | Required observation and result in the corrected guest |
+|---|---|
+| Orderly restart | The prior run had a stop event. A new run, matching export and live read-only status reported OBSERVE_ONLY. |
+| Kill monitor main process | Systemd recorded one automatic restart. The new run passed both SQLite integrity checks and audit verification. |
+| Full state store | The 32 MiB service mount reached zero available blocks. Both the writer and its retry failed with 75. No ready response survived the failed retry. Releasing the fixture file allowed automatic restart, a fresh export and the prior audit head still present in the verified history. |
+| Kill collector under lease | The independent watchdog removed permission. The actuator marked the trial incomplete, restored cpu.weight from 150 to 100 before two seconds and cleared pending. |
+| Kill actuator under lease | The CPU weight stayed at 150. Reopening was denied and pending was byte-identical. The guest fixture verified the captured 100 after a supervised write to its exclusively owned leaf. |
+| Full policy store under lease | A separate 8 MiB mount reached zero available blocks. The collector exited 75 and the watchdog withdrew the permit. The surviving actuator restored and read back 100 before two seconds, then cleared pending. |
+
+**B1** ran the service on a private 32 MiB tmpfs. The [sanitized transcript](LIFECYCLE_EVIDENCE.txt) includes six normal and audit-mutation trials across CPU, memory and I/O. The three additional lease faults used a separate CPU leaf per case. Unprivileged application tests passed 56/56 and Rust 14/14. Replay validates the six numeric readback rows and requires ordered success markers for the additional incidents. [Reproduction](../../tools/vmware/README.md#lifecycle-and-storage-faults)
+
+**B2** repeated the full profile on a fresh guest with [32 MiB loop-mounted ext4 evidence](LIFECYCLE_EXT4_EVIDENCE.txt). The backing file lived in the live guest. The fixture stopped the monitor and started an unprivileged SQLite writer on its existing audit database. The writer began an immediate transaction, dirtied the first event with a 256 KiB replacement and killed itself before commit. The nonempty rollback journal had a nonzero header. Starting the installed service removed the hot journal through SQLite recovery. The chain verified and both stores passed integrity checks. All six ordinary and injected readbacks and all three lease incidents passed again, followed by 56/56 Python and 14/14 Rust checks. The installed monitor stayed in OBSERVE_ONLY on both boots. The live environment reported busy loop devices on forced shutdown after suite completion. All recovery checks preceded shutdown. The lease cases used separate lab processes.
+
+The WSL2 unprivileged account passed 56/56 application and 69/69 offline checks. Windows passed 40 application and 63 offline checks, with 16 and 6 platform skips. A process restart preserves the running kernel and filesystem. Neither a physical power cut nor a reboot with an outstanding lease was exercised. The actuator journal and supervisor output remained writable during storage faults. A private loopback dashboard can disappear during a crash. Use the external service manager for failure details while the endpoint is offline. [Operator procedure](SOFTWARE_ENGINEERING_RUNBOOK.md#service-incident-triage)
+
+## Earlier executed matrix
 
 Counts within a cell are pass / fail / skip. A rerun is a repeated observation of the same tests.
 

@@ -1,5 +1,18 @@
 # Reproduce the Ubuntu 26.10 control trials
 
+## Lifecycle and storage faults
+
+Use the offline live guest procedure below without workload flags. The default smoke launcher now installs the [monitor unit](../../deploy/aios-monitor.service) only in the ephemeral guest overlay, creates the unprivileged aios account, and tests a private 32 MiB loop-mounted ext4 image. The CPU fault trials operate on distinct delegated sleep fixtures. The policy capacity trial uses a separate 8 MiB tmpfs. Each mount must reach zero available blocks. The actuator journal and serial evidence are outside both full mounts.
+
+Use a fresh directory, scratch disk and private serial output for every attempt. Keep failed launches. The guest fixture first checks the launcher, VMware identity, Ubuntu release, scratch capacity, delegated unit and offline adapters. The actuator kill test preserves pending and verifies that a second invocation fails. The lab supervisor alone restores its exclusively owned leaf. Do not reuse this procedure on a shared target.
+
+```bash
+python3 -B -m tools.vmware.results --lifecycle /private/guest/aios-serial.log
+python3 -B -m unittest tools.vmware.test_results
+```
+
+The lifecycle-v2 replay additionally requires a killed SQLite writer, a nonempty hot journal and verified rollback. The lifecycle-v1 excerpt used tmpfs. Both profiles check guest suite counts, fault sequence and six original control readbacks. Historical study images retain their separate profiles. Do not publish raw output or state files.
+
 ## Paced qualification and safety review
 
 **Paced startup passed the three-boot lab test with 12 misses in 810 requests.** All 12 fell in the first 30 requests of a burst. The concurrent split worker missed 83. Each of the nine comparisons kept both background floors. The largest T response reached 207.815 ms. The service defaults to OBSERVE_ONLY. Use the [engineering audit](../../documentation/gp1-final/SOFTWARE_ENGINEERING_FINAL_AUDIT.md), [RAM evidence](../../documentation/gp1-final/RAM_STARTUP_FINAL_RESULTS.md) and [runbook](../../documentation/gp1-final/SOFTWARE_ENGINEERING_RUNBOOK.md) for the current revision. Earlier checkpoints below describe their own cohorts.

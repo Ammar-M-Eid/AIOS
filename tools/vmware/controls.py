@@ -36,8 +36,10 @@ def directory(path, uid, mode):
     return path
 
 
-def trial(resource, fault):
+def trial(resource, fault, *, incident=None):
     tag = resource + ("-fault" if fault else "-normal")
+    if incident:
+        tag = incident
     group = root / ("aios-lab-" + tag)
     group.mkdir()
     state = directory(BASE / tag, POLICY, 0o700)
@@ -54,6 +56,10 @@ def trial(resource, fault):
         children.append(p)
         return p
 
+    full = incident == "policy-full"
+    if full:
+        subprocess.run(["mount", "-t", "tmpfs", "-o",
+                        f"size=8M,mode=0700,uid={POLICY},gid={GID}", "tmpfs", state], check=True)
     try:
         target = start(POLICY, "/bin/sleep", "70")
         (group / "cgroup.procs").write_text(str(target.pid))
@@ -80,8 +86,9 @@ def trial(resource, fault):
         print("AIOS_START", tag, name, original)
         require(original != str(value), "unchanged target")
         os.chown(control, ACT, GID)
-        actor = start(ACT, "./aios-actuator", "--lab", private, permit, str(POLICY), group,
+        actor_cmd = ("./aios-actuator", "--lab", private, permit, str(POLICY), group,
                       str(target.pid), ticks, resource, str(lo), str(hi), device)
+        actor = start(ACT, *actor_cmd)
         until(sock.exists)
         svc = [sys.executable, "-B", "-m", "gp1_demo.service"]
         proposal = state / "proposal.json"
@@ -101,18 +108,51 @@ def trial(resource, fault):
         until(lambda: read() == str(value), 4)
         seen = time.monotonic_ns()
         print("AIOS_APPLIED",tag,read())
+        if incident == "actor-crash":
+            actor.kill()
+            require(actor.wait(timeout=4) == -9 and pending.exists(), "lost pending lease")
+            evidence = pending.read_bytes()
+            retry = start(ACT, *actor_cmd)
+            require(retry.wait(timeout=4) != 0 and pending.read_bytes() == evidence,
+                    "unsafe restart with pending lease")
+            require(read() == str(value), "unexpected write after crash")
+            # Dedicated guest fixture owns this leaf exclusively. Preserve pending.
+            control.write_text(original)
+            require(read() == original, "supervised restore failed")
+            print("AIOS_ACTOR_CRASH pending_preserved restart_denied manual_restore_verified")
+            return
+        if full:
+            info = os.statvfs(state)
+            require(state.is_mount() and info.f_blocks * info.f_frsize == 8 * 1024**2,
+                    "unexpected policy mount")
+            with (state / "ballast").open("xb") as out:
+                os.posix_fallocate(out.fileno(), 0, info.f_bavail * info.f_frsize)
+            require(os.statvfs(state).f_bavail == 0, "policy still writable")
+            until(lambda: not permit.exists(), 2)
+            require(collector.wait(timeout=3) == 75, "expected capacity failure")
+        if incident == "collector-crash":
+            collector.kill()
+            require(collector.wait(timeout=3) == -9, "collector survived")
+            until(lambda: not permit.exists(), 1.7)
         if fault:
             # Damage only the audit fixture in this new guest trial.
             with sqlite3.connect(state/"audit.sqlite3") as db:
                 require(db.execute("UPDATE events SET payload='{}' WHERE id=1").rowcount == 1,"fault")
             until(lambda: not permit.exists(), 1.7)
             revoked = time.monotonic_ns()
-        until(lambda: read() == original and not pending.exists(), 4)
+        until(lambda: read() == original and not pending.exists(), 6 if incident else 4)
         restored = time.monotonic_ns()
         log = journal.read_text()
         require("VERIFIED " in log and "RESTORED " in log and
-                ("completed=false" if fault else "completed=true") in log, log)
-        require(not fault or restored-seen < 2_000_000_000, "late recovery")
+                ("completed=false" if fault or incident else "completed=true") in log, log)
+        require(not (fault or incident) or restored-seen < 2_000_000_000, "late recovery")
+        if full:
+            require(not permit.exists(), "permit reissued")
+            print("AIOS_POLICY_FULL permit_revoked prior_restored pending_clear")
+            return
+        if incident:
+            print("AIOS_COLLECTOR_CRASH prior_restored pending_clear")
+            return
         result = dict(resource=resource, control=name, device=device, initial=original,
                       applied=str(value), restored=read(), fault=fault,
                       observed_ms=round((restored-seen)/1e6,1),
@@ -125,6 +165,8 @@ def trial(resource, fault):
                 proc.terminate()
             proc.wait(timeout=5)
         group.rmdir()
+        if full:
+            subprocess.run(["umount", state], check=True)
 
 
 if __name__ == "__main__":
@@ -152,6 +194,10 @@ if __name__ == "__main__":
                 traceback.print_exc()
                 failures.append([resource, fault])
     require(not failures, str(failures))
+    if "aios.study" not in Path("/proc/cmdline").read_text().split():
+        trial("cpu", False, incident="collector-crash")
+        trial("cpu", False, incident="actor-crash")
+        trial("cpu", False, incident="policy-full")
     print("AIOS_CONTROL_PASS")
 
     if "aios.study" in Path("/proc/cmdline").read_text().split():

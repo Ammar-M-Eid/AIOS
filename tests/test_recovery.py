@@ -1,5 +1,6 @@
 """Offline safety and persistence tests. Only temporary files and socket spies."""
 
+import os
 import sqlite3
 import subprocess
 import tempfile
@@ -48,6 +49,24 @@ class Recovery(unittest.TestCase):
         self.assertEqual(error.exception.code, 1)
         self.assertEqual(storage.collector_state(self.home, "demo"), "failed")
         loop.assert_not_called()
+
+    @unittest.skipUnless(os.name == "posix", "Linux collector lock")
+    def test_fresh_frame_needs_live_matching_collector_for_permit(self):
+        import fcntl
+        import time
+
+        storage.set_collector(self.home, "one", "running")
+        storage.save(self.home, dict(run="one", boot=runtime.BOOT.read_text().strip(),
+                                     mono_ns=time.monotonic_ns()))
+        with (self.home / "collector.lock").open("w") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            lock.write("one")
+            lock.flush()
+            self.assertEqual(runtime.watch_once(self.home, self.home)["state"], "ready")
+            self.assertTrue(self.permit.exists())
+            self.assertFalse(runtime.collector_present(self.home, "two"))
+        self.assertEqual(runtime.watch_once(self.home, self.home)["state"], "collector_missing")
+        self.assertFalse(self.permit.exists())
 
     def test_missing_and_future_databases(self):
         sample = self.home / "samples.sqlite3"

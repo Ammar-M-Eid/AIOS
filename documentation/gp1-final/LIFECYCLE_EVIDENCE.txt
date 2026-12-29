@@ -1,0 +1,21 @@
+AIOS_LAB_BEGIN
+AIOS_SUITE lifecycle-v1
+VERSION_ID="26.10"
+AIOS_RESTART fresh_run clean_stop observe_only
+AIOS_CRASH automatic_restart fresh_run audit_verified
+AIOS_FULL zero_free failed_write retry_denied
+AIOS_RECOVER fresh_run intact_chain clean_shutdown
+AIOS_RESULT {"resource":"cpu","control":"cpu.weight","device":"-","initial":"100","applied":"150","restored":"100","fault":false,"observed_ms":2007.1,"revoke_to_restore_ms":null,"journal_clear":true}
+AIOS_RESULT {"resource":"cpu","control":"cpu.weight","device":"-","initial":"100","applied":"150","restored":"100","fault":true,"observed_ms":314.0,"revoke_to_restore_ms":25.4,"journal_clear":true}
+AIOS_RESULT {"resource":"memory","control":"memory.high","device":"-","initial":"max","applied":"134217728","restored":"max","fault":false,"observed_ms":1997.9,"revoke_to_restore_ms":null,"journal_clear":true}
+AIOS_RESULT {"resource":"memory","control":"memory.high","device":"-","initial":"max","applied":"134217728","restored":"max","fault":true,"observed_ms":307.6,"revoke_to_restore_ms":0.1,"journal_clear":true}
+AIOS_RESULT {"resource":"io","control":"io.weight","device":"8:0","initial":"100","applied":"150","restored":"100","fault":false,"observed_ms":2015.4,"revoke_to_restore_ms":null,"journal_clear":true}
+AIOS_RESULT {"resource":"io","control":"io.weight","device":"8:0","initial":"100","applied":"150","restored":"100","fault":true,"observed_ms":380.5,"revoke_to_restore_ms":51.5,"journal_clear":true}
+AIOS_COLLECTOR_CRASH prior_restored pending_clear
+AIOS_ACTOR_CRASH pending_preserved restart_denied manual_restore_verified
+AIOS_POLICY_FULL permit_revoked prior_restored pending_clear
+AIOS_CONTROL_PASS
+Ran 56 tests in 10.427s
+OK
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+AIOS_LAB_PASS

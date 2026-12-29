@@ -55,6 +55,23 @@ The collector stores numeric process, boot and cgroup evidence. Never publish th
 
 Use `python3 -B -m gp1_demo.service run --home "$work/live" --port 8765 --count 15` for a finite read-only session and `python3 -B -m gp1_demo.service verify --home "$work/live"` after shutdown. Ordinary terminals should not point to a permit folder. The watchdog and web component share a supervision parent in this mode. If a companion dies, the collector reports failure. The deployment example binds to an unprivileged service account with a local directory created by systemd. Observe the [service unit](../../deploy/aios-monitor.service) and the [conditions](../../gp1_demo/README.md) before considering installation. The collector writes one UTC timestamp per sample. Audit verification uses a different file and sequential order.
 
+### Service incident triage
+
+On a provisioned guest, inspect the observer from a separate terminal. The dashboard can disappear with its parent. Run these read-only checks while systemd supervises the installed unit.
+
+```bash
+systemctl show aios-monitor.service -p ActiveState -p SubState -p Result -p ExecMainStatus -p NRestarts
+journalctl -u aios-monitor.service -n 60 --no-pager
+df -h /var/lib/aios
+df -i /var/lib/aios
+```
+
+Expect a fresh run identifier, OBSERVE_ONLY mode, a current heartbeat and a matching features export after recovery. A killed process can leave an unmatched start event. Never manufacture a stop event to balance it. A prior export alone cannot establish readiness.
+
+Exit 75 with AIOS_STORAGE_FULL indicates a capacity or quota failure, including the configured SQLite page ceiling. Stop the affected unit before investigating a sustained fault. Preserve both stores, sidecars and any lockout or pending record. Recover space outside the evidence set and follow the backup and verification instructions above. After review, the authorized guest operator can use `systemctl reset-failed aios-monitor.service` and `systemctl start aios-monitor.service`. Systemd retries after five seconds and caps starts at eight per minute. A failed audit or unmatched lease still requires the incident procedure. Never delete an audit row, marker or pending file to restart.
+
+The separate lab watchdog checks the run identifier under the collector's exclusive lock before renewing a permit. Process death releases the lock. Allow for polling and readback. If the actuator dies after applying a value, the kernel setting may persist. Freeze new proposals and use the exclusive-owner recovery procedure above.
+
 ### Command diagnostics
 
 If verification fails, look for the state marker first and retain a copy. Verify the original actor readback before any controller action. On local startup, check whether the permit is absent, whether the dashboard address is available, whether both stores have user_version 0 or 1 and whether the private directory is owned by the observer. Where the current evidence is private, record the error class, boot revision and expected outcome without serial identifiers. Preserve the first failed invocation on a controller issue.

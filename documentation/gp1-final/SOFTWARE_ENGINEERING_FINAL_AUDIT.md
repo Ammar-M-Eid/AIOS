@@ -4,9 +4,13 @@
 
 [Completion matrix](SOFTWARE_ENGINEERING_COMPLETION_MATRIX.csv) | [Test results](SOFTWARE_ENGINEERING_TEST_REPORT.md) | [Runbook](SOFTWARE_ENGINEERING_RUNBOOK.md) | [RAM study](RAM_STARTUP_FINAL_RESULTS.md) | [Costs](SOFTWARE_ENGINEERING_PERFORMANCE_REPORT.md)
 
+## Lifecycle follow-up
+
+Requirement 1.9.1 passed in the offline Ubuntu live profile. The unprivileged systemd service exposed a new observation run after restart and a main-process kill. An external read-only query distinguished an unavailable collector from a healthy one during capacity failure. The lab watchdog now requires a matching live collector lock before renewing a permit. A killed actuator still needs supervised recovery. [Fault evidence](SOFTWARE_ENGINEERING_TEST_REPORT.md#lifecycle) and [operator steps](SOFTWARE_ENGINEERING_RUNBOOK.md#service-incident-triage)
+
 ## What the requirement review established
 
-The [catalog](../requirements/AIOS_Requirement_Catalog.csv) and behavior table supply 52 requirement IDs. The matrix adds one cooperative deadlock extension. The 53-row engineering ledger records 26 verified items within the stated bounds, 23 partially implemented, 1 awaiting validation, 2 external and 1 deferred. No identified issue silently changes the operating mode. Review the final column before citing a count. These are engineering dispositions. Formal acceptance belongs to the team.
+The [catalog](../requirements/AIOS_Requirement_Catalog.csv) and behavior table supply 52 requirement IDs. The matrix adds one cooperative deadlock extension. The 53-row engineering ledger records 27 verified items within the stated bounds, 23 partially implemented, 0 awaiting validation, 2 external and 1 deferred. No identified issue silently changes the operating mode. Review the final column before citing a count. These are engineering dispositions. Formal acceptance belongs to the team.
 
 The trace identifies a test at component or scenario level. WSL tests exercise Linux interfaces as an unprivileged account. A file fixture verifies state transitions without modifying host controls. The separate serial evidence verifies six named controls per guest. The guest checks qualify the private CPU, RAM and disk controls listed in each result. A widespread multi-user service still requires deployment review. Architecture sources explain intent. Tests and observed guest readbacks supply the execution evidence.
 

@@ -1,5 +1,9 @@
 # AIOS أ¢â‚¬â€‌ GP1 final-semester defense readiness and execution prompt for Codex
 
+## Service lifecycle on gp1-lifecycle
+
+PR 16 merged into main at a768296. The [lifecycle guest report](../documentation/gp1-final/SOFTWARE_ENGINEERING_TEST_REPORT.md#lifecycle) records the failed collector-kill baseline and the corrected offline systemd, storage and lease checks. Review the [completion matrix](../documentation/gp1-final/SOFTWARE_ENGINEERING_COMPLETION_MATRIX.csv) and [incident runbook](../documentation/gp1-final/SOFTWARE_ENGINEERING_RUNBOOK.md#service-incident-triage). Keep OBSERVE_ONLY as the default. A killed actuator leaves a pending incident for an authorized operator. Fetch main and verify CI before resuming. Earlier handoffs below refer to their original profiles.
+
 ## Paced qualification and safety review
 
 **Paced startup passed the three-boot lab test with 12 misses in 810 requests.** All 12 fell in the first 30 requests of a burst. The concurrent split worker missed 83. Each of the nine comparisons kept both background floors. The largest T response reached 207.815 ms. The service defaults to OBSERVE_ONLY. Use the [engineering audit](../documentation/gp1-final/SOFTWARE_ENGINEERING_FINAL_AUDIT.md), [RAM evidence](../documentation/gp1-final/RAM_STARTUP_FINAL_RESULTS.md) and [runbook](../documentation/gp1-final/SOFTWARE_ENGINEERING_RUNBOOK.md) for the current revision. Earlier checkpoints below describe their own cohorts.
