@@ -81,7 +81,8 @@ class LinuxRuntime(unittest.TestCase):
         active = self.frame()
         db.set_collector(self.home, active["run"], "running")
         db.save(self.home, active)
-        rt.watch_once(self.home, self.home)
+        with patch.object(rt, "collector_present", return_value=True):
+            rt.watch_once(self.home, self.home)
         self.assertTrue((self.home / "permit").exists())
         with closing(db.connect(self.home, "audit")) as c, c:
             c.execute("UPDATE events SET payload='{}'")

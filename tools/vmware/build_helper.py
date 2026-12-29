@@ -128,6 +128,8 @@ menuentry "AIOS lab (no installation)" {
     payload["aios-lab/gp1_demo/deadlock"] = (0o100755, Path("gp1_demo/deadlock").read_bytes())
     payload["aios-lab/study.py"] = (0o100644, Path("tools/vmware/study.py").read_bytes())
     payload["aios-lab/controls.py"] = (0o100644, Path("tools/vmware/controls.py").read_bytes())
+    payload["aios-lab/lifecycle.py"] = (0o100644, Path("tools/vmware/lifecycle.py").read_bytes())
+    payload["aios-lab/aios-monitor.service"] = (0o100644, Path("deploy/aios-monitor.service").read_bytes())
     payload["aios-lab/smoke.sh"] = (
         0o100755,
         Path("tools/vmware/smoke.sh").read_bytes().replace(b"\r\n", b"\n"),

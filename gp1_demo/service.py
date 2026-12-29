@@ -6,6 +6,7 @@ import json
 import multiprocessing
 import os
 import signal
+import sqlite3
 import sys
 from pathlib import Path
 
@@ -70,6 +71,16 @@ def stop(*_):
 
 
 def main():
+    try:
+        execute()
+    except (sqlite3.Error, OSError) as exc:
+        if not runtime.storage_full(exc):
+            raise
+        print("AIOS_STORAGE_FULL collector unavailable; review storage capacity", file=sys.stderr)
+        raise SystemExit(os.EX_TEMPFAIL) from None
+
+
+def execute():
     if os.geteuid() == 0:
         raise SystemExit("Use an unprivileged Linux account")
     os.umask(0o077)
@@ -109,7 +120,7 @@ def main():
                     children.append(child)
             signal.signal(signal.SIGTERM, stop)
             args.children = children
-            runtime.collect(args)
+            runtime.collect(args, lock)
         except KeyboardInterrupt:
             pass
         finally:

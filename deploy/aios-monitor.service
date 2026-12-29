@@ -1,6 +1,9 @@
 [Unit]
 Description=AIOS Linux monitor and independent watchdog (observation only)
 After=local-fs.target
+# Bound repeated launch failures while allowing a short capacity outage.
+StartLimitIntervalSec=60
+StartLimitBurst=8
 
 [Service]
 Type=simple

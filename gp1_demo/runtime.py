@@ -1,5 +1,6 @@
 """Collection, external proposal adapter and independent fail-closed watchdog."""
 
+import errno
 import logging
 import os
 import socket
@@ -147,6 +148,21 @@ def decide(sample, prior, proposal, active=False, reason="no proposal"):
     return result
 
 
+def collector_present(home, run):
+    """Check the CLI collector's exclusive lock, even while a dead run is fresh."""
+    import fcntl
+
+    try:
+        with (home / "collector.lock").open("rb") as lock:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_SH | fcntl.LOCK_NB)
+            except BlockingIOError:
+                return lock.read(128) == run.encode("ascii")
+    except FileNotFoundError:
+        pass
+    return False
+
+
 def watch_once(home, permit_dir=None):
     permit = permit_dir / "permit" if permit_dir is not None else None
     issued = False
@@ -186,6 +202,8 @@ def watch_once(home, permit_dir=None):
                 status = "collector_" + phase
             elif not fresh(time.monotonic_ns(), frames[0]["mono_ns"]):
                 status = "stale"
+            elif permit is not None and not collector_present(home, frames[0]["run"]):
+                status = "collector_missing"
         if status != state["state"]:
             state["state"] = status
             storage.heartbeat(home, state)
@@ -336,9 +354,19 @@ def submit(home, sock, frame, decision):
     )
 
 
-def collect(args):
+def storage_full(exc):
+    if isinstance(exc, OSError):
+        return exc.errno in (errno.ENOSPC, errno.EDQUOT)
+    return getattr(exc, "sqlite_errorcode", 0) & 0xff == sqlite3.SQLITE_FULL
+
+
+def collect(args, lock=None):
     home = args.home
     source = Collector(args.pid or [os.getpid()], args.limit)
+    if lock is not None:
+        lock.truncate(0)
+        lock.write(source.run)
+        lock.flush()
     storage.set_collector(home, source.run, "running")
     try:
         storage.audit(home, "start", run=source.run, mode="OBSERVE_ONLY")
@@ -352,8 +380,13 @@ def collect(args):
         if not (home / "audit.lockout").exists():
             storage.audit(home, "stop", run=source.run)
         raise
-    except Exception:
-        storage.set_collector(home, source.run, "failed")
+    except Exception as exc:
+        # A full database cannot reliably record the failure that stopped us.
+        if not storage_full(exc):
+            try:
+                storage.set_collector(home, source.run, "failed")
+            except (sqlite3.Error, OSError, RuntimeError):
+                logging.error("collector failure state could not be persisted")
         raise
     storage.set_collector(home, source.run, "stopped")
     storage.audit(home, "stop", run=source.run)
