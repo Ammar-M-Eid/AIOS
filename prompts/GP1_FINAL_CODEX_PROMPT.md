@@ -1,5 +1,9 @@
 # AIOS أ¢â‚¬â€‌ GP1 final-semester defense readiness and execution prompt for Codex
 
+## Persistent recovery on gp1-persistence
+
+PR 17 merged at 3ffdd7e. See the [power-cut evidence](../documentation/gp1-final/SOFTWARE_ENGINEERING_TEST_REPORT.md#persistent-recovery), [completion matrix](../documentation/gp1-final/SOFTWARE_ENGINEERING_COMPLETION_MATRIX.csv) and [journal runbook](../documentation/gp1-final/SOFTWARE_ENGINEERING_RUNBOOK.md#reboot-and-actuator-journal-triage). The lab checked three boots and two actuator storage faults. Pending blocks reentry, including an empty record. Preserve every pending case privately. Keep OBSERVE_ONLY, independent operator reconciliation and persistent deployment approval outstanding. Historical handoffs describe their own revisions.
+
 ## Service lifecycle on gp1-lifecycle
 
 PR 16 merged into main at a768296. The [lifecycle guest report](../documentation/gp1-final/SOFTWARE_ENGINEERING_TEST_REPORT.md#lifecycle) records the failed collector-kill baseline and the corrected offline systemd, storage and lease checks. Review the [completion matrix](../documentation/gp1-final/SOFTWARE_ENGINEERING_COMPLETION_MATRIX.csv) and [incident runbook](../documentation/gp1-final/SOFTWARE_ENGINEERING_RUNBOOK.md#service-incident-triage). Keep OBSERVE_ONLY as the default. A killed actuator leaves a pending incident for an authorized operator. Fetch main and verify CI before resuming. Earlier handoffs below refer to their original profiles.

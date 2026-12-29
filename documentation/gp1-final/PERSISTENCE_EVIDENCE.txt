@@ -1,0 +1,15 @@
+AIOS_PERSIST_V1
+AIOS_JOURNAL_BEFORE zero_free no_change pending_empty
+AIOS_JOURNAL_ACTIVE zero_free prior_restored pending_preserved
+AIOS_JOURNAL_RETRY capacity_returned restart_denied
+AIOS_PERSIST_STOP chain_sealed disk_synced
+AIOS_REBOOT_REQUEST
+AIOS_PERSIST_V1
+AIOS_REBOOT new_boot fresh_run observe_only same_history
+AIOS_POWER_ARMED verified_lease frozen_actor hot_sqlite
+VMWARE_HARD_OFF
+AIOS_PERSIST_V1
+AIOS_POWER_RECOVERY new_boot audit_ok frames_ok rollback_ok observe_only
+AIOS_REENROLL fresh_leaf_no_write pending_preserved startup_denied
+AIOS_PERSIST_PASS
+AIOS_POWEROFF_REQUEST

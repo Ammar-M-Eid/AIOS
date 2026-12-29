@@ -36,7 +36,7 @@ def directory(path, uid, mode):
     return path
 
 
-def trial(resource, fault, *, incident=None):
+def trial(resource, fault, *, incident=None, actor_dir=None, applied_hook=None):
     tag = resource + ("-fault" if fault else "-normal")
     if incident:
         tag = incident
@@ -44,7 +44,7 @@ def trial(resource, fault, *, incident=None):
     group.mkdir()
     state = directory(BASE / tag, POLICY, 0o700)
     permits = directory(BASE / (tag+"-health"), POLICY, 0o750)
-    private = directory(BASE / (tag+"-actor"), ACT, 0o750)
+    private = actor_dir or directory(BASE / (tag+"-actor"), ACT, 0o750)
     permit = permits / "permit"
     sock = private / "actuator.sock"
     journal = private / "leases.log"
@@ -55,6 +55,14 @@ def trial(resource, fault, *, incident=None):
         p = subprocess.Popen(cmd, user=uid, group=GID, extra_groups=[], env=dict(os.environ, HOME=str(state if uid==POLICY else private)), stdin=subprocess.DEVNULL)
         children.append(p)
         return p
+
+    def exhaust():
+        info = os.statvfs(private)
+        require(private.is_mount() and info.f_blocks * info.f_frsize == 4 * 1024**2,
+                "wrong journal mount")
+        with (private / "ballast").open("xb") as out:
+            os.posix_fallocate(out.fileno(), 0, info.f_bavail * info.f_frsize)
+        require(os.statvfs(private).f_bavail == 0, "actor capacity available")
 
     full = incident == "policy-full"
     if full:
@@ -89,6 +97,12 @@ def trial(resource, fault, *, incident=None):
         actor_cmd = ("./aios-actuator", "--lab", private, permit, str(POLICY), group,
                       str(target.pid), ticks, resource, str(lo), str(hi), device)
         actor = start(ACT, *actor_cmd)
+        if incident == "reboot-denial":
+            proof = pending.read_bytes()
+            require(actor.wait(timeout=4) != 0 and pending.read_bytes() == proof
+                    and read() == original, "pending admitted on new boot")
+            print("AIOS_REENROLL fresh_leaf_no_write pending_preserved startup_denied")
+            return
         until(sock.exists)
         svc = [sys.executable, "-B", "-m", "gp1_demo.service"]
         proposal = state / "proposal.json"
@@ -104,10 +118,45 @@ def trial(resource, fault, *, incident=None):
         sample = json.loads(features.read_bytes())
         request = {k:sample[k] for k in ("version","run","mono_ns")}
         request.update(resource=resource, value=value, pid=target.pid, start_ticks=int(ticks))
+        if incident == "journal-before":
+            exhaust()
         proposal.write_text(json.dumps(request))
+        if incident == "journal-before":
+            require(actor.wait(timeout=6) != 0, "admitted proposal without journal")
+            require(read() == original and pending.exists() and not pending.read_bytes(),
+                    "unexpected prewrite state")
+            print("AIOS_JOURNAL_BEFORE zero_free no_change pending_empty")
+            return
         until(lambda: read() == str(value), 4)
         seen = time.monotonic_ns()
         print("AIOS_APPLIED",tag,read())
+        if applied_hook:
+            until(lambda: "VERIFIED " in journal.read_text(), 1)
+            applied_hook(actor, read, value, private)
+            raise RuntimeError("power trial returned")
+        if incident == "journal-active":
+            until(lambda: "VERIFIED " in journal.read_text(), 1)
+            proof = pending.read_bytes()
+            # A tmpfs append can consume the rest of an allocated page even
+            # with zero free blocks. Align this fixture's next record first.
+            page = os.statvfs(private).f_frsize
+            with journal.open("ab", buffering=0) as out:
+                gap = -out.tell() % page
+                if gap:
+                    out.write(b" " * (gap - 1) + b"\n")
+                os.fsync(out.fileno())
+            require(journal.stat().st_size % page == 0, "unaligned fault")
+            exhaust()
+            require(actor.wait(timeout=6) != 0, "missing journal failure")
+            require(read() == original and pending.read_bytes() == proof, "lost prior or evidence")
+            require("RESTORED " not in journal.read_text(), "unexpected final record")
+            print("AIOS_JOURNAL_ACTIVE zero_free prior_restored pending_preserved")
+            (private / "ballast").unlink()
+            retry = start(ACT, *actor_cmd)
+            require(retry.wait(timeout=4) != 0 and pending.read_bytes() == proof,
+                    "retry lost unresolved lease")
+            print("AIOS_JOURNAL_RETRY capacity_returned restart_denied")
+            return
         if incident == "actor-crash":
             actor.kill()
             require(actor.wait(timeout=4) == -9 and pending.exists(), "lost pending lease")

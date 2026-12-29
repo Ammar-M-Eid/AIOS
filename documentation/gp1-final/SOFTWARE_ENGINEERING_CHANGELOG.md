@@ -2,6 +2,7 @@
 
 | Base or change | Effect | Evidence |
 |---|---|---|
+| gp1-persistence after PR 17 | Persist state on one blank guest disk across three boots. Rehearse a hard cut with hot SQLite state and an unresolved CPU lease. Require ordered replay evidence and exercise a full actor journal before and after admission. | [Three-boot report](SOFTWARE_ENGINEERING_TEST_REPORT.md#persistent-recovery) |
 | gp1-lifecycle after PR 16 | Bind each lab permit renewal to the collector lock and run ID. Recognize full stores with exit 75. Limit repeat starts. Exercise real lifecycle failures in fresh live guests. | [Trial details](SOFTWARE_ENGINEERING_TEST_REPORT.md#lifecycle) |
 | Main through [14](https://github.com/Ammar-M-Eid/AIOS/pull/14) | Earlier split, rejected queue and tile experiments and collector heartbeat repair. | [Hardening](SE_HARDENING.md) |
 | [15](https://github.com/Ammar-M-Eid/AIOS/pull/15) | Optional peer pauses in the qualified guest profile. The scored source was `f28dadd062db6af69454a7c9e4f5d25d8e96100c`. The ordinary runtime has no pacing worker. | [Registered comparison](RAM_STARTUP_FINAL_RESULTS.md) |

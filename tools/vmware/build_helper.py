@@ -48,7 +48,7 @@ def archive(entries):
     return data
 
 
-def build(src, output, rust_tests, release, stage, study=False, reclaim=False, ram_window=False, peer_lane=False, reserve_peer=False, deadlines=False, tail=False, direct_peer=False, split_checks=False, startup=False, tiled=False, paced=None):
+def build(src, output, rust_tests, release, stage, study=False, reclaim=False, ram_window=False, peer_lane=False, reserve_peer=False, deadlines=False, tail=False, direct_peer=False, split_checks=False, startup=False, tiled=False, paced=None, persistence=False):
     if output.exists():
         raise FileExistsError(output)
     grub = stage / "boot/grub"
@@ -111,6 +111,10 @@ menuentry "AIOS lab (no installation)" {
         config = config.replace(" aios.tiled ", f" aios.tiled aios.paced={paced} ")
     if not study:
         config = config.replace(" aios.study ", " ")
+    if persistence:
+        if study:
+            raise ValueError("persistence requires the isolated smoke profile")
+        config = config.replace(" aios.smoke ", " aios.smoke aios.persistence ")
     (grub / "grub.cfg").write_text(config)
     shutil.copyfile(src / "vmlinuz", stage / "kernel")
     shutil.copyfile(src / "initrd", stage / "initrd")
@@ -128,6 +132,8 @@ menuentry "AIOS lab (no installation)" {
     payload["aios-lab/gp1_demo/deadlock"] = (0o100755, Path("gp1_demo/deadlock").read_bytes())
     payload["aios-lab/study.py"] = (0o100644, Path("tools/vmware/study.py").read_bytes())
     payload["aios-lab/controls.py"] = (0o100644, Path("tools/vmware/controls.py").read_bytes())
+    if persistence:
+        payload["aios-lab/persistence.py"] = (0o100644, Path("tools/vmware/persistence.py").read_bytes())
     payload["aios-lab/lifecycle.py"] = (0o100644, Path("tools/vmware/lifecycle.py").read_bytes())
     payload["aios-lab/aios-monitor.service"] = (0o100644, Path("deploy/aios-monitor.service").read_bytes())
     payload["aios-lab/smoke.sh"] = (
@@ -157,6 +163,9 @@ StandardError=inherit
 TTYPath=/dev/ttyS0
 """,
     )
+    if persistence:
+        mode, unit = payload["aios-lab/smoke.service"]
+        payload["aios-lab/smoke.service"] = (mode, unit.replace(b"SuccessAction=poweroff-force", b"SuccessAction=none"))
     payload["scripts/init-bottom/ORDER"] = (
         0o100755,
         order(src / "initrd")
@@ -211,6 +220,7 @@ if __name__ == "__main__":
     parser.add_argument("--startup", action="store_true", help="bounded helper against the previous executor")
     parser.add_argument("--tiled", action="store_true", help="bounded half-MiB pieces")
     parser.add_argument("--paced", choices=("B", "R", "T"))
+    parser.add_argument("--persistence", action="store_true", help="offline three-boot scratch trial")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as folder:
-        build(args.extracted, args.output, args.rust_tests, args.release, Path(folder), args.study, args.reclaim, args.ram_window, args.peer_lane, args.reserve_peer, args.deadlines, args.tail, args.direct_peer, args.split_checks, args.startup, args.tiled, args.paced)
+        build(args.extracted, args.output, args.rust_tests, args.release, Path(folder), args.study, args.reclaim, args.ram_window, args.peer_lane, args.reserve_peer, args.deadlines, args.tail, args.direct_peer, args.split_checks, args.startup, args.tiled, args.paced, args.persistence)

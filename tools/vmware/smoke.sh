@@ -1,11 +1,14 @@
 #!/bin/sh
 set -eu
 cd /opt/aios
+if grep -qw 'aios.persistence' /proc/cmdline; then
+    exec python3 -u -B persistence.py
+fi
 echo AIOS_LAB_BEGIN
 if grep -qw 'aios.study' /proc/cmdline; then
-    echo AIOS_SUITE closeout-v1
+    echo AIOS_SUITE closeout-v2
 else
-    echo AIOS_SUITE lifecycle-v2
+    echo AIOS_SUITE lifecycle-v3
 fi
 grep '^VERSION_ID=' /etc/os-release
 uname -sr

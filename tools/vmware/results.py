@@ -66,8 +66,10 @@ def lifecycle(text):
     rows = extract(text)
     lines = text.splitlines()
     markers = list(LIFECYCLE)
-    if "AIOS_SUITE lifecycle-v2" in lines:
-        markers[1] = "AIOS_SUITE lifecycle-v2"
+    latest = "AIOS_SUITE lifecycle-v3" in lines
+    rust_count = 15 if latest else 14
+    if latest or "AIOS_SUITE lifecycle-v2" in lines:
+        markers[1] = "AIOS_SUITE lifecycle-v3" if latest else "AIOS_SUITE lifecycle-v2"
         markers.insert(6, "AIOS_JOURNAL writer_killed rollback_verified chain_verified")
     elif "AIOS_JOURNAL" in text:
         raise ValueError("unexpected journal case in the first profile")
@@ -85,15 +87,43 @@ def lifecycle(text):
             or not text.index(LIFECYCLE[-2]) < text.find("Ran ") < text.find("test result:")
             < text.index(LIFECYCLE[-1])
             or not re.search(r"^Ran 56 tests in [0-9.]+s\s+OK$", text, re.M)
-            or not re.search(r"^test result: ok\. 14 passed; 0 failed", text, re.M)):
+            or not re.search(rf"^test result: ok\. {rust_count} passed; 0 failed", text, re.M)):
         raise ValueError("incomplete or noisy guest tests")
     return rows
+
+
+PERSISTENCE = (
+    "AIOS_PERSIST_V1",
+    "AIOS_JOURNAL_BEFORE zero_free no_change pending_empty",
+    "AIOS_JOURNAL_ACTIVE zero_free prior_restored pending_preserved",
+    "AIOS_JOURNAL_RETRY capacity_returned restart_denied",
+    "AIOS_PERSIST_STOP chain_sealed disk_synced",
+    "AIOS_REBOOT_REQUEST",
+    "AIOS_PERSIST_V1",
+    "AIOS_REBOOT new_boot fresh_run observe_only same_history",
+    "AIOS_POWER_ARMED verified_lease frozen_actor hot_sqlite",
+    "VMWARE_HARD_OFF",
+    "AIOS_PERSIST_V1",
+    "AIOS_POWER_RECOVERY new_boot audit_ok frames_ok rollback_ok observe_only",
+    "AIOS_REENROLL fresh_leaf_no_write pending_preserved startup_denied",
+    "AIOS_PERSIST_PASS",
+    "AIOS_POWEROFF_REQUEST",
+)
+
+
+def persistence(text):
+    """Validate only the sanitized record, including the host's cut observation."""
+    if tuple(text.splitlines()) != PERSISTENCE:
+        raise ValueError("missing, repeated, unexpected or out-of-order persistence evidence")
+    return {"profile": "persistence-v1", "boots": 3, "hard_cuts": 1, "journal_faults": 2}
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("serial", type=Path)
-    parser.add_argument("--lifecycle", action="store_true")
+    profile = parser.add_mutually_exclusive_group()
+    profile.add_argument("--lifecycle", action="store_true")
+    profile.add_argument("--persistence", action="store_true")
     args = parser.parse_args()
-    reader = lifecycle if args.lifecycle else extract
+    reader = persistence if args.persistence else lifecycle if args.lifecycle else extract
     print(json.dumps(reader(args.serial.read_text(errors="replace")), indent=2))
