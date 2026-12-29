@@ -2,6 +2,7 @@
 
 | Base or change | Effect | Evidence |
 |---|---|---|
+| gp1-lifecycle after PR 16 | Bind each lab permit renewal to the collector lock and run ID. Recognize full stores with exit 75. Limit repeat starts. Exercise real lifecycle failures in fresh live guests. | [Trial details](SOFTWARE_ENGINEERING_TEST_REPORT.md#lifecycle) |
 | Main through [14](https://github.com/Ammar-M-Eid/AIOS/pull/14) | Earlier split, rejected queue and tile experiments and collector heartbeat repair. | [Hardening](SE_HARDENING.md) |
 | [15](https://github.com/Ammar-M-Eid/AIOS/pull/15) | Optional peer pauses in the qualified guest profile. The scored source was `f28dadd062db6af69454a7c9e4f5d25d8e96100c`. The ordinary runtime has no pacing worker. | [Registered comparison](RAM_STARTUP_FINAL_RESULTS.md) |
 | Merged base `5d7812d23396f2237125b561ff95def5cdb0343f` | Adopted balanced study, preserved all historical arms and archived zero-pause references. | [Three transcripts](../../research/ram-window/paced/summary.json) |

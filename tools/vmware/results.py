@@ -44,8 +44,56 @@ def extract(text):
     return results
 
 
+LIFECYCLE = (
+    "AIOS_LAB_BEGIN",
+    "AIOS_SUITE lifecycle-v1",
+    "AIOS_RESTART fresh_run clean_stop observe_only",
+    "AIOS_CRASH automatic_restart fresh_run audit_verified",
+    "AIOS_FULL zero_free failed_write retry_denied",
+    "AIOS_RECOVER fresh_run intact_chain clean_shutdown",
+    "AIOS_COLLECTOR_CRASH prior_restored pending_clear",
+    "AIOS_ACTOR_CRASH pending_preserved restart_denied manual_restore_verified",
+    "AIOS_POLICY_FULL permit_revoked prior_restored pending_clear",
+    "AIOS_CONTROL_PASS",
+    "AIOS_LAB_PASS",
+)
+
+
+def lifecycle(text):
+    """Require the complete fault sequence in addition to the six control rows."""
+    # Rust libtest can emit ANSI colors and select the ASCII character set on a tty.
+    text = re.sub(r"\x1b(?:\[[0-9;]*m|\(B)", "", text)
+    rows = extract(text)
+    lines = text.splitlines()
+    markers = list(LIFECYCLE)
+    if "AIOS_SUITE lifecycle-v2" in lines:
+        markers[1] = "AIOS_SUITE lifecycle-v2"
+        markers.insert(6, "AIOS_JOURNAL writer_killed rollback_verified chain_verified")
+    elif "AIOS_JOURNAL" in text:
+        raise ValueError("unexpected journal case in the first profile")
+    for marker in markers:
+        if lines.count(marker) != 1 or text.count(marker.split()[0]) != 1:
+            raise ValueError("missing or duplicate lifecycle marker")
+    first_lease_fault = LIFECYCLE[6]
+    last_service_fault = markers[markers.index(first_lease_fault) - 1]
+    if (sorted(markers, key=lines.index) != markers
+            or not text.index(last_service_fault) < text.index("AIOS_RESULT ")
+            <= text.rindex("AIOS_RESULT ") < text.index(first_lease_fault)):
+        raise ValueError("out-of-order lifecycle trial")
+    if ("Traceback (most recent" in text or "ResourceWarning" in text
+            or text.count("Ran ") != 1 or text.count("test result:") != 1
+            or not text.index(LIFECYCLE[-2]) < text.find("Ran ") < text.find("test result:")
+            < text.index(LIFECYCLE[-1])
+            or not re.search(r"^Ran 56 tests in [0-9.]+s\s+OK$", text, re.M)
+            or not re.search(r"^test result: ok\. 14 passed; 0 failed", text, re.M)):
+        raise ValueError("incomplete or noisy guest tests")
+    return rows
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("serial", type=Path)
+    parser.add_argument("--lifecycle", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(extract(args.serial.read_text(errors="replace")), indent=2))
+    reader = lifecycle if args.lifecycle else extract
+    print(json.dumps(reader(args.serial.read_text(errors="replace")), indent=2))
