@@ -1,0 +1,74 @@
+# GP1 software engineering audit
+
+**GP1 is ready for a supervised observer demonstration and a scoped lab defense.** The paced worker met the frozen RAM gate on the registered guest. There are twelve remaining missed deadlines, concentrated in three opening blocks. Ordinary operation stays OBSERVE_ONLY. General actuation, automated crash repair, learned control and unsupervised multi-user deployment have no release approval.
+
+[Completion matrix](SOFTWARE_ENGINEERING_COMPLETION_MATRIX.csv) | [Test results](SOFTWARE_ENGINEERING_TEST_REPORT.md) | [Runbook](SOFTWARE_ENGINEERING_RUNBOOK.md) | [RAM study](RAM_STARTUP_FINAL_RESULTS.md) | [Costs](SOFTWARE_ENGINEERING_PERFORMANCE_REPORT.md)
+
+## What the requirement review established
+
+The [catalog](../requirements/AIOS_Requirement_Catalog.csv) and behavior table supply 52 requirement IDs. The matrix adds one cooperative deadlock extension. The 53-row engineering ledger records 26 verified items within the stated bounds, 23 partially implemented, 1 awaiting validation, 2 external and 1 deferred. No identified issue silently changes the operating mode. Review the final column before citing a count. These are engineering dispositions. Formal acceptance belongs to the team.
+
+The trace identifies a test at component or scenario level. WSL tests exercise Linux interfaces as an unprivileged account. A file fixture verifies state transitions without modifying host controls. The separate serial evidence verifies six named controls per guest. The guest checks qualify the private CPU, RAM and disk controls listed in each result. A widespread multi-user service still requires deployment review. Architecture sources explain intent. Tests and observed guest readbacks supply the execution evidence.
+
+## Current execution path
+
+| Boundary | Executed behavior | Check |
+|---|---|---|
+| Procfs to sampler | An aggregate and each cpuN compute percentages from a stable pair of eight tick counters. Reused PID, partial reads, reset counters and clock gaps invalidate dependent rates. CPU full is null. | [Source](../../gp1_demo/telemetry.py) | [Counter fixtures](../../tests/test_inference.py) |
+| Collector to store | Private, versioned sample ring. A failed oversize insert rolls back its eviction. Versions above one fail at open. Missing pairs, schemas or head records fail closed. | [SQLite](../../gp1_demo/storage.py) | [Fault cases](../../tests/test_recovery.py) |
+| Export to forecast | Read-only, typed request and reply with identity and expiry. CPU, memory and I/O use separate feature suffixes. An abstention issues no command. | [Contract](AI_INTEGRATION_CONTRACT.md) | [Fixtures](../../tests/test_inference.py) |
+| Proposal to admission | The explicit lab accepts one PID and one proposal file. Policy checks exact resource, run, prior monotonic window and start ticks. Decision checks process continuity and resource-specific PSI on both frames. Assessment without activation can only recommend. PID 1 and the policy process are protected. | [Process outcomes](../../gp1_demo/runtime.py) | [Discontinuity fixture](../../tests/test_recovery.py) |
+| Watchdog to permit | Requires current boot and session, running collector, fresh 5 s evidence and verified audit. Checks again after heartbeat I/O. Permit lifetime below 3 s. Audit mutation revokes permission and persists an audit.lockout file. Service watchdog runs independently. | [Regression suite](../../tests/test_se_regressions.py) | [Watchdog validation](CLOSEOUT_CONTROLS.json) |
+| Actuator to delegated leaf | Local peer credentials, fixed bounds and single live identity. Ten-second per-actor cooldown, exclusive journal, verified readback and guarded rollback. Policy connects only after recording an intent and rechecking its authorization. | [Rust source](../../actuator/src/main.rs) | [Fixtures](../../actuator/src/tests.rs) |
+| Cooperative registry to Rust | Strict bounded snapshot tied to boot, run and enrollment. Duplicate waiters, contradictory ownership, malformed or expired snapshots and internal failures produce unknown. Wait graph traversal is iterative, O(n log n) with O(n) state. | [Detector](../../gp1_demo/deadlock.rs) | [Timeout tests](../../tests/test_recovery.py) |
+| Read model to browser | Loopback read-only JSON, freshness budget adjusted for request time, read-only history restricted to the current run, expiry timers and bounded audit projection. | [Routes](../../gp1_demo/web.py) | [Chrome fixture](../../tools/check_dashboard_recovery.py) |
+
+### What operators can infer
+
+CPU, memory and I/O have separate request paths. A CPU-only sample cannot satisfy absent memory or I/O evidence. Multiple resources can be under pressure. Each request has one resource and one enrolled process. Duplicate JSON fields or a conflicting target invalidate the request. AI outputs cannot select resource values. The lab applies only cpu.weight, memory.high and device-specific io.weight. The observer has no lease socket. Gate qualification and hysteresis use two prior windows in the RAM lab. General, automatic multi-resource arbitration still requires a separately approved policy.
+
+The control verified after a write is checked again through the lease. The admission and restoration guards now verify the group's identity, leaf status, sole membership, PID plus ticks and all four process UIDs. The opened control must belong to the delegated account. Control file redirection is rejected. An observed change prevents restoration over the newer setting. A competing writer setting and then replacing the identical number inside one check/write interval remains indistinguishable. Single-writer enrollment remains necessary. A pending journal blocks startup. See the [fault ledger](FAILURE_AND_RECOVERY_MATRIX.csv).
+
+### Release and project management
+
+The project milestone is the reviewed GP1 software baseline. The repository contains the predeclared experiment protocol, all failed candidates and subsequent qualification separately. The [RAM plan](../../research/RAM_WINDOW_PLAN.md) establishes the foreground work and peer criteria. The matched workload uses memory.high at 64 MiB and an eligible lab lease of 160 MiB. No policy is derived from the forecast fixture. The [next work](SOFTWARE_ENGINEERING_REMAINING_WORK.md) records owner actions and unresolved risks. No team votes, demand evidence, AI benchmarks or host capacity certifications are inferred.
+
+### Repository provenance
+
+An isolated worktree followed origin/main. The parent had unrelated edited design files, a local experiment branch had a separate history and another worktree lacked a usable HEAD. The original files were preserved. CI runs the two Rust builds, detector installation, lab replay, service tests and two defense cases. [PR 15](https://github.com/Ammar-M-Eid/AIOS/pull/15) was merged by normal merge after three launches. The public synthetic RAM excerpts include every admitted and rejected arm and the forced trial. Private serial logs, individual process data, credentials, model weights, scratch disks, build caches and the local Graphify index are outside this release.
+
+
+## Verification index
+
+Use the [operator procedure](SOFTWARE_ENGINEERING_RUNBOOK.md), [AI interface](AI_INTEGRATION_CONTRACT.md), [fault and recovery rows](FAILURE_AND_RECOVERY_MATRIX.csv), [defense notes](SOFTWARE_ENGINEERING_DEFENSE_GUIDE.md), [change log](SOFTWARE_ENGINEERING_CHANGELOG.md), and [remaining engineering decisions](SOFTWARE_ENGINEERING_REMAINING_WORK.md). The test report links the exact runner, recovery details and negative cases.
+
+The lab passed eight of nine first T deadlines. T met both peer floors in nine of nine blocks and the aggregate predeclared screen. Zero misses remains an open product question. The 12 responses over budget are important whenever the service objective concerns the worst request. Deploying an AI-led policy would require separate controller and enrollment qualification.
+
+## Evidence ledger and role boundaries
+
+The runtime chain is a sequence of digests over encoded events, with a separate sequence and hash head checked inside a read transaction. Bounded frame saving and independent event appending have separate write transactions. A missing frame store, future schema or unresolved lockout denies continuation. Every live cgroup control and readback belongs to the isolated guest. The detector accepts only enrolled wait edges. The read-only UI has no privileged route. Missing telemetry and expiry default to loss of evidence.
+
+The current data flow starts at procfs and optional cgroup observations. It reaches private storage and a local loopback view. The GP1 producer can atomically export a selected set of values. A consumer can derive feature windows. The forecast reply has a distinct format. The separately configured guest profile alone can pass validated proposals to the actuator. The sequence source attached to the contract shows the boundary explicitly. In the original design diagrams model inference and multi-user deployment represent product plans. No approval, training claim or evidence of real users was inferred.
+
+
+## Important distinctions for acceptance
+
+Frame examples use version 1 and local monotonic clock readings. SQLite schema ownership is versioned independently from feature exports. Private events are separate from the short sample ring. The dashboard consumes only derived JSON. The action proposal has seven required fields. It cannot carry a cgroup path, free-form command, model reply or trained weight. A validated lease still depends on the separately enrolled workload, active lab service, positive permit, controller readback and a journal written before admission.
+
+The telemetry form covers host and per-core counters, per-process start identity, faults, resident bytes, disk counters and pressure. Undefined scope, first observation, source denial and counter regression remain distinct reasons. The clock for procfs snapshots bounds the window. A procfs pass is sequential and cannot supply a single simultaneous hardware snapshot. The feature interval is measured before collection. Delayed issue and expiry use the monotonic clock. Numeric PID alone never carries a recommendation to an unrelated process instance.
+
+Storage commits each frame and health update independently of audit events. The frame window may therefore end before the last entry. The watchdog rereads the collector and frame age before renewing a permit. The daemon uses explicit review markers on integrity failure. Operations must retain the pair after storage damage. The page bound applies to the main files. Journals need additional space.
+
+
+## Service inventory
+
+The GP1 service runs the sampler and admission code under the collector identity, and starts independent web and watchdog companions for `run`. The standalone dashboard keeps a diagnostic thread and health monitor in one process. The normal mode is OBSERVE_ONLY. Policy transport requires one approved target, a fresh versioned proposal and a separately wired lab socket. The actor is an additional Rust process. Only the enrolled UID and bounded control can participate in a temporary lease. The service sends no host-wide configuration changes.
+
+**Failure observability.** A data read failure updates quality. An invalid interval removes rates. A broken chain retracts authority. On a busy audit database, the previous permit expires. The watcher still verifies every event on each pass. A lease can end by verified expiration, journal failure or early permit loss. An independently changed control transfers responsibility to the operator. The stored lease and readiness projection support evidence review. The timing report contains no extrapolated customer quality guarantees.
+
+**Operator signoff.** Cgroups and support checks ran on a disposable Ubuntu guest. Keep those guest scripts out of normal startup. GP2 needs host-specific deployment and control budgets plus independent approval of model quality, PC deployment identity, audit anchoring and archive retention. A cooperative mutex proof only covers the participants who published a consistent registry.
+
+
+## Reconciliation with the previous baseline
+
+The [PR 15 diff](https://github.com/Ammar-M-Eid/AIOS/pull/15/files) touched eleven files. Four control-path modules were unchanged by the timing experiment itself. The release-followup [implementation tree](https://github.com/Ammar-M-Eid/AIOS/tree/1613d5c961d01041a23c29e3c48ba6b77dbc79f5) has explicit peer credential and leaf checks. The revised Rust writer rechecks the lease value immediately before restoration and recognizes the difference between a failed preflight and an ambiguous short write. Normal observation has no lab permit. The dashboard home is private to its service identity.

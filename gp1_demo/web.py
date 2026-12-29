@@ -13,6 +13,8 @@ def history(home):
     return [
         dict(
             utc=f["utc"],
+            run=f["run"],
+            mono_ns=f["mono_ns"],
             cpu=f["host"]["cpu_pct"]["cpu"],
             ram=100 * (1 - m["MemAvailable"] / m["MemTotal"])
             if (m := f["host"]["memory_bytes"])
@@ -58,7 +60,8 @@ class Handler(BaseHTTPRequestHandler):
         elif self.path in routes:
             try:
                 content = storage.encode(routes[self.path](home)).encode()
-            except (sqlite3.Error, OSError, ValueError, KeyError):
+            except (sqlite3.Error, OSError, ValueError, KeyError, TypeError,
+                    ArithmeticError, RuntimeError, AttributeError, IndexError):
                 return self.send_error(503)
             mime = "application/json"
         else:

@@ -1,5 +1,10 @@
 # Rust lab actuator
 
+## Current coverage at closeout
+
+For current code use the [build report](../documentation/gp1-final/SOFTWARE_ENGINEERING_TEST_REPORT.md), [requirements verification](../documentation/gp1-final/SOFTWARE_ENGINEERING_COMPLETION_MATRIX.csv) and [operator procedure](../documentation/gp1-final/SOFTWARE_ENGINEERING_RUNBOOK.md). The [paced cohort](../documentation/gp1-final/RAM_STARTUP_FINAL_RESULTS.md) missed 12 of 810 deadlines. The split series retains 25 of 810 as its historical result. The earlier sections below remain tied to their respective revisions.
+
+
 **RAM result under verified guest kernel reservation.** With guest CPU 1 reserved, median paired p95 fell 96.69% over all 90 responses. The competing worker retained at least 80% of its reference jobs in 9/9 pairs. Its worst result was 81.34%. The experiment passed the predeclared lab test. This condition enrolls the competing worker on a dedicated guest vCPU. Normal operation remains read-only.
 
 [Full study](../research/RAM_RESERVED_RESULTS.md) · [All job counts](../research/ram-window/reserved/summary.json) · [Two-page review](../research/ram-window/reserved/RAM-window.pdf)

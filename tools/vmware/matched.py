@@ -288,8 +288,10 @@ def validate(
                             mode = 6 if tiled else 5
                         check_startup(win, uses_buffer)
                     check_samples(win, mode if uses_buffer else 0, tiled=tiled)
-                    if paced and wait is not None and wait > r["work"]["timing_ns"][9][1]:
-                        raise ValueError("run-queue wait exceeds elapsed time")
+                    if paced and wait is not None:
+                        times = r["work"]["timing_ns"]
+                        if wait > times[9][1] - times[0][0]:
+                            raise ValueError("run-queue wait exceeds elapsed time")
                     if direct_peer:
                         check_copies(win, arm in ("T", "F") or startup and arm == "R")
                 expected_maps = 1 if uses_buffer else 270
@@ -442,16 +444,24 @@ def parse(
         labels, key=text.index
     ) != list(labels):
         raise ValueError("missing or out-of-order evidence")
-    rust_success = (
-        re.search(r"^test result: ok\. (8|9) passed; 0 failed", text, re.MULTILINE)
-        if ram_window
-        else "7 passed; 0 failed" in text
-    )
+    current = "AIOS_SUITE closeout-v1" in text.splitlines()
+    if text.count("AIOS_SUITE") != int(current):
+        raise ValueError("invalid suite marker")
+    if current and not (
+        text.index("AIOS_LAB_BEGIN") < text.index("AIOS_SUITE") < text.index("AIOS_CONTROL_PASS")
+    ):
+        raise ValueError("unexpected suite placement")
+    rust_counts = "14" if current else ("[89]" if ram_window else "7")
+    python_count = "55" if current else ("41" if paced else "31")
+    rust_success = re.search(
+        rf"^test result: ok\. ({rust_counts}) passed; 0 failed", text, re.MULTILINE
+    ) if ram_window or current else "7 passed; 0 failed" in text
     if (
         "Traceback (most recent" in text
-        or not re.search(r"^OK\s*$", text, re.MULTILINE)
+        or len(re.findall(r"^OK\s*$", text, re.MULTILINE)) != 1
+        or len(re.findall(r"^Ran \d+ tests in ", text, re.MULTILINE)) != 1
         or not rust_success
-        or not re.search(r"Ran " + ("41" if paced else "31") + r" tests in [0-9.]+s", text)
+        or not re.search(rf"Ran {python_count} tests in [0-9.]+s", text)
         or text.count("AIOS_MATCH ") != matrix_size(reclaim, ram_window, deadlines)
     ):
         raise ValueError("incomplete guest tests")
@@ -471,7 +481,7 @@ def parse(
     if (
         ram_window
         and len(
-            re.findall(r"^test result: ok\. [89] passed; 0 failed", text, re.MULTILINE)
+            re.findall(rf"^test result: ok\. {rust_counts} passed; 0 failed", text, re.MULTILINE)
         )
         != 1
     ):
@@ -481,10 +491,10 @@ def parse(
             "tests::refuse_live_or_ambiguous_socket_and_allow_clean_restart ... ok"
             in text
         )
-        != (rust_success.group(1) == "9")
+        != (rust_success.group(1) in ("9", "14"))
     ):
         raise ValueError("restart test and suite version disagree")
-    if deadlines and rust_success.group(1) != "9":
+    if deadlines and rust_success.group(1) not in ("9", "14"):
         raise ValueError("expected restart coverage")
     seed = int(text.split("AIOS_MATCHED ")[1].splitlines()[0])
     trial_text = text.split("AIOS_MATCHED ")[1].split("AIOS_MATCH_PASS")[0]

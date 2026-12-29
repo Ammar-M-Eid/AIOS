@@ -1,0 +1,28 @@
+# Engineering change history
+
+| Base or change | Effect | Evidence |
+|---|---|---|
+| Main through [14](https://github.com/Ammar-M-Eid/AIOS/pull/14) | Earlier split, rejected queue and tile experiments and collector heartbeat repair. | [Hardening](SE_HARDENING.md) |
+| [15](https://github.com/Ammar-M-Eid/AIOS/pull/15) | Optional peer pauses in the qualified guest profile. The scored source was `f28dadd062db6af69454a7c9e4f5d25d8e96100c`. The ordinary runtime has no pacing worker. | [Registered comparison](RAM_STARTUP_FINAL_RESULTS.md) |
+| Merged base `5d7812d23396f2237125b561ff95def5cdb0343f` | Adopted balanced study, preserved all historical arms and archived zero-pause references. | [Three transcripts](../../research/ram-window/paced/summary.json) |
+| Evidence closeout | Replay checks an exact foreground wait bound, timing, first releases, retained bytes, recovery, checksums and source-specific test totals. File evidence preserves failures. | [Replay regression](../../tools/vmware/test_startup.py) |
+| Observer services | PSI quality, clock gaps, process churn, malformed input, prototype replies, freshness across collector and watchdog expiry, bounded SQLite pages, version validation and transactional rollback. | [Regressions](../../tests/test_recovery.py), [forecast interface](AI_INTEGRATION_CONTRACT.md) |
+| Independent watchdog | Audit damage latches across restart and removes permit. The failed collector records its phase and exits cleanly with failure on lockout. | [Two safety runs](CLOSEOUT_CONTROLS.json) |
+| Rust enrollment and recovery | Reject protected, non-leaf and wrong-UID targets. Tighten ownership before applying and restoring. Leave uncertain writes for review. | [Actuator cases](../../actuator/src/tests.rs) |
+| Cooperative detection | Reject repeated waiters, validate detector paths against submitted edges and exercise long chains. | [Detector](../../gp1_demo/deadlock.rs) |
+| Dashboard | Stale data, heartbeat, diagnosis and read failure have separate deadlines. Restricted GET routes keep the dashboard read-only. | [Browser checks](../../tools/check_dashboard_recovery.py) |
+| Release process | Added hosted Rust formatting checks, independent offline evidence tests, private local index and one editable forecast message diagram. | [Test report](SOFTWARE_ENGINEERING_TEST_REPORT.md) |
+
+For exact per-file history run `git log --oneline --first-parent` and `git diff --stat 5d7812d23 HEAD`. The original RAM admission, request count, deadline, checksums and integer floors stayed in the scorer. Original cohort records are retained verbatim. The RAM baseline remains reproducible from the archived split worker.
+
+
+## Evidence lineage
+
+The latest control verification used two purpose-built launchers built after PR 15. The paced evidence remains frozen at f28dadd062db6af69454a7c9e4f5d25d8e96100c. Each of the two new GP1 smoke launches was excluded from RAM admission and contributes no efficacy observation. Command-level reproduction is in the test report. GP1 retains the older laboratory profiles in the offline checker.
+
+
+**Current branch.** [1613d5c9](https://github.com/Ammar-M-Eid/AIOS/commit/1613d5c961d01041a23c29e3c48ba6b77dbc79f5) was pushed to [PR 16](https://github.com/Ammar-M-Eid/AIOS/pull/16). The merge base is 5d7812d23396f2237125b561ff95def5cdb0343f. The Linux runner tested the functional changes. The score launcher was pinned at f28dadd062db6af69454a7c9e4f5d25d8e96100c.
+
+## Compatibility and deadlines
+
+Lab telemetry version 1 gains optional interval and quality metadata. Existing stores open only after checking their pair, schema version and complete local hash chain. Current scope includes three CPU, memory and I/O policies. One policy UID and one lab actor UID serve one enrolled workload at a time. A GP1 collector can run without any external data or workload. The actor reports a temporary change only after complete write and readback. If classification cannot prove the commit, the journal remains pending.

@@ -1,0 +1,19 @@
+sequenceDiagram
+    autonumber
+    participant C as Collector
+    participant D as Private state
+    participant X as Forecast adapter
+    participant M as Fixture provider
+    participant O as Observer
+    C->>D: Commit frame and export selected fields
+    D-->>X: Caller supplies v1 frame
+    X->>X: Verify identity, interval, quality and cutoff
+    alt Eligible CPU, memory or I/O request
+        X-->>M: Feature window with one second horizon
+        M-->>X: Versioned reply or abstention
+        X->>X: Bind all fields and verify local arrival time
+        X-->>O: Test result or explicit unavailability
+    else Incomplete or expired input
+        X-->>O: Reject evidence
+    end
+    Note over X,O: No permit, actuator or control route

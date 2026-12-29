@@ -4,7 +4,7 @@ use std::fs::{self, OpenOptions};
 use std::io::{self, Read, Write};
 use std::os::fd::AsRawFd;
 use std::os::unix::{
-    fs::{MetadataExt, PermissionsExt},
+    fs::{MetadataExt, OpenOptionsExt},
     net::UnixStream,
 };
 use std::path::{Path, PathBuf};
@@ -98,14 +98,36 @@ impl Target {
         }))
     }
     fn identity(&self) -> Result<()> {
+        check(
+            self.pid > 1 && self.pid != std::process::id(),
+            "protected target",
+        )?;
         let meta = fs::symlink_metadata(&self.group)?;
         check(meta.is_dir() && meta.ino() == self.ino, "group replaced")?;
+        // A parent control also affects child groups outside this enrollment.
+        for child in fs::read_dir(&self.group)? {
+            check(!child?.file_type()?.is_dir(), "non-leaf target")?;
+        }
         let processes = fs::read_to_string(self.group.join("cgroup.procs"))?;
         check(
             processes.trim() == self.pid.to_string(),
             "target must be sole member",
         )?;
-        let stat = fs::read(self.proc.join(self.pid.to_string()).join("stat"))?;
+        let task = self.proc.join(self.pid.to_string());
+        let status = fs::read_to_string(task.join("status"))?;
+        let mut ids = status
+            .lines()
+            .find_map(|line| line.strip_prefix("Uid:"))
+            .ok_or("missing process UID")?
+            .split_whitespace();
+        for _ in 0..4 {
+            check(
+                ids.next().ok_or("missing process UID")?.parse::<u32>()? == self.uid,
+                "target credentials changed",
+            )?;
+        }
+        check(ids.next().is_none(), "unexpected process UID fields")?;
+        let stat = fs::read(task.join("stat"))?;
         let fields = stat.rsplit(|c| *c == b')').next().ok_or("stat")?;
         let start = std::str::from_utf8(fields)?
             .split_whitespace()
@@ -141,21 +163,36 @@ impl Target {
         }
         Ok(raw.trim().parse::<u64>()?.to_string())
     }
-    fn write(&self, v: &str) -> Result<()> {
+    fn control(&self) -> Result<fs::File> {
         self.identity()?;
+        let f = OpenOptions::new()
+            .write(true)
+            .custom_flags(libc::O_NOFOLLOW)
+            .open(self.file()?)?;
+        // SAFETY: geteuid takes no arguments.
+        check(
+            f.metadata()?.uid() == unsafe { libc::geteuid() },
+            "delegation lost",
+        )?;
+        Ok(f)
+    }
+    fn write_control(&self, mut f: fs::File, v: &str) -> Result<()> {
         let text = if self.resource == "io" {
             format!("{} {}\n", self.device, v)
         } else {
             format!("{}\n", v)
         };
-        let mut f = OpenOptions::new()
-            .write(true)
-            .truncate(true)
-            .open(self.file()?)?;
+        // The regular-file fixture must discard trailing bytes after a shorter write.
+        #[cfg(test)]
+        f.set_len(0)?;
         check(
             f.write(text.as_bytes())? == text.len(),
             "short control write",
         )
+    }
+    #[cfg(test)]
+    fn write(&self, v: &str) -> Result<()> {
+        self.write_control(self.control()?, v)
     }
     fn restore(&self, before: &str, leased: &str) -> Result<()> {
         self.identity()?;
@@ -164,7 +201,9 @@ impl Target {
             return Ok(());
         }
         check(current == leased, "control ownership lost")?;
-        self.write(before)?;
+        let control = self.control()?;
+        check(self.value()? == leased, "control changed before restore")?;
+        self.write_control(control, before)?;
         check(self.value()? == before, "restore verification failed")
     }
     fn healthy(&self, run: &str) -> Result<()> {
@@ -303,17 +342,27 @@ fn lease(
     journal.sync_all()?;
     fs::File::open(dir)?.sync_all()?;
     record(dir, &format!("BEGIN {entry}"))?;
-    // After the first possible write, every normal path must attempt guarded restoration.
+    // A competing writer may independently select the requested value before
+    // application. A failed preflight conveys no authority to restore it.
+    let mut applied_control = false;
+    let mut uncertain = false;
     let applied = (|| -> Result<()> {
-        t.healthy(&run)?;
+        let file = t.control()?;
         check(t.value()? == prior, "concurrent change")?;
+        t.healthy(&run)?;
         check(
             monotonic()?
                 .checked_sub(stamp)
                 .is_some_and(|d| d <= 5_000_000_000),
             "expired",
         )?;
-        t.write(&leased)?;
+        t.identity()?;
+        check(t.value()? == prior, "control changed before write")?;
+        if let Err(error) = t.write_control(file, &leased) {
+            uncertain = true;
+            return Err(error);
+        }
+        applied_control = true;
         t.identity()?;
         check(t.value()? == leased, "readback mismatch")?;
         record(dir, &format!("VERIFIED {entry}"))?;
@@ -327,11 +376,19 @@ fn lease(
         }
         Ok(())
     })();
-    t.restore(&prior, &leased)?;
-    record(
-        dir,
-        &format!("RESTORED {entry} completed={}", applied.is_ok()),
-    )?;
+    if uncertain {
+        record(dir, &format!("UNCONFIRMED {entry}"))?;
+        return applied;
+    }
+    if applied_control {
+        t.restore(&prior, &leased)?;
+        record(
+            dir,
+            &format!("RESTORED {entry} completed={}", applied.is_ok()),
+        )?;
+    } else {
+        record(dir, &format!("ABORTED {entry}"))?;
+    }
     fs::remove_file(&pending)?;
     fs::File::open(dir)?.sync_all()?;
     applied

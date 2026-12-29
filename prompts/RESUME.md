@@ -1,9 +1,17 @@
 # Resume AIOS engineering | 28 December 2026
 
-## RAM pacing experiment | ram-paced-start
+## Paced qualification and safety review
 
-Base 65c4299. The [opt-in guest profile](../tools/vmware/README.md#paced-startup-candidate) tests bounded peer pauses and balanced opening arms. Offline replay still reproduces 26/810. Four additional fixture checks cover pacing, worker accounting, ordering and three synthetic transcripts. Fresh Ubuntu 26.10 measurements are pending. Preserve the split reference, historical cohorts and both peer floors.
+**Paced startup passed the three-boot lab test with 12 misses in 810 requests.** All 12 fell in the first 30 requests of a burst. The concurrent split worker missed 83. Each of the nine comparisons kept both background floors. The largest T response reached 207.815 ms. The service defaults to OBSERVE_ONLY. Use the [engineering audit](../documentation/gp1-final/SOFTWARE_ENGINEERING_FINAL_AUDIT.md), [RAM evidence](../documentation/gp1-final/RAM_STARTUP_FINAL_RESULTS.md) and [runbook](../documentation/gp1-final/SOFTWARE_ENGINEERING_RUNBOOK.md) for the current revision. Earlier checkpoints below describe their own cohorts.
 
+Branch se-closeout (PR #16) follows the #15 merge at 5d7812d. Fetch main before resuming. Preserve the B/R/T order, all rejected series and archived reference. The admission and performance screen passed. The remaining work concerns the host, product scope and owner approvals. Check the Linux test report and the private local graph before continuing.
+
+
+
+
+### Handoff checkpoint for PR 16
+
+The three registered guests passed the predefined screen. Two additional control-only machines ran expiry and injected audit failure. Both restored all six settings. The current guest passed 55 Python checks plus 14 Rust cases. The clean unprivileged WSL run passed 55 application and 68 evidence checks. The paced result has no new experimental arm. Source work is on se-closeout. Check PR 16 and the Linux workflow before another session. Inspect `audit.lockout` and the private journal on any lab interruption. Review the [delivery matrix](../documentation/gp1-final/SOFTWARE_ENGINEERING_COMPLETION_MATRIX.csv) and [pending owner decisions](../documentation/gp1-final/SOFTWARE_ENGINEERING_REMAINING_WORK.md). Preserve earlier drafts and keep the default observer disconnected. The Graphify baseline was missing in the new worktree. The local build succeeded with an isolated graph environment, and its output is ignored. Use its private path only for navigation.
 
 ## Software integration | 28 December 2026
 

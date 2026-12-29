@@ -1,0 +1,174 @@
+[
+  {
+    "image": "3b23fe46f8c214ef816d5e70bd6edda22b7bf7ea6a33d86a7c5efb3470944c94",
+    "controls": [
+      {
+        "resource": "cpu",
+        "control": "cpu.weight",
+        "device": "-",
+        "initial": "100",
+        "applied": "150",
+        "restored": "100",
+        "fault": false,
+        "observed_ms": 2017.7,
+        "revoke_to_restore_ms": null,
+        "journal_clear": true
+      },
+      {
+        "resource": "cpu",
+        "control": "cpu.weight",
+        "device": "-",
+        "initial": "100",
+        "applied": "150",
+        "restored": "100",
+        "fault": true,
+        "observed_ms": 491.5,
+        "revoke_to_restore_ms": 104.5,
+        "journal_clear": true
+      },
+      {
+        "resource": "memory",
+        "control": "memory.high",
+        "device": "-",
+        "initial": "max",
+        "applied": "134217728",
+        "restored": "max",
+        "fault": false,
+        "observed_ms": 2032.9,
+        "revoke_to_restore_ms": null,
+        "journal_clear": true
+      },
+      {
+        "resource": "memory",
+        "control": "memory.high",
+        "device": "-",
+        "initial": "max",
+        "applied": "134217728",
+        "restored": "max",
+        "fault": true,
+        "observed_ms": 406.6,
+        "revoke_to_restore_ms": 51.0,
+        "journal_clear": true
+      },
+      {
+        "resource": "io",
+        "control": "io.weight",
+        "device": "8:0",
+        "initial": "100",
+        "applied": "150",
+        "restored": "100",
+        "fault": false,
+        "observed_ms": 2002.8,
+        "revoke_to_restore_ms": null,
+        "journal_clear": true
+      },
+      {
+        "resource": "io",
+        "control": "io.weight",
+        "device": "8:0",
+        "initial": "100",
+        "applied": "150",
+        "restored": "100",
+        "fault": true,
+        "observed_ms": 295.0,
+        "revoke_to_restore_ms": 27.7,
+        "journal_clear": true
+      }
+    ],
+    "python": 54,
+    "rust": 14,
+    "overall": true,
+    "audit_latch_failure_traceback": false,
+    "python_elapsed_s": 11.182,
+    "suite": "smoke only",
+    "python_ok": true,
+    "guest_traceback": true,
+    "fixture_warning": true
+  },
+  {
+    "image": "a46efd9e59c608ef1c4a2d1d02e8d2d92aafc3f5123a595cac7e2853a45256c9",
+    "controls": [
+      {
+        "resource": "cpu",
+        "control": "cpu.weight",
+        "device": "-",
+        "initial": "100",
+        "applied": "150",
+        "restored": "100",
+        "fault": false,
+        "observed_ms": 2010.6,
+        "revoke_to_restore_ms": null,
+        "journal_clear": true
+      },
+      {
+        "resource": "cpu",
+        "control": "cpu.weight",
+        "device": "-",
+        "initial": "100",
+        "applied": "150",
+        "restored": "100",
+        "fault": true,
+        "observed_ms": 303.3,
+        "revoke_to_restore_ms": 0.1,
+        "journal_clear": true
+      },
+      {
+        "resource": "memory",
+        "control": "memory.high",
+        "device": "-",
+        "initial": "max",
+        "applied": "134217728",
+        "restored": "max",
+        "fault": false,
+        "observed_ms": 2023.8,
+        "revoke_to_restore_ms": null,
+        "journal_clear": true
+      },
+      {
+        "resource": "memory",
+        "control": "memory.high",
+        "device": "-",
+        "initial": "max",
+        "applied": "134217728",
+        "restored": "max",
+        "fault": true,
+        "observed_ms": 404.0,
+        "revoke_to_restore_ms": 76.2,
+        "journal_clear": true
+      },
+      {
+        "resource": "io",
+        "control": "io.weight",
+        "device": "8:0",
+        "initial": "100",
+        "applied": "150",
+        "restored": "100",
+        "fault": false,
+        "observed_ms": 2009.5,
+        "revoke_to_restore_ms": null,
+        "journal_clear": true
+      },
+      {
+        "resource": "io",
+        "control": "io.weight",
+        "device": "8:0",
+        "initial": "100",
+        "applied": "150",
+        "restored": "100",
+        "fault": true,
+        "observed_ms": 303.2,
+        "revoke_to_restore_ms": 0.1,
+        "journal_clear": true
+      }
+    ],
+    "python": 55,
+    "rust": 14,
+    "overall": true,
+    "audit_latch_failure_traceback": false,
+    "python_elapsed_s": 10.672,
+    "suite": "smoke only",
+    "python_ok": true,
+    "guest_traceback": false,
+    "fixture_warning": true
+  }
+]

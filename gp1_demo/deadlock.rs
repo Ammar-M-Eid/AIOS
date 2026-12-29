@@ -79,3 +79,14 @@ fn conflicts() {
         assert!(detect(bad).is_err());
     }
 }
+
+#[test]
+fn long_finite_chain_and_two_thread_cycle() {
+    let mut graph = String::new();
+    for i in 0..8000 {
+        graph.push_str(&format!("T{} m{} T{}\n", i, i, i + 1));
+    }
+    assert!(detect(&graph).unwrap().is_empty());
+    graph.push_str("T8000 m8000 T7999");
+    assert_eq!(detect(&graph).unwrap(), vec![vec!["T7999", "T8000"]]);
+}

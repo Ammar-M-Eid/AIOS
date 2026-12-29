@@ -12,6 +12,8 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -B -m unittest tools.vmware.test_results tools.vmware.test_study tools.vmware.test_matched tools.vmware.test_ram_window tools.vmware.test_deadlines tools.vmware.test_tail tools.vmware.test_startup tools.test_defense_review
+      - run: cargo fmt --all --check
+      - run: cargo fmt --manifest-path actuator/Cargo.toml --check
       - run: cargo test --locked --offline
       - run: cargo build --release --locked --offline
       - run: install -m 755 target/release/deadlock gp1_demo/deadlock

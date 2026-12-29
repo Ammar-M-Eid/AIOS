@@ -10,11 +10,11 @@ ID,Requirement,Release scope,Source or planned specification,Verification limit
 1.2.3,Explicit Data Availability States,Observer only,gp1_demo/telemetry.py,"Functional coverage only, formal acceptance pending"
 1.2.4,Invalid Delta and Identity Rejection,Observer only,gp1_demo/telemetry.py,"Functional coverage only, formal acceptance pending"
 1.3.1,Bounded Local Telemetry Persistence,Observer only,gp1_demo/storage.py,"Functional coverage only, formal acceptance pending"
-1.3.2,Database and WAL Size Limits,Observer only,gp1_demo/storage.py,"Frame page limit only, no WAL"
+1.3.2,Database and WAL Size Limits,Observer only,gp1_demo/storage.py,"Page limits tested. Shared filesystem quotas, journal headroom and authorized rotation pending."
 1.3.3,Read-Only Dashboard Data Path,Observer only,gp1_demo/web.py,"Functional coverage only, formal acceptance pending"
-1.4.1,Model-Agnostic Inference Contract,Contract tested,tests/test_handoff.py,Typed handoff only. No model
-1.4.2,Prediction Window and Quality Provenance,AI deferred,documentation/requirements/AIOS_Requirement_Catalog.csv,No acceptance claim
-1.4.3,Inference Without Privileged Writes,AI deferred,documentation/requirements/AIOS_Requirement_Catalog.csv,No acceptance claim
+1.4.1,Model-Agnostic Inference Contract,Observation contract,gp1_demo/inference.py,Fixture boundary only. AI team acceptance pending.
+1.4.2,Prediction Window and Quality Provenance,Observation contract,gp1_demo/inference.py,"Source window, abstention and failure binding tested. Live provider and external process isolation remain open."
+1.4.3,Inference Without Privileged Writes,Observation contract,gp1_demo/inference.py,"Source window, abstention and failure binding tested. Live provider and external process isolation remain open."
 1.5.1,Per-Process Decision Outcome,Service implementation,gp1_demo/runtime.py,See TEST_REPORT.md. Independent watchdog in service mode
 1.5.2,Policy Admission Guard,Service implementation,gp1_demo/runtime.py,See TEST_REPORT.md. Independent watchdog in service mode
 1.5.3,Safe OBSERVE_ONLY Startup,Observer only,gp1_demo/observe.py,"Functional coverage only, formal acceptance pending"
@@ -42,13 +42,13 @@ ID,Requirement,Release scope,Source or planned specification,Verification limit
 2.1.3,Audit Integrity Actuation Lockout,Service implementation,gp1_demo/runtime.py,See TEST_REPORT.md. Independent watchdog in service mode
 2.2.1,Fail-Safe Deny on Invalid Evidence,Service implementation,gp1_demo/runtime.py,See TEST_REPORT.md. Independent watchdog in service mode
 2.2.2,Preserve Linux Native Control,Observer only,gp1_demo/observe.py,"Functional coverage only, formal acceptance pending"
-2.2.3,Safe Restart Requires Valid Configuration,Design only,documentation/requirements/AIOS_Requirement_Catalog.csv,No acceptance claim
-2.3.1,Runtime Cost and Workload Evaluation,Design only,documentation/requirements/AIOS_Requirement_Catalog.csv,No acceptance claim
-2.3.2,Thresholds Based on Host Measurement,Design only,documentation/requirements/AIOS_Requirement_Catalog.csv,No acceptance claim
+2.2.3,Safe Restart Requires Valid Configuration,Lab restart guard,actuator/src/main.rs,Invalid or pending leases prevent admission. Host profile review pending
+2.3.1,Runtime Cost and Workload Evaluation,Measured lab probe,tools/measure_observer.py,Short WSL run and isolated workloads. Target long-duration budgets need approval.
+2.3.2,Thresholds Based on Host Measurement,Lab thresholds,gp1_demo/pressure_gate.py,Bounded guest lab only
 2.4.1,Privacy-Preserving Telemetry Defaults,Observer only,gp1_demo/telemetry.py,"Functional coverage only, formal acceptance pending"
 2.5.1,Capability-Aware Compatibility,Observer only,gp1_demo/telemetry.py,"Functional coverage only, formal acceptance pending"
 2.6.1,Clear Outcome Presentation,Observer only,gp1_demo/dashboard.html,"Functional coverage only, formal acceptance pending"
-2.7.1,Reviewable Responsibility Boundaries,Design only,documentation/requirements/AIOS_Requirement_Catalog.csv,No acceptance claim
-2.8.1,Requirement Verification and Evidence Status,Design only,documentation/requirements/AIOS_Requirement_Catalog.csv,No acceptance claim
-2.8.2,Separate Technical Evidence from Demand Evidence,Design only,documentation/requirements/AIOS_Requirement_Catalog.csv,No acceptance claim
+2.7.1,Reviewable Responsibility Boundaries,Reviewable code boundary,gp1_demo/runtime.py,Contract tests and deployment boundaries
+2.8.1,Requirement Verification and Evidence Status,Evidence inventory,tools/test_defense_review.py,Evidence is scoped to named revisions
+2.8.2,Separate Technical Evidence from Demand Evidence,Evidence categories,tools/test_defense_review.py,No inferred commercial acceptance
 EXT-DL,Cooperative deadlock detection,Tested extension,gp1_demo/deadlock.rs,"Single registry, exclusive blocking mutexes only"
