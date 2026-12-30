@@ -2,6 +2,7 @@
 
 | Base or change | Effect | Evidence |
 |---|---|---|
+| gp1-installed-policy after PR 20 | Check CPU delegation under four accounts in installed Ubuntu. Use one mount for approval withdrawal and preserve the prior journal. | [Installed policy](SOFTWARE_ENGINEERING_TEST_REPORT.md#installed-policy-and-withdrawal) |
 | gp1-policy after PR 19 | Pin a persistent CPU profile, reject unsafe enrollment and recheck approval during a lease. Exercise unrelated Unix callers and verify rollback. | [Policy and authorization](SOFTWARE_ENGINEERING_TEST_REPORT.md#persistent-policy-and-local-authorization) |
 | gp1-installed after PR 18 | Require the state mount. Exercise four persistent OS boots with one unavailable device. Add explicit two-UID incident review, guarded restoration, prior confirmation and permanent enrollment retirement. | [Boot](SOFTWARE_ENGINEERING_TEST_REPORT.md#installed-startup) and [reconciliation](SOFTWARE_ENGINEERING_TEST_REPORT.md#operator-reconciliation) |
 | gp1-persistence after PR 17 | Persist state on one blank guest disk across three boots. Rehearse a hard cut with hot SQLite state and an unresolved CPU lease. Require ordered replay evidence and exercise a full actor journal before and after admission. | [Three-boot report](SOFTWARE_ENGINEERING_TEST_REPORT.md#persistent-recovery) |

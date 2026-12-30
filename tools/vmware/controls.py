@@ -98,6 +98,8 @@ def trial(resource, fault, *, incident=None, actor_dir=None, applied_hook=None, 
                       str(target.pid), ticks, resource, str(lo), str(hi), device)
         if enrollment:
             actor_cmd = enrollment.prepare(start, actor_cmd, read, original)
+            if actor_cmd is None:
+                return
         actor = start(ACT, *actor_cmd)
         if incident == "reboot-denial":
             proof = pending.read_bytes()
