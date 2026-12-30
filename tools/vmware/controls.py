@@ -36,7 +36,7 @@ def directory(path, uid, mode):
     return path
 
 
-def trial(resource, fault, *, incident=None, actor_dir=None, applied_hook=None):
+def trial(resource, fault, *, incident=None, actor_dir=None, applied_hook=None, recovery=None):
     tag = resource + ("-fault" if fault else "-normal")
     if incident:
         tag = incident
@@ -130,6 +130,10 @@ def trial(resource, fault, *, incident=None, actor_dir=None, applied_hook=None):
         until(lambda: read() == str(value), 4)
         seen = time.monotonic_ns()
         print("AIOS_APPLIED",tag,read())
+        if recovery:
+            until(lambda: "VERIFIED " in journal.read_text(), 1)
+            recovery(actor, collector, watcher, actor_cmd, read, original, value)
+            return
         if applied_hook:
             until(lambda: "VERIFIED " in journal.read_text(), 1)
             applied_hook(actor, read, value, private)

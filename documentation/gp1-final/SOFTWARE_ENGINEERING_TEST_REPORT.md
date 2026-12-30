@@ -2,6 +2,47 @@
 
 The scoring revision was [f28dadd](https://github.com/Ammar-M-Eid/AIOS/commit/f28dadd062db6af69454a7c9e4f5d25d8e96100c). The software branch follows the [normal PR 15 merge](https://github.com/Ammar-M-Eid/AIOS/commit/5d7812d23396f2237125b561ff95def5cdb0343f). The [Linux check after merge](https://github.com/Ammar-M-Eid/AIOS/actions/runs/52395333908) passed. Historical fixture counts belong to their own source revisions.
 
+## Installed startup
+
+**All four installed boot cases passed.** The monitor started after the state filesystem on three boots. On the boot with the second virtual disk physically disconnected, Ubuntu continued to the independent verifier, without launching the monitor or creating fallback files. [Four-boot excerpt](INSTALLED_BOOT_EVIDENCE.txt) | [Boot assertions](../../tools/vmware/installed.py) | [Installation](../../deploy/README.md)
+
+The guest used the offline Ubuntu 26.10 distribution root, its kernel and native initramfs, GRUB BIOS, two virtual CPUs and 3072 MiB. VMware booted directly from a persistent 12 GiB virtual SATA disk with native ext4 root and a second 512 MiB ext4 disk. The supervisor provisioned the Ubuntu filesystem offline from the release media and installed the account, code, enabled unit, fstab and independent probe on the OS volume once. Each subsequent launch used that same guest and OS installation. The VM had no CD, overlay, network adapter or actuator. Two preparatory bootloader attempts produced an empty console and then a missing partition error. The boot fixture used an embedded serial configuration, a corrected single partition table and filesystem label lookup. Those attempts count as preparation failures and supply no service results.
+
+| Cold boot | Gate | Executed observation |
+|---|---|---|
+| First | Present state disk | The state mount entered active before the service main process. Zero automatic retries. Both SQLite checks and audit verification passed. |
+| Again | Same disks | The new boot and run served a new observation frame, retained the prior chain checkpoint and verified the current export. |
+| Missing | State virtual device disabled before powering on | No second SATA disk or mount. The unit was inactive, PID and start timestamp were zero and the OS mount point held no state. The independent probe ran and requested shutdown. |
+| Returned | Reconnected original disk | The unit started after the volume on a new boot with zero retries, an intact prior audit prefix and OBSERVE_ONLY status. |
+
+The monitor previously depended on the general local filesystem target. An optional device can fail independently. The installed profile now requires its own mount, orders startup after activation, binds to the mount unit and checks the mount point. The probe is ordered after the monitor job and does not start the monitor. Activation timestamps share one boot's monotonic clock. The probe checks SQLite integrity, previous head continuity, a new run and fresh status on each healthy boot. The missing boot never opened the store. These assertions do not cover a swapped volume with the same label, live unplug, or all packaging and upgrade paths.
+
+## Operator reconciliation
+
+**The Rust lab actuator closed eligible same-boot incidents after explicit review and sealed an uncertain enrollment.** The first [VMware excerpt](OPERATOR_EVIDENCE.txt) covers three separate interrupted CPU leases. A second [extended excerpt](OPERATOR_EXTENDED_EVIDENCE.txt) repeats those cases, adds memory and per-device I/O and rechecks real journal exhaustion. [Guest driver](../../tools/vmware/operators.py) | [Offline receipt logic](../../actuator/src/recovery.rs) | [Review procedure](../../actuator/OPERATOR_REVIEW.md)
+
+These were two additional fresh offline Ubuntu 26.10 VMware live guests with only loopback, delegated cgroup v2 leaves, a separately enrolled sleep task per case, a policy UID and a separate unprivileged Rust actor. The fixture observed verified application and stopped only its enrolled actor. The lab supervisor modeled two reviewer identities by assigning separate Unix UIDs to protected read-only approval files. The identity and access tests exercise the software protocol. Actual team sign-off, independent forensic storage, exclusive delegation in a shared environment and human authentication beyond those OS principals remain external.
+
+| Decision or refusal | Measured behavior |
+|---|---|
+| Restore | Each profile verified CPU weight 100 to 150 and operator-authorized return to 100. The expanded profile restored memory.high from 134217728 to its captured max and device-specific io.weight from 150 to 100. Each checked final readback, audit completion, exclusive case receipt and removal of pending. |
+| Confirm | The supervisor first returned the CPU control to the original value. The actor checked it and closed the incident without issuing a second control write. |
+| Retire | Each profile left the control and pending evidence untouched and sealed the enrollment. The isolated guest supervisor alone restored its fixture afterward. This disposition keeps the outcome disputed. |
+| Conflicting evidence | An active enrollment, wrong start ticks, missing approvals, a single reviewer, repeated identity, changed proposal, changed live value and replay were rejected. CPU weight stayed at the competing 125 until the supervisor reset the lab scenario and requested a fresh case. The second guest also denied expired grants and approvals attributed to the actor or policy UID. |
+| Journal exhaustion | The extended run withdrew all free blocks on a separate actor mount. Before admission the control was unchanged. During a verified lease the actor restored the prior value and retained pending when the completion record failed. Restoring capacity did not permit restart. |
+
+Across two guests there were eight reviewed incidents. Four restored settings, two confirmed an existing prior and two were quarantined. Each case denied replay. The journal tests use the same bounded phase injection as the previous power-loss work. The new hardened actor rejects linked journals even when the link points at the full-device test fixture. The earlier Rust test expected ENOSPC through a link. It now requires ELOOP, while actual capacity exhaustion is exercised in the extended guest. A terminal restoration entry can no longer authorize replay if a later writer sets the same leased number.
+
+Offline Linux regression includes stale boot, changed PID generation, sole membership, matching durable verification, live permit, current-value mismatch, ticket collision, verified history and post-restore readback. The OS component tests ran under Linux. Simulated cgroup files in Rust fixtures provide only component evidence. The separate VMware controls and installed boot runs are the target evidence.
+
+The in-scope guarantee is requirement 1.7.5 for an exclusively delegated lab leaf. A supervisor must substantiate exclusive ownership throughout the incident. Linux offers no atomic compare-and-swap across a cgroup control and a separate owner record. Reboot, ambiguous ownership and legacy pending records rule out a live control write. Retirement retains pending and forbids reuse. The installed unit stays in observation mode. Reviewed persistent policy activation remains outside this test.
+
+### Compatibility and regression after reconciliation
+
+Both VMware operator suites used the real actor and the revised offline entry points. The extended O2 exercise used the tested application binary with symlink-resistant outcome logging, checked the already-restored safeguard and repeated both full-journal points. The [decision markers](OPERATOR_EXTENDED_EVIDENCE.txt) are an allowlist. They omit process IDs, boot identifiers, private enrollment data, requests and approval bytes. Simulation UIDs demonstrate role separation. They do not constitute real human approval.
+
+WSL2 unprivileged discovery passed 56 of 56 application tests and 71 of 71 evidence and review tests. Linux Rust passed four detector and 17 actuator cases. Rust formatting and the four-frame CLI probe passed. Windows passed 40 application and 65 offline checks with 16 and six platform skips. Windows execution does not qualify cgroups or systemd. [Offline verification](../../tools/vmware/installed_results.py) checks the complete four-boot record and both review cohorts. Negative replay removes each phase in turn, reverses order, appends an extra line, repeats markers and mixes profiles. Frozen profiles have separate suite counts.
+
 ## Persistent recovery
 
 **One three-boot sequence passed on a single disposable VMware disk.** The observer produced a new run in OBSERVE_ONLY after clean reboot and after sudden virtual power loss. An outstanding actuator incident survived the cut and blocked startup against a fresh target. [Allowlisted markers](PERSISTENCE_EVIDENCE.txt) آ· [Profile](../../tools/vmware/persistence.py) آ· [Reproduction](../../tools/vmware/README.md#three-boot-recovery-profile)

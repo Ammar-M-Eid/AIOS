@@ -1,5 +1,9 @@
 # Rust lab actuator
 
+## Offline operator reconciliation
+
+Review the [two-person recovery procedure](OPERATOR_REVIEW.md) before restarting a stopped lab enrollment. A normal launch never consumes pending or admits a new target in a retired directory. Review and reconciliation are separate local commands. Lab changes require both approvals, exclusive delegation, a matching boot and complete verification records. The standard observer has no recovery route.
+
 ## Current coverage at closeout
 
 For current code use the [build report](../documentation/gp1-final/SOFTWARE_ENGINEERING_TEST_REPORT.md), [requirements verification](../documentation/gp1-final/SOFTWARE_ENGINEERING_COMPLETION_MATRIX.csv) and [operator procedure](../documentation/gp1-final/SOFTWARE_ENGINEERING_RUNBOOK.md). The [paced cohort](../documentation/gp1-final/RAM_STARTUP_FINAL_RESULTS.md) missed 12 of 810 deadlines. The split series retains 25 of 810 as its historical result. The earlier sections below remain tied to their respective revisions.

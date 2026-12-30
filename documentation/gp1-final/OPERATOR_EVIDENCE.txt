@@ -1,0 +1,10 @@
+AIOS_OPERATORS_V1
+AIOS_REVIEW_DENY actor_busy stale_ticks no_write
+AIOS_REVIEW_AUTH missing_single_duplicate_mismatch competitor_denied
+AIOS_DECISION restore prior_verified receipt_synced pending_clear
+AIOS_REPLAY_DENIED restore
+AIOS_DECISION confirm prior_verified receipt_synced pending_clear
+AIOS_REPLAY_DENIED confirm
+AIOS_RETIRE sealed no_actor_write pending_preserved supervised_cleanup
+AIOS_REPLAY_DENIED retire
+AIOS_OPERATORS_PASS

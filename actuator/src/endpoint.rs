@@ -9,7 +9,7 @@ use std::path::Path;
 
 /// Hold the directory lock for the lifetime of the enrollment. An existing
 /// socket may belong to a previous binary that predates the directory lock.
-pub fn bind(dir: &Path, uid: u32) -> Result<(File, UnixListener)> {
+pub fn lock(dir: &Path, uid: u32) -> Result<File> {
     let state = File::open(dir)?;
     let owner = state.metadata()?;
     check(
@@ -19,6 +19,16 @@ pub fn bind(dir: &Path, uid: u32) -> Result<(File, UnixListener)> {
     // SAFETY: state owns this file descriptor until the returned guard drops.
     if unsafe { libc::flock(state.as_raw_fd(), libc::LOCK_EX | libc::LOCK_NB) } != 0 {
         return Err(std::io::Error::last_os_error().into());
+    }
+    Ok(state)
+}
+
+pub fn bind(dir: &Path, uid: u32) -> Result<(File, UnixListener)> {
+    let state = lock(dir, uid)?;
+    match fs::symlink_metadata(dir.join("retired")) {
+        Ok(_) => return Err("retired enrollment requires a new private directory".into()),
+        Err(e) if e.kind() == ErrorKind::NotFound => {}
+        Err(e) => return Err(e.into()),
     }
     match fs::symlink_metadata(dir.join("pending")) {
         Ok(_) => return Err("unresolved lease requires operator review".into()),

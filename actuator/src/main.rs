@@ -1,5 +1,6 @@
 //! Single-target, short lab leases. No shell, dynamic filenames or process moves.
 mod endpoint;
+mod recovery;
 use std::fs::{self, OpenOptions};
 use std::io::{self, Read, Write};
 use std::os::fd::AsRawFd;
@@ -263,7 +264,14 @@ fn record(dir: &Path, text: &str) -> Result<()> {
     let mut f = OpenOptions::new()
         .create(true)
         .append(true)
+        .custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK)
         .open(dir.join("leases.log"))?;
+    let meta = f.metadata()?;
+    // SAFETY: geteuid has no arguments.
+    check(
+        meta.is_file() && meta.nlink() == 1 && meta.uid() == unsafe { libc::geteuid() },
+        "expected a private regular journal",
+    )?;
     writeln!(f, "{} {}", monotonic()?, text)?;
     f.sync_all()?;
     Ok(())
@@ -315,6 +323,28 @@ fn lease_duration(window: bool, target: &Target, prior: &str, value: u64) -> Res
     Ok(Duration::from_secs(6))
 }
 
+fn pending_entry(t: &Target, run: &str, stamp: u64, prior: &str, value: u64) -> Result<String> {
+    let entry = format!(
+        "run={run} window={stamp} pid={} ticks={} ino={} {} device={} prior={} lease={}",
+        t.pid, t.ticks, t.ino, t.resource, t.device, prior, value
+    );
+    // Recovery must never infer a prior enrollment from a reused PID or inode.
+    let entry = format!(
+        "{entry} boot={} policy={} devino={} min={} max={} healthdir={}",
+        recovery::boot_id()?,
+        t.uid,
+        t.device_ino.unwrap_or(0),
+        t.min,
+        t.max,
+        t.permit
+            .parent()
+            .ok_or("permit directory")?
+            .metadata()?
+            .ino()
+    );
+    Ok(entry)
+}
+
 fn lease(
     window: bool,
     t: &Target,
@@ -330,10 +360,7 @@ fn lease(
     let leased = value.to_string();
     check(prior != leased, "no change")?;
     let pending = dir.join("pending");
-    let entry = format!(
-        "run={run} window={stamp} pid={} ticks={} ino={} {} device={} prior={} lease={}",
-        t.pid, t.ticks, t.ino, t.resource, t.device, prior, value
-    );
+    let entry = pending_entry(t, &run, stamp, &prior, value)?;
     let mut journal = OpenOptions::new()
         .write(true)
         .create_new(true)
@@ -396,10 +423,21 @@ fn lease(
 
 fn start() -> Result<()> {
     let a: Vec<_> = std::env::args().collect();
+    if matches!(
+        a.get(1).map(String::as_str),
+        Some("--review" | "--reconcile")
+    ) {
+        return recovery::command(&a);
+    }
     check(
         a.len() == 12 && matches!(a[1].as_str(), "--lab" | "--lab-ram-window"),
         "usage: --lab PRIVATE_DIR PERMIT POLICY_UID GROUP PID START_TICKS RESOURCE MIN MAX DEVICE",
     )?;
+    let (dir, t, uid) = enrollment(&a)?;
+    serve(&a, dir, t, uid)
+}
+
+fn enrollment(a: &[String]) -> Result<(PathBuf, Target, u32)> {
     let dir = PathBuf::from(&a[2]);
     let group = PathBuf::from(&a[5]);
     check(
@@ -446,6 +484,10 @@ fn start() -> Result<()> {
         t.file()?.metadata()?.uid() == uid && t.uid != 0 && t.uid != uid,
         "require delegated file and distinct non-root policy UID",
     )?;
+    Ok((dir, t, uid))
+}
+
+fn serve(a: &[String], dir: PathBuf, t: Target, uid: u32) -> Result<()> {
     let (_owner_lock, listener) = endpoint::bind(&dir, uid)?;
     let mut last = None;
     for socket in listener.incoming() {

@@ -2,6 +2,12 @@
 
 Run on Linux as an ordinary user. The observer is the default. All measured cgroup changes require an authorized, isolated and disposable target.
 
+## Installed boot and pending lease response
+
+For the persistent systemd profile follow the [mount guide](../../deploy/README.md). A missing dashboard together with a failed state mount means the observer is unavailable. Inspect both units, the backing device and the prior checkpoint before accepting a new run. The underlying OS directory must stay empty.
+
+For the delegated laboratory profile use the [offline two-person procedure](../../actuator/OPERATOR_REVIEW.md) and the [recovery ledger](FAILURE_AND_RECOVERY_MATRIX.csv). The operator may propose a guarded same-boot restore, a no-write confirmation or permanent quarantine. A missing record, uncertainty, device replacement or a new boot does not authorize a control replay. Preserve all incident state and keep admission closed on any failed or ambiguous step.
+
 ## Prerequisites and launch
 
 Use the [locked Linux build and tests](SOFTWARE_ENGINEERING_TEST_REPORT.md#how-to-repeat). Check the detector before starting the dashboard. Keep the state outside the checkout, on a private Linux filesystem. The following example uses no proposal file or actuator.
@@ -39,7 +45,7 @@ The sample store defaults to 600 frames and a 128 MiB page budget. The audit sto
 
 1. Close admission and wait for the live lease owner to exit its normal recovery path. Do not run two lease actors. A failed client reply leaves the outcome unconfirmed until the lease journal is read.
 2. Record the private pending entry, leases.log and permit state. Compare group inode, resource and unit, device, PID and start ticks, leaf membership, UID tuple and verified before/leased values against independent readback. Inspect journal permissions and the unique actor socket. An orphan socket alone does not prove a safe restart.
-3. A changed process, device, ownership, independent writer, already-restored control or reboot requires fresh operator reconciliation. Never apply a recorded value on the strength of a numeric match alone. With an uncertain write or lost audit, preserve pending and require a second authorized reviewer. Retire an uncertain guest after preserving the evidence.
+3. A replaced process, device, owner, competing writer, already-restored value or reboot requires fresh evidence. Compare the signed incident disposition with the actual pending marker and enrolled target. Use the offline two-UID review procedure above. Never apply a recorded value on the strength of a numeric match alone. With an uncertain write or lost audit, preserve pending and require a second authorized reviewer. Retire an uncertain guest after preserving the evidence.
 4. The operator must confirm original settings and the absence of a conflicting owner before closing the incident externally. Use a new lab directory and enrollment after review. The service stays in observer mode throughout. The launcher can run only in a disposable lab guest with a delegated scratch group.
 
 ### Laboratory and reproduction

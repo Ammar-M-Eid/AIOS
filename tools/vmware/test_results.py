@@ -3,6 +3,8 @@ import json
 from pathlib import Path
 import unittest
 
+from tools.vmware.installed_results import EXTENDED, INSTALLED, OPERATORS, replay
+
 from tools.vmware.results import LIFECYCLE, PERSISTENCE, extract, lifecycle, persistence
 
 EVIDENCE = Path(__file__).resolve().parents[2] / "documentation/gp1-final"
@@ -32,6 +34,23 @@ class Evidence(unittest.TestCase):
             with self.assertRaises(ValueError):
                 extract("\n".join(lines))
 
+    def test_installed_boot_and_operator_markers_are_complete(self):
+        cases = (("INSTALLED_BOOT_EVIDENCE.txt", INSTALLED, "installed-v1"),
+                 ("OPERATOR_EVIDENCE.txt", OPERATORS, "operators-v1"),
+                 ("OPERATOR_EXTENDED_EVIDENCE.txt", EXTENDED, "operators-v2"))
+        for name, rows, profile in cases:
+            public = (EVIDENCE / name).read_text(encoding="ascii")
+            operators = profile.startswith("operators")
+            self.assertEqual(replay(public, operators=operators), profile)
+            with self.assertRaises(ValueError):
+                replay(public, operators=not operators)
+            for i in range(len(rows)):
+                with self.assertRaises(ValueError):
+                    replay("\n".join(rows[:i] + rows[i + 1:]), operators=operators)
+            for bad in (rows[::-1], rows + rows, (*rows, "private row")):
+                with self.assertRaises(ValueError):
+                    replay("\n".join(bad), operators=operators)
+
     def test_persistence_requires_host_cut_and_three_boot_order(self):
         transcript = (EVIDENCE / "PERSISTENCE_EVIDENCE.txt").read_text(encoding="utf8")
         self.assertEqual(
@@ -56,6 +75,10 @@ class Evidence(unittest.TestCase):
         with self.assertRaises(ValueError):
             lifecycle(new)
         self.assertEqual(lifecycle(new.replace("14 passed", "15 passed")), lifecycle(ext4))
+        fourth = ext4.replace("lifecycle-v2", "lifecycle-v4")
+        self.assertEqual(lifecycle(fourth.replace("14 passed", "17 passed")), lifecycle(ext4))
+        with self.assertRaises(ValueError):
+            lifecycle(fourth)
         with self.assertRaises(ValueError):
             lifecycle(ext4.replace("writer_killed", "writer_aborted"))
         # Build a synthetic new-profile run around the frozen control fixtures.

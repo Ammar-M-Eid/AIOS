@@ -444,7 +444,8 @@ def parse(
         labels, key=text.index
     ) != list(labels):
         raise ValueError("missing or out-of-order evidence")
-    latest = "AIOS_SUITE closeout-v2" in text.splitlines()
+    revised = "AIOS_SUITE closeout-v3" in text.splitlines()
+    latest = revised or "AIOS_SUITE closeout-v2" in text.splitlines()
     current = latest or "AIOS_SUITE closeout-v1" in text.splitlines()
     if text.count("AIOS_SUITE") != int(current):
         raise ValueError("invalid suite marker")
@@ -452,7 +453,7 @@ def parse(
         text.index("AIOS_LAB_BEGIN") < text.index("AIOS_SUITE") < text.index("AIOS_CONTROL_PASS")
     ):
         raise ValueError("unexpected suite placement")
-    rust_counts = ("15" if latest else "14") if current else ("[89]" if ram_window else "7")
+    rust_counts = ("17" if revised else "15" if latest else "14") if current else ("[89]" if ram_window else "7")
     python_count = ("56" if latest else "55") if current else ("41" if paced else "31")
     rust_success = re.search(
         rf"^test result: ok\. ({rust_counts}) passed; 0 failed", text, re.MULTILINE
@@ -492,10 +493,10 @@ def parse(
             "tests::refuse_live_or_ambiguous_socket_and_allow_clean_restart ... ok"
             in text
         )
-        != (rust_success.group(1) in ("9", "14", "15"))
+        != (rust_success.group(1) in ("9", "14", "15", "17"))
     ):
         raise ValueError("restart test and suite version disagree")
-    if deadlines and rust_success.group(1) not in ("9", "14", "15"):
+    if deadlines and rust_success.group(1) not in ("9", "14", "15", "17"):
         raise ValueError("expected restart coverage")
     seed = int(text.split("AIOS_MATCHED ")[1].splitlines()[0])
     trial_text = text.split("AIOS_MATCHED ")[1].split("AIOS_MATCH_PASS")[0]
