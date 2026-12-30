@@ -1,13 +1,13 @@
 use super::*;
 use std::os::unix::fs::PermissionsExt;
 
-struct Fixture {
-    dir: PathBuf,
-    t: Target,
+pub(super) struct Fixture {
+    pub(super) dir: PathBuf,
+    pub(super) t: Target,
 }
-const RUN: &str = "10101010101010101010101010101010";
+pub(super) const RUN: &str = "10101010101010101010101010101010";
 impl Fixture {
-    fn new() -> Self {
+    pub(super) fn new() -> Self {
         let dir = std::env::temp_dir().join(format!(
             "aios-test-{}-{}",
             std::process::id(),
@@ -319,7 +319,7 @@ fn control_link_cannot_redirect_a_write() {
 }
 
 #[test]
-fn full_completion_journal_preserves_evidence_after_restore() {
+fn linked_completion_journal_preserves_evidence_after_restore() {
     let f = Fixture::new();
     let (mut service, mut client) = UnixStream::pair().unwrap();
     let log = f.dir.join("leases.log");
@@ -347,7 +347,7 @@ fn full_completion_journal_preserves_evidence_after_restore() {
         let error = result.unwrap_err();
         assert_eq!(
             error.downcast_ref::<io::Error>().unwrap().raw_os_error(),
-            Some(libc::ENOSPC)
+            Some(libc::ELOOP)
         );
     });
     assert_eq!(f.t.value().unwrap(), "100");

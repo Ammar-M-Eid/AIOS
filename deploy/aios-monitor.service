@@ -1,6 +1,11 @@
 [Unit]
 Description=AIOS Linux monitor and independent watchdog (observation only)
-After=local-fs.target
+# The installed profile requires its own state mount. Never initialize an
+# empty substitute on the OS disk when the configured device is absent.
+RequiresMountsFor=/var/lib/aios
+BindsTo=var-lib-aios.mount
+After=local-fs.target var-lib-aios.mount
+ConditionPathIsMountPoint=/var/lib/aios
 # Bound repeated launch failures while allowing a short capacity outage.
 StartLimitIntervalSec=60
 StartLimitBurst=8

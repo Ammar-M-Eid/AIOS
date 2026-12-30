@@ -4,9 +4,15 @@
 
 [Completion matrix](SOFTWARE_ENGINEERING_COMPLETION_MATRIX.csv) | [Test results](SOFTWARE_ENGINEERING_TEST_REPORT.md) | [Runbook](SOFTWARE_ENGINEERING_RUNBOOK.md) | [RAM study](RAM_STARTUP_FINAL_RESULTS.md) | [Costs](SOFTWARE_ENGINEERING_PERFORMANCE_REPORT.md)
 
+## Installed supervision and reviewed recovery
+
+[Persistent Ubuntu startup](SOFTWARE_ENGINEERING_TEST_REPORT.md#installed-startup) exposed the state-device dependency to systemd. Across four installed boots, three had active storage and a verified OBSERVE_ONLY run. The missing-volume boot had no service launch or fallback data. [Operator recovery](SOFTWARE_ENGINEERING_TEST_REPORT.md#operator-reconciliation) verifies controlled restoration on CPU, RAM and per-device I/O leaves. Use [the two-review procedure](../../actuator/OPERATOR_REVIEW.md) before closing an incident. Reboot never transfers authority across targets.
+
+Requirement 1.7.5 is verified within the delegated GP1 scope. Restart policy approval, external evidence anchoring and human acceptance are separate decisions. See [the current ledger](SOFTWARE_ENGINEERING_COMPLETION_MATRIX.csv) and [open work](SOFTWARE_ENGINEERING_REMAINING_WORK.md).
+
 ## Persistent recovery follow-up
 
-[Three boots on one ext4 disk](SOFTWARE_ENGINEERING_TEST_REPORT.md#persistent-recovery) retained the audit checkpoint and the committed frame across both reboot and a hard power cut. The observer restarted read-only. Pending evidence denied the actuator permission to start on a new leaf. Storage exhaustion before admission left the setting alone. Exhaustion during a verified lease restored the original CPU weight but prevented the final record. Treat that incident as unresolved in the [fault matrix](FAILURE_AND_RECOVERY_MATRIX.csv). The [requirement counts](SOFTWARE_ENGINEERING_COMPLETION_MATRIX.csv) keep cross-boot reconciliation and policy approval open.
+[Three boots on one ext4 disk](SOFTWARE_ENGINEERING_TEST_REPORT.md#persistent-recovery) retained the audit checkpoint and the committed frame across both reboot and a hard power cut. The observer restarted read-only. Pending evidence denied the actuator permission to start on a new leaf. Storage exhaustion before admission left the setting alone. Exhaustion during a verified lease restored the original CPU weight but prevented the final record. Treat that incident as unresolved in the [fault matrix](FAILURE_AND_RECOVERY_MATRIX.csv). The [requirement counts](SOFTWARE_ENGINEERING_COMPLETION_MATRIX.csv) retain cross-boot denial and policy approval as separate constraints.
 
 ## Lifecycle follow-up
 
@@ -14,7 +20,7 @@ Requirement 1.9.1 passed in the offline Ubuntu live profile. The unprivileged sy
 
 ## What the requirement review established
 
-The [catalog](../requirements/AIOS_Requirement_Catalog.csv) and behavior table supply 52 requirement IDs. The matrix adds one cooperative deadlock extension. The 53-row engineering ledger records 27 verified items within the stated bounds, 23 partially implemented, 0 awaiting validation, 2 external and 1 deferred. No identified issue silently changes the operating mode. Review the final column before citing a count. These are engineering dispositions. Formal acceptance belongs to the team.
+The [catalog](../requirements/AIOS_Requirement_Catalog.csv) and behavior table supply 52 requirement IDs. The matrix adds one cooperative deadlock extension. The 53-row engineering ledger records 28 verified items within the stated bounds, 22 partially implemented, 0 awaiting validation, 2 external and 1 deferred. No identified issue silently changes the operating mode. Review the final column before citing a count. These are engineering dispositions. Formal acceptance belongs to the team.
 
 The trace identifies a test at component or scenario level. WSL tests exercise Linux interfaces as an unprivileged account. A file fixture verifies state transitions without modifying host controls. The separate serial evidence verifies six named controls per guest. The guest checks qualify the private CPU, RAM and disk controls listed in each result. A widespread multi-user service still requires deployment review. Architecture sources explain intent. Tests and observed guest readbacks supply the execution evidence.
 

@@ -356,7 +356,9 @@ class PacedEvidence(unittest.TestCase):
         fixed = latest.replace("55 tests", "56 tests").replace("14 passed", "15 passed")
         self.assertEqual(parse(original, **flags), parse(fixed, **flags))
         removed = "\n".join(line for line in fixed.splitlines() if "allow_clean_restart" not in line)
-        for bad in (latest, removed, fixed.replace("15 passed", "14 passed"),
+        renamed = fixed.replace("closeout-v2", "closeout-v3")
+        self.assertEqual(parse(renamed.replace("15 passed", "17 passed"), **flags), parse(original, **flags))
+        for bad in (renamed, latest, removed, fixed.replace("15 passed", "14 passed"),
                     fixed.replace("56 tests", "55 tests"),
                     current.replace("14 passed", "9 passed"), current.replace("55 tests", "41 tests"),
                     current.replace("AIOS_SUITE closeout-v1", "AIOS_SUITE other")):

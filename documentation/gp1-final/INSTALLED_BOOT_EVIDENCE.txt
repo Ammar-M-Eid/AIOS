@@ -1,0 +1,12 @@
+AIOS_INSTALLED_V1 first
+AIOS_ORDER mount_then_monitor fresh_run observe_only audit_ok first
+AIOS_INSTALLED_OK first
+AIOS_INSTALLED_V1 again
+AIOS_ORDER mount_then_monitor fresh_run observe_only audit_ok again
+AIOS_INSTALLED_OK again
+AIOS_INSTALLED_V1 missing
+AIOS_NO_VOLUME boot_continued no_process no_shadow_state
+AIOS_INSTALLED_OK missing
+AIOS_INSTALLED_V1 returned
+AIOS_ORDER mount_then_monitor fresh_run observe_only audit_ok returned
+AIOS_INSTALLED_OK returned

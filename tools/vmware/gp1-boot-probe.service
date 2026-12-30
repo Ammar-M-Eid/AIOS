@@ -1,0 +1,17 @@
+[Unit]
+Description=Installed GP1 boot verifier
+After=local-fs.target aios-monitor.service
+ConditionVirtualization=vmware
+FailureAction=poweroff-force
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/aios
+ExecStart=/usr/bin/python3 -B -u installed.py
+StandardOutput=tty
+StandardError=inherit
+TTYPath=/dev/ttyS0
+TimeoutStartSec=140
+
+[Install]
+WantedBy=multi-user.target

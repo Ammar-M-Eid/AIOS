@@ -1,5 +1,24 @@
 # Reproduce the Ubuntu 26.10 control trials
 
+## Installed disk and offline operator profiles
+
+**Installed-v1** uses [the probe](installed.py) inside a dedicated headless Ubuntu 26.10 installation in VMware. Use an isolated two-core, 3072 MiB fixture with a private serial file per boot and networking disabled. Provision Ubuntu to a fresh 12 GiB SATA disk with a native bootloader, kernel, initramfs and ext4 root. The executed profile used the Ubuntu desktop minimal root, the distribution's disk GRUB build, kernel and initramfs. No launcher, optical device, root overlay, VMware guest command interface or human login is needed during the test.
+
+Provision the [installed profile](../../deploy/README.md) with a separate labeled 512 MiB ext4 state disk on SATA port 1. Use the target UID and GID 61004 for aios. Install controls.py, lifecycle.py and installed.py under /opt/aios and enable [the independent lab verifier](gp1-boot-probe.service) alongside the deployed service. The probe runs as a supervisor inside the test VM. It stores a private boot checkpoint on the OS disk, verifies the prior audit anchor, compares mount activation and process start on the same monotonic clock and requests guest poweroff. Keep the VM identity and both disks between trials. Wait for full shutdown between steps.
+
+| Boot | Before starting the VM | Result required |
+|---|---|---|
+| first | Both virtual disks connected | Mount precedes a new observation run with zero retries |
+| again | Same two disks | New boot and run with previous audit entry verified |
+| missing | Disconnect only the scratch state device while powered off | Probe reaches boot target. No main process ever launched. No fallback content |
+| returned | Reattach the very same state disk before powering on | Fresh observer plus original audit checkpoint |
+
+Replay the exact marker lines in [the installed excerpt](../../documentation/gp1-final/INSTALLED_BOOT_EVIDENCE.txt) using `python3 -B -m tools.vmware.installed_results EXCERPT`. Keep the private OS checkpoint and individual consoles out of source control.
+
+**Operators** uses a separate offline, live VMware guest. Follow the same launcher recipe as the storage exercise with a new disk and `--operators` instead of `--persistence`. This variant runs the scoped [operator fixture](operators.py) with three core decisions, explicit RAM and per-device I/O readbacks, full-journal trials and supervised isolated leaves. It stops only the enrolled guest actor after verification. The supervisor provisions both review principals for deterministic testing. No host cgroup, credential, review path or network interface participates. Review [the operator procedure](../../actuator/OPERATOR_REVIEW.md) before interpreting results. Replay using `python3 -B -m tools.vmware.installed_results --operators EXCERPT`.
+
+The extended operator run also covers recovery of memory.high and a per-device io.weight entry and repeats the page-aligned actor volume exhaustion cases. Run `python -B -m unittest tools.vmware.test_results` to check both guest editions against the published excerpts. Each replay accepts only the exact marker sequence. The VM supervisor independently checked the resulting cgroup controls. Replaying a transcript validates its shape and never contacts a running actor.
+
 ## Three-boot recovery profile
 
 Build the offline launcher using `sh tools/vmware/build.sh UBUNTU_ISO NEW_LAUNCHER --persistence`. This profile is exclusive. Use the [disposable template](controls.vmx.template), two vCPUs, 3072 MiB and a single **new blank 512 MiB** VMware scratch disk. Keep both read-only images attached. Confirm the disk path, network isolation and private serial stream before boot. Use only the dedicated offline VM. The fixture checks the smoke unit, kernel flags, hypervisor, release, network and capacity. It scans for an entirely zeroed disk before formatting. Subsequent boots require the fixture label and checkpoint. Never attach existing data or a host device.
@@ -20,7 +39,7 @@ python3 -B -m tools.vmware.results --lifecycle /private/guest/aios-serial.log
 python3 -B -m unittest tools.vmware.test_results
 ```
 
-The current lifecycle-v3 launcher expects 56 Python and 15 Rust cases. The study replay binds closeout-v2 to those counts and preserves closeout-v1 at 55 and 14. The lifecycle-v2 replay additionally requires a killed SQLite writer, a nonempty hot journal and verified rollback. The lifecycle-v1 excerpt used tmpfs. Both profiles check guest suite counts, fault sequence and six original control readbacks. Historical study images retain their separate profiles. Do not publish raw output or state files.
+The current lifecycle-v4 launcher expects 56 Python and 17 Rust cases. The study replay binds closeout-v3 to those counts and keeps closeout-v2 at 56 and 15 and preserves closeout-v1 at 55 and 14. The lifecycle-v2 replay additionally requires a killed SQLite writer, a nonempty hot journal and verified rollback. The lifecycle-v1 excerpt used tmpfs. Both profiles check guest suite counts, fault sequence and six original control readbacks. Historical study images retain their separate profiles. Do not publish raw output or state files.
 
 ## Paced qualification and safety review
 

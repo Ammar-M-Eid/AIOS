@@ -1,5 +1,9 @@
 # Resume AIOS engineering | 28 December 2026
 
+## Installed unit and operator handoff on gp1-installed
+
+PR 18 merged on main. [Installed boot](../documentation/gp1-final/SOFTWARE_ENGINEERING_TEST_REPORT.md#installed-startup) verified four cold boots with separate OS and state disks, including the missing state device. [Operator evidence](../documentation/gp1-final/SOFTWARE_ENGINEERING_TEST_REPORT.md#operator-reconciliation) covers two isolated review profiles. The [matrix](../documentation/gp1-final/SOFTWARE_ENGINEERING_COMPLETION_MATRIX.csv) now credits the scoped restoration requirement. No change to OBSERVE_ONLY. Preserve unresolved evidence and require independent owner and reviewer decisions using [the recovery manual](../actuator/OPERATOR_REVIEW.md). Persistent activation policy, external evidence retention, conflicting-writer authority and acceptance by real reviewers remain open. Older checkpoints below describe earlier source profiles.
+
 ## Persistent recovery on gp1-persistence
 
 PR 17 merged at 3ffdd7e. See the [power-cut evidence](../documentation/gp1-final/SOFTWARE_ENGINEERING_TEST_REPORT.md#persistent-recovery), [completion matrix](../documentation/gp1-final/SOFTWARE_ENGINEERING_COMPLETION_MATRIX.csv) and [journal runbook](../documentation/gp1-final/SOFTWARE_ENGINEERING_RUNBOOK.md#reboot-and-actuator-journal-triage). The lab checked three boots and two actuator storage faults. Pending blocks reentry, including an empty record. Preserve every pending case privately. Keep OBSERVE_ONLY, independent operator reconciliation and persistent deployment approval outstanding. Historical handoffs describe their own revisions.
