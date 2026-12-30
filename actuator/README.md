@@ -30,7 +30,17 @@ Build and test with a current stable Rust toolchain and Linux linker.
     cargo test --locked --manifest-path actuator/Cargo.toml
     cargo build --release --locked --manifest-path actuator/Cargo.toml
 
-The binary accepts a single explicit lab profile at startup. The argument order is:
+### Persistent enrollment in the offline guest
+
+The [two-boot fixture](../tools/vmware/policy.py) runs `aios-actuator --reviewed-lab PID START_TICKS` under the dedicated actor account. Provision the protected ext4 directory at /run/aios-persistent before launch. The supervisor owns the directory and its single-link regular policy file, mode 0644. [The exact v1 line](src/policy.rs) ends in one LF. Unknown fields, links, additional records, other roles and wider limits fail admission.
+
+Only the reviewed CPU leaf in the smoke unit is eligible. The supervisor creates a new single-process enrollment every boot. Policy UID 61001 shares group 61003 with actor UID 61002. The policy and its watcher share an identity and a private state directory. The socket group only provides transport access. The actuator checks the connecting UID and verifies request freshness, scope, process generation and a current same-run permit. It rechecks the profile before writing and at each lease health check. Withdraw approval by removing the file, then check prior readback and the journal. Escalate an unresolved record through [operator review](OPERATOR_REVIEW.md).
+
+The supervisor controls the mount, launch command, delegated file and accounts. Provision only the reviewed command for this profile. A compromised authorized account, a privileged supervisor replacing the actor or an unrelated writer with control access exceeds this trust model. The installed observer has no enrollment launcher.
+
+### Direct experimental enrollment
+
+The explicit lab argument order is:
 
     aios-actuator --lab PRIVATE_DIR PERMIT POLICY_UID GROUP PID START_TICKS RESOURCE MIN MAX DEVICE
 

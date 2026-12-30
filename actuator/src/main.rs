@@ -1,5 +1,6 @@
 //! Single-target, short lab leases. No shell, dynamic filenames or process moves.
 mod endpoint;
+mod policy;
 mod recovery;
 use std::fs::{self, OpenOptions};
 use std::io::{self, Read, Write};
@@ -68,6 +69,7 @@ struct Target {
     max: u64,
     uid: u32,
     permit: PathBuf,
+    reviewed: bool,
     proc: PathBuf,
 }
 impl Target {
@@ -208,6 +210,9 @@ impl Target {
         check(self.value()? == before, "restore verification failed")
     }
     fn healthy(&self, run: &str) -> Result<()> {
+        if self.reviewed {
+            policy::approved()?;
+        }
         let status = fs::read_to_string(&self.permit)?;
         let mut s = status.split_whitespace();
         check(s.next() == Some(run), "wrong watchdog run")?;
@@ -429,6 +434,11 @@ fn start() -> Result<()> {
     ) {
         return recovery::command(&a);
     }
+    if a.get(1).is_some_and(|s| s == "--reviewed-lab") {
+        let args = policy::arguments(&a)?;
+        let (dir, t, uid) = enrollment(&args)?;
+        return serve(&args, dir, t, uid);
+    }
     check(
         a.len() == 12 && matches!(a[1].as_str(), "--lab" | "--lab-ram-window"),
         "usage: --lab PRIVATE_DIR PERMIT POLICY_UID GROUP PID START_TICKS RESOURCE MIN MAX DEVICE",
@@ -468,6 +478,7 @@ fn enrollment(a: &[String]) -> Result<(PathBuf, Target, u32)> {
         device_ino: None,
         uid: a[4].parse()?,
         permit: a[3].clone().into(),
+        reviewed: a[1] == "--reviewed-lab",
         proc: "/proc".into(),
     };
     t.profile()?;

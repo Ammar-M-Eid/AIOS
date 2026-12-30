@@ -1,0 +1,13 @@
+AIOS_POLICY_V1 observe_only
+AIOS_POLICY_SAVED ext4 clean_stop_requested
+AIOS_POWEROFF_REQUEST
+AIOS_POLICY_REBOOT new_boot same_profile monitor_observe_only
+AIOS_START policy cpu.weight 100
+AIOS_POLICY_CHECK enrollment
+AIOS_CONFIG_DENY absent symlink empty extra duplicate uid bounds resource version mode owner
+AIOS_PEERS outsider_blocked shared_group_denied actor_denied root_denied
+AIOS_HEALTH_DENY stale_input missing_permit no_lease
+AIOS_APPLIED policy 150
+AIOS_POLICY_LEASE verified revoked restored pending_clear
+AIOS_POLICY_PASS
+AIOS_POWEROFF_REQUEST

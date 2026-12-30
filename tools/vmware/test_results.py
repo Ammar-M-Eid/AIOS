@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import unittest
 
-from tools.vmware.installed_results import EXTENDED, INSTALLED, OPERATORS, replay
+from tools.vmware.installed_results import EXTENDED, INSTALLED, OPERATORS, POLICY, replay
 
 from tools.vmware.results import LIFECYCLE, PERSISTENCE, extract, lifecycle, persistence
 
@@ -33,6 +33,18 @@ class Evidence(unittest.TestCase):
             lines[i] = "AIOS_RESULT " + json.dumps(dict(self.rows[0], **{key: value}))
             with self.assertRaises(ValueError):
                 extract("\n".join(lines))
+
+    def test_policy_boot_and_peer_evidence(self):
+        public = (EVIDENCE / "POLICY_EVIDENCE.txt").read_text(encoding="ascii")
+        self.assertEqual(replay(public, policy=True), "policy-v1")
+        for i in range(len(POLICY)):
+            with self.assertRaises(ValueError):
+                replay("\n".join(POLICY[:i] + POLICY[i + 1:]), policy=True)
+        for bad in (POLICY[::-1], POLICY + POLICY, (*POLICY, "private row"), INSTALLED):
+            with self.assertRaises(ValueError):
+                replay("\n".join(bad), policy=True)
+        with self.assertRaises(ValueError):
+            replay(public)
 
     def test_installed_boot_and_operator_markers_are_complete(self):
         cases = (("INSTALLED_BOOT_EVIDENCE.txt", INSTALLED, "installed-v1"),

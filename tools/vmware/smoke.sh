@@ -4,6 +4,9 @@ cd /opt/aios
 if grep -qw 'aios.operators' /proc/cmdline; then
     exec python3 -u -B operators.py
 fi
+if grep -qw 'aios.policy' /proc/cmdline; then
+    exec python3 -u -B policy.py
+fi
 if grep -qw 'aios.persistence' /proc/cmdline; then
     exec python3 -u -B persistence.py
 fi

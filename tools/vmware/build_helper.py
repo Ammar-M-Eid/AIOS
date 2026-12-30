@@ -48,7 +48,7 @@ def archive(entries):
     return data
 
 
-def build(src, output, rust_tests, release, stage, study=False, reclaim=False, ram_window=False, peer_lane=False, reserve_peer=False, deadlines=False, tail=False, direct_peer=False, split_checks=False, startup=False, tiled=False, paced=None, persistence=False, operators=False):
+def build(src, output, rust_tests, release, stage, study=False, reclaim=False, ram_window=False, peer_lane=False, reserve_peer=False, deadlines=False, tail=False, direct_peer=False, split_checks=False, startup=False, tiled=False, paced=None, persistence=False, operators=False, policy=False):
     if output.exists():
         raise FileExistsError(output)
     grub = stage / "boot/grub"
@@ -111,6 +111,10 @@ menuentry "AIOS lab (no installation)" {
         config = config.replace(" aios.tiled ", f" aios.tiled aios.paced={paced} ")
     if not study:
         config = config.replace(" aios.study ", " ")
+    if policy:
+        if study or persistence or operators:
+            raise ValueError("policy requires its own offline disk")
+        config = config.replace(" aios.smoke ", " aios.smoke aios.persistence aios.policy ")
     if operators:
         if study or persistence:
             raise ValueError("operator recovery needs the separate offline profile")
@@ -138,7 +142,9 @@ menuentry "AIOS lab (no installation)" {
     payload["aios-lab/controls.py"] = (0o100644, Path("tools/vmware/controls.py").read_bytes())
     if operators:
         payload["aios-lab/operators.py"] = (0o100644, Path("tools/vmware/operators.py").read_bytes())
-    if persistence or operators:
+    if policy:
+        payload["aios-lab/policy.py"] = (0o100644, Path("tools/vmware/policy.py").read_bytes())
+    if persistence or operators or policy:
         payload["aios-lab/persistence.py"] = (0o100644, Path("tools/vmware/persistence.py").read_bytes())
     payload["aios-lab/lifecycle.py"] = (0o100644, Path("tools/vmware/lifecycle.py").read_bytes())
     payload["aios-lab/aios-monitor.service"] = (0o100644, Path("deploy/aios-monitor.service").read_bytes())
@@ -227,7 +233,8 @@ if __name__ == "__main__":
     parser.add_argument("--tiled", action="store_true", help="bounded half-MiB pieces")
     parser.add_argument("--paced", choices=("B", "R", "T"))
     parser.add_argument("--persistence", action="store_true", help="offline three-boot scratch trial")
+    parser.add_argument("--policy", action="store_true", help="offline persistent enrollment")
     parser.add_argument("--operators", action="store_true", help="offline actuator review")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as folder:
-        build(args.extracted, args.output, args.rust_tests, args.release, Path(folder), args.study, args.reclaim, args.ram_window, args.peer_lane, args.reserve_peer, args.deadlines, args.tail, args.direct_peer, args.split_checks, args.startup, args.tiled, args.paced, args.persistence, args.operators)
+        build(args.extracted, args.output, args.rust_tests, args.release, Path(folder), args.study, args.reclaim, args.ram_window, args.peer_lane, args.reserve_peer, args.deadlines, args.tail, args.direct_peer, args.split_checks, args.startup, args.tiled, args.paced, args.persistence, args.operators, args.policy)

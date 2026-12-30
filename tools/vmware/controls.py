@@ -36,7 +36,7 @@ def directory(path, uid, mode):
     return path
 
 
-def trial(resource, fault, *, incident=None, actor_dir=None, applied_hook=None, recovery=None):
+def trial(resource, fault, *, incident=None, actor_dir=None, applied_hook=None, recovery=None, enrollment=None):
     tag = resource + ("-fault" if fault else "-normal")
     if incident:
         tag = incident
@@ -96,6 +96,8 @@ def trial(resource, fault, *, incident=None, actor_dir=None, applied_hook=None, 
         os.chown(control, ACT, GID)
         actor_cmd = ("./aios-actuator", "--lab", private, permit, str(POLICY), group,
                       str(target.pid), ticks, resource, str(lo), str(hi), device)
+        if enrollment:
+            actor_cmd = enrollment.prepare(start, actor_cmd, read, original)
         actor = start(ACT, *actor_cmd)
         if incident == "reboot-denial":
             proof = pending.read_bytes()
@@ -104,6 +106,8 @@ def trial(resource, fault, *, incident=None, actor_dir=None, applied_hook=None, 
             print("AIOS_REENROLL fresh_leaf_no_write pending_preserved startup_denied")
             return
         until(sock.exists)
+        if enrollment:
+            enrollment.callers(sock, journal, pending, read, original, target.pid, ticks)
         svc = [sys.executable, "-B", "-m", "gp1_demo.service"]
         proposal = state / "proposal.json"
         collector = start(POLICY, *svc, "collect", "--home", state, "--export", "--pid",
@@ -138,6 +142,9 @@ def trial(resource, fault, *, incident=None, actor_dir=None, applied_hook=None, 
             until(lambda: "VERIFIED " in journal.read_text(), 1)
             applied_hook(actor, read, value, private)
             raise RuntimeError("power trial returned")
+        if enrollment:
+            until(lambda: "VERIFIED " in journal.read_text(), 1)
+            enrollment.revoke()
         if incident == "journal-active":
             until(lambda: "VERIFIED " in journal.read_text(), 1)
             proof = pending.read_bytes()
@@ -202,6 +209,9 @@ def trial(resource, fault, *, incident=None, actor_dir=None, applied_hook=None, 
         if full:
             require(not permit.exists(), "permit reissued")
             print("AIOS_POLICY_FULL permit_revoked prior_restored pending_clear")
+            return
+        if enrollment:
+            print("AIOS_POLICY_LEASE verified revoked restored pending_clear")
             return
         if incident:
             print("AIOS_COLLECTOR_CRASH prior_restored pending_clear")
