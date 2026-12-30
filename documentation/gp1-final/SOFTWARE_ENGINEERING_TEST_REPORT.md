@@ -2,6 +2,22 @@
 
 The scoring revision was [f28dadd](https://github.com/Ammar-M-Eid/AIOS/commit/f28dadd062db6af69454a7c9e4f5d25d8e96100c). The software branch follows the [normal PR 15 merge](https://github.com/Ammar-M-Eid/AIOS/commit/5d7812d23396f2237125b561ff95def5cdb0343f). The [Linux check after merge](https://github.com/Ammar-M-Eid/AIOS/actions/runs/52395333908) passed. Historical fixture counts belong to their own source revisions.
 
+## Installed policy and withdrawal
+
+The [installed verifier](../../tools/vmware/installed_policy.py) exercised Ubuntu 26.10 on an isolated VMware installation. The VM booted from GRUB on a 12 GiB ext4 OS disk. A separate 512 MiB ext4 state volume held observer data. It had two virtual CPUs, 3072 MiB of RAM, loopback only and no optical media. The verifier used a separate delegated systemd unit. The observer started independently under its installed account. [Provisioning and replay](../../tools/vmware/README.md#installed-policy-and-revocation)
+
+**Preparation and failed trial.** A workspace capacity failure interrupted initial image preparation. Rebuilding the ext4 image, placing the VM disks on the larger volume and using the installed fixture's known boot code resolved preparation. A preliminary installation reached CPU weight 150 but the supervisor's withdrawal rename crossed a bind mount. Linux returned EXDEV. The failed request left approval present. We retained the failed transcript privately and changed the archive destination to a sibling accessed through the same runtime mount. Only the corrected installation qualifies for replay.
+
+**Caller and file permissions.** The guest had separate locked policy, actor, observer and outsider accounts. The supervisor ran probes with no supplementary groups and a shared transport GID. Each probe attempted to open five files with write access and closed any successful descriptor without changing the value. Only the actor opened the delegated CPU weight. All four roles lacked write access to memory.high, io.weight, the parent cpu.weight and the approval file. Root remains a trusted provisioning role.
+
+The socket test independently exercised one outsider without the group, the same outsider in the group, the actor and a root client. The transport-capable callers received explicit denials with kernel peer-credential audit entries. The policy role failed both the stale request and missing permit checks. Eleven invalid startup cases left no listening socket, pending entry or CPU change. The same admission checks apply after loading a saved file.
+
+**Withdrawal.** The supervisor withdrew approval after the verified 100 to 150 CPU readback. The actor interrupted its active lease, verified restoration to 100 in under two seconds and cleared the pending file. The authorization check runs at startup, before a new write and during the lease. Restoration uses the original target and control identity. The archive cannot serve as approval.
+
+**Third cold boot.** The same installed OS and state disks returned after two clean poweroffs. All three boots had distinct boot IDs, new monitor runs and verified observer state. The archive persisted, the active file remained absent and a fresh PID and start stamp failed enrollment. The supervisor removed the previous stopped actor's socket before the retry. The new attempt left CPU weight at 100, created no socket or pending entry and preserved the private journal byte for byte. [Three-boot excerpt](INSTALLED_POLICY_EVIDENCE.txt) | [Replay checks](../../tools/vmware/test_results.py)
+
+On the installed verification branch based on PR 20, Linux passed 56 application cases, 73 offline checks and a four-sample observer smoke under an unprivileged WSL account. Windows passed 40 and 67 cases with 16 and six platform skips. The isolated architecture rebuild checked 64 requirements across 20 maps. Guest qualification used the same locked actor as the earlier CPU trial. The existing live-media counts below describe that earlier revision.
+
 ## Persistent policy and local authorization
 
 The offline VMware trial used Ubuntu 26.10 live media, two vCPUs, 3072 MiB and a separate blank 512 MiB SATA disk per guest. Only loopback was available. The OS overlay was transient. The profile, monitor stores and private actor state persisted on ext4. [Replay markers](POLICY_EVIDENCE.txt) | [Boot and caller assertions](../../tools/vmware/policy.py) | [Reproduction](../../tools/vmware/README.md#persistent-policy-and-local-callers)

@@ -1,0 +1,19 @@
+AIOS_INSTALLED_POLICY_V1 save observer_only
+AIOS_INSTALLED_SAVED root_ext4 separate_monitor_state
+AIOS_POWEROFF_REQUEST
+AIOS_INSTALLED_POLICY_V1 activate observer_only
+AIOS_START policy cpu.weight 100
+AIOS_POLICY_CHECK enrollment
+AIOS_CONFIG_DENY absent symlink empty extra duplicate uid bounds resource version mode owner
+AIOS_ROLE_ACCESS actor_cpu_only policy_monitor_outsider_blocked config_protected
+AIOS_PEERS outsider_blocked shared_group_denied actor_denied root_denied
+AIOS_HEALTH_DENY stale_input missing_permit no_lease
+AIOS_APPLIED policy 150
+AIOS_POLICY_LEASE verified revoked restored pending_clear
+AIOS_WITHDRAWN archived active_lease_interrupted
+AIOS_POWEROFF_REQUEST
+AIOS_INSTALLED_POLICY_V1 withdrawn observer_only
+AIOS_START policy cpu.weight 100
+AIOS_WITHDRAWN_DENY new_target no_socket no_write
+AIOS_INSTALLED_POLICY_PASS prior_preserved
+AIOS_POWEROFF_REQUEST

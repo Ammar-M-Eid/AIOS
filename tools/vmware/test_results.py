@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import unittest
 
-from tools.vmware.installed_results import EXTENDED, INSTALLED, OPERATORS, POLICY, replay
+from tools.vmware.installed_results import EXTENDED, INSTALLED, INSTALLED_POLICY, OPERATORS, POLICY, replay
 
 from tools.vmware.results import LIFECYCLE, PERSISTENCE, extract, lifecycle, persistence
 
@@ -33,6 +33,19 @@ class Evidence(unittest.TestCase):
             lines[i] = "AIOS_RESULT " + json.dumps(dict(self.rows[0], **{key: value}))
             with self.assertRaises(ValueError):
                 extract("\n".join(lines))
+
+    def test_installed_policy_cannot_replay_live_media_or_skip_revocation(self):
+        rows = INSTALLED_POLICY
+        public = (EVIDENCE / "INSTALLED_POLICY_EVIDENCE.txt").read_text(encoding="ascii")
+        self.assertEqual(replay(public, installed_policy=True), "installed-policy-v1")
+        for i in range(len(rows)):
+            with self.assertRaises(ValueError):
+                replay("\n".join(rows[:i] + rows[i + 1:]), installed_policy=True)
+        for bad in (rows[::-1], rows + rows, (*rows, "private row"), POLICY, INSTALLED):
+            with self.assertRaises(ValueError):
+                replay("\n".join(bad), installed_policy=True)
+        with self.assertRaises(ValueError):
+            replay(public, policy=True)
 
     def test_policy_boot_and_peer_evidence(self):
         public = (EVIDENCE / "POLICY_EVIDENCE.txt").read_text(encoding="ascii")

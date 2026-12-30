@@ -1,4 +1,4 @@
-"""Replay the installed, recovery and enrollment profiles offline."""
+"""Replay installed, recovery and enrollment evidence offline."""
 import argparse
 from pathlib import Path
 
@@ -66,7 +66,29 @@ POLICY = (
 )
 
 
-def replay(transcript, *, operators=False, policy=False):
+INSTALLED_POLICY = (
+    "AIOS_INSTALLED_POLICY_V1 save observer_only",
+    "AIOS_INSTALLED_SAVED root_ext4 separate_monitor_state",
+    POLICY[-1],
+    "AIOS_INSTALLED_POLICY_V1 activate observer_only",
+    *POLICY[4:7],
+    "AIOS_ROLE_ACCESS actor_cpu_only policy_monitor_outsider_blocked config_protected",
+    *POLICY[7:11],
+    "AIOS_WITHDRAWN archived active_lease_interrupted",
+    POLICY[-1],
+    "AIOS_INSTALLED_POLICY_V1 withdrawn observer_only",
+    POLICY[4],
+    "AIOS_WITHDRAWN_DENY new_target no_socket no_write",
+    "AIOS_INSTALLED_POLICY_PASS prior_preserved",
+    POLICY[-1],
+)
+
+
+def replay(transcript, *, operators=False, policy=False, installed_policy=False):
+    if installed_policy:
+        if operators or policy or tuple(transcript.splitlines()) != INSTALLED_POLICY:
+            raise ValueError("expected installed save, activation and withdrawn boots")
+        return "installed-policy-v1"
     if policy:
         if operators or tuple(transcript.splitlines()) != POLICY:
             raise ValueError("expected two ordered policy boots")
@@ -86,5 +108,7 @@ if __name__ == "__main__":
     profile = parser.add_mutually_exclusive_group()
     profile.add_argument("--operators", action="store_true")
     profile.add_argument("--policy", action="store_true")
+    profile.add_argument("--installed-policy", action="store_true")
     args = parser.parse_args()
-    print(replay(args.excerpt.read_text(encoding="ascii"), operators=args.operators, policy=args.policy))
+    print(replay(args.excerpt.read_text(encoding="ascii"), operators=args.operators, policy=args.policy,
+                 installed_policy=args.installed_policy))

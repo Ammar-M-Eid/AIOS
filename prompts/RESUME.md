@@ -1,5 +1,9 @@
 # Resume AIOS engineering | 28 December 2026
 
+## Installed authorization on gp1-installed-policy
+
+After PR 20, [installed tests](../documentation/gp1-final/SOFTWARE_ENGINEERING_TEST_REPORT.md#installed-policy-and-withdrawal) checked three cold boots. The supervisor moved approval within the same binding after EXDEV in preparation. Withdrawal restored the prior CPU weight and kept the next boot closed. The [matrix](../documentation/gp1-final/SOFTWARE_ENGINEERING_COMPLETION_MATRIX.csv) verifies 32 rows within scope, with 18 partial, two external and one deferred. Preserve OBSERVE_ONLY, the frozen RAM study and human review of deployment permissions. Earlier checkpoints follow.
+
 ## Persistent policy and peer checks on gp1-policy
 
 PR 19 merged on main. [Guest authorization](../documentation/gp1-final/SOFTWARE_ENGINEERING_TEST_REPORT.md#persistent-policy-and-local-authorization) covers a fixed CPU enrollment across cold boots and rejection of invalid profiles and unrelated callers. The [matrix](../documentation/gp1-final/SOFTWARE_ENGINEERING_COMPLETION_MATRIX.csv) records 31 verified and 19 partial rows, two external and one deferred. The installed service remains OBSERVE_ONLY. Keep the paced study frozen. Deployment roles, conflicting writers, independent review and external audit retention remain open. Earlier checkpoints follow.
