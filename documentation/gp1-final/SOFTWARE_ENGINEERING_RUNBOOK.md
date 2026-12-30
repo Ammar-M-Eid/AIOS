@@ -6,6 +6,8 @@ Run on Linux as an ordinary user. The observer is the default. All measured cgro
 
 For the persistent systemd profile follow the [mount guide](../../deploy/README.md). A missing dashboard together with a failed state mount means the observer is unavailable. Inspect both units, the backing device and the prior checkpoint before accepting a new run. The underlying OS directory must stay empty.
 
+For a persistent CPU trial use [the two-boot fixture](../../tools/vmware/README.md#persistent-policy-and-local-callers) and [the dedicated actor roles](../../actuator/README.md#persistent-enrollment-in-the-offline-guest). Check the volume, profile bytes, protection, socket group and role ownership before provisioning the actor. Re-enroll the new process with fresh start ticks. Keep the reviewed command fixed. On refusal leave the monitor observing, inspect the private denial record and recheck the watchdog run. A missing or unsafe file requires supervisor review. A pending journal also requires operator review.
+
 For the delegated laboratory profile use the [offline two-person procedure](../../actuator/OPERATOR_REVIEW.md) and the [recovery ledger](FAILURE_AND_RECOVERY_MATRIX.csv). The operator may propose a guarded same-boot restore, a no-write confirmation or permanent quarantine. A missing record, uncertainty, device replacement or a new boot does not authorize a control replay. Preserve all incident state and keep admission closed on any failed or ambiguous step.
 
 ## Prerequisites and launch

@@ -1,5 +1,9 @@
 # Status
 
+## Persistent policy and peer checks on gp1-policy
+
+PR 19 merged on main. [Guest authorization](../documentation/gp1-final/SOFTWARE_ENGINEERING_TEST_REPORT.md#persistent-policy-and-local-authorization) covers a fixed CPU enrollment across cold boots and rejection of invalid profiles and unrelated callers. The [matrix](../documentation/gp1-final/SOFTWARE_ENGINEERING_COMPLETION_MATRIX.csv) records 31 verified and 19 partial rows, two external and one deferred. The installed service remains OBSERVE_ONLY. Keep the paced study frozen. Deployment roles, conflicting writers, independent review and external audit retention remain open. Earlier checkpoints follow.
+
 ## Installed unit and operator handoff on gp1-installed
 
 PR 18 merged on main. [Installed boot](../documentation/gp1-final/SOFTWARE_ENGINEERING_TEST_REPORT.md#installed-startup) verified four cold boots with separate OS and state disks, including the missing state device. [Operator evidence](../documentation/gp1-final/SOFTWARE_ENGINEERING_TEST_REPORT.md#operator-reconciliation) covers two isolated review profiles. The [matrix](../documentation/gp1-final/SOFTWARE_ENGINEERING_COMPLETION_MATRIX.csv) now credits the scoped restoration requirement. No change to OBSERVE_ONLY. Preserve unresolved evidence and require independent owner and reviewer decisions using [the recovery manual](../actuator/OPERATOR_REVIEW.md). Persistent activation policy, external evidence retention, conflicting-writer authority and acceptance by real reviewers remain open. Older checkpoints below describe earlier source profiles.

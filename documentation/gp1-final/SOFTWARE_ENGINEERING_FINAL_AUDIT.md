@@ -4,6 +4,10 @@
 
 [Completion matrix](SOFTWARE_ENGINEERING_COMPLETION_MATRIX.csv) | [Test results](SOFTWARE_ENGINEERING_TEST_REPORT.md) | [Runbook](SOFTWARE_ENGINEERING_RUNBOOK.md) | [RAM study](RAM_STARTUP_FINAL_RESULTS.md) | [Costs](SOFTWARE_ENGINEERING_PERFORMANCE_REPORT.md)
 
+## Scoped startup and caller verification
+
+[Two-boot policy tests](SOFTWARE_ENGINEERING_TEST_REPORT.md#persistent-policy-and-local-authorization) cover local socket transport (1.6.1), peer credentials (1.6.2) and restart admission (2.2.3). The offline supervisor re-enrolls one CPU target using a protected file and a fresh process generation. The installed monitor stays in OBSERVE_ONLY. Multi-user dashboard access, host account provisioning and general deployment approval remain open.
+
 ## Installed supervision and reviewed recovery
 
 [Persistent Ubuntu startup](SOFTWARE_ENGINEERING_TEST_REPORT.md#installed-startup) exposed the state-device dependency to systemd. Across four installed boots, three had active storage and a verified OBSERVE_ONLY run. The missing-volume boot had no service launch or fallback data. [Operator recovery](SOFTWARE_ENGINEERING_TEST_REPORT.md#operator-reconciliation) verifies controlled restoration on CPU, RAM and per-device I/O leaves. Use [the two-review procedure](../../actuator/OPERATOR_REVIEW.md) before closing an incident. Reboot never transfers authority across targets.
@@ -20,7 +24,7 @@ Requirement 1.9.1 passed in the offline Ubuntu live profile. The unprivileged sy
 
 ## What the requirement review established
 
-The [catalog](../requirements/AIOS_Requirement_Catalog.csv) and behavior table supply 52 requirement IDs. The matrix adds one cooperative deadlock extension. The 53-row engineering ledger records 28 verified items within the stated bounds, 22 partially implemented, 0 awaiting validation, 2 external and 1 deferred. No identified issue silently changes the operating mode. Review the final column before citing a count. These are engineering dispositions. Formal acceptance belongs to the team.
+The [catalog](../requirements/AIOS_Requirement_Catalog.csv) and behavior table supply 52 requirement IDs. The matrix adds one cooperative deadlock extension. The 53-row engineering ledger records 31 verified items within the stated bounds, 19 partially implemented, 0 awaiting validation, 2 external and 1 deferred. No identified issue silently changes the operating mode. Review the final column before citing a count. These are engineering dispositions. Formal acceptance belongs to the team.
 
 The trace identifies a test at component or scenario level. WSL tests exercise Linux interfaces as an unprivileged account. A file fixture verifies state transitions without modifying host controls. The separate serial evidence verifies six named controls per guest. The guest checks qualify the private CPU, RAM and disk controls listed in each result. A widespread multi-user service still requires deployment review. Architecture sources explain intent. Tests and observed guest readbacks supply the execution evidence.
 

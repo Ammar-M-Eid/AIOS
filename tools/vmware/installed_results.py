@@ -1,4 +1,4 @@
-"""Check the allowlisted four-boot and supervised actor transcripts offline."""
+"""Replay the installed, recovery and enrollment profiles offline."""
 import argparse
 from pathlib import Path
 
@@ -49,7 +49,28 @@ EXTENDED = (
 )
 
 
-def replay(transcript, *, operators=False):
+POLICY = (
+    "AIOS_POLICY_V1 observe_only",
+    "AIOS_POLICY_SAVED ext4 clean_stop_requested",
+    "AIOS_POWEROFF_REQUEST",
+    "AIOS_POLICY_REBOOT new_boot same_profile monitor_observe_only",
+    "AIOS_START policy cpu.weight 100",
+    "AIOS_POLICY_CHECK enrollment",
+    "AIOS_CONFIG_DENY absent symlink empty extra duplicate uid bounds resource version mode owner",
+    "AIOS_PEERS outsider_blocked shared_group_denied actor_denied root_denied",
+    "AIOS_HEALTH_DENY stale_input missing_permit no_lease",
+    "AIOS_APPLIED policy 150",
+    "AIOS_POLICY_LEASE verified revoked restored pending_clear",
+    "AIOS_POLICY_PASS",
+    "AIOS_POWEROFF_REQUEST",
+)
+
+
+def replay(transcript, *, operators=False, policy=False):
+    if policy:
+        if operators or tuple(transcript.splitlines()) != POLICY:
+            raise ValueError("expected two ordered policy boots")
+        return "policy-v1"
     extended = operators and transcript.startswith(EXTENDED[0])
     expected = EXTENDED if extended else OPERATORS if operators else INSTALLED
     if tuple(transcript.splitlines()) != expected:
@@ -62,6 +83,8 @@ def replay(transcript, *, operators=False):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("excerpt", type=Path)
-    parser.add_argument("--operators", action="store_true")
+    profile = parser.add_mutually_exclusive_group()
+    profile.add_argument("--operators", action="store_true")
+    profile.add_argument("--policy", action="store_true")
     args = parser.parse_args()
-    print(replay(args.excerpt.read_text(encoding="ascii"), operators=args.operators))
+    print(replay(args.excerpt.read_text(encoding="ascii"), operators=args.operators, policy=args.policy))

@@ -1,5 +1,13 @@
 # Reproduce the Ubuntu 26.10 control trials
 
+## Persistent policy and local callers
+
+Use a fresh copy of [the offline template](controls.vmx.template) with networking absent, a blank 512 MiB SATA scratch disk as the only disk and the matching live Ubuntu 26.10 ISO. Build a separate launcher with the current musl actuator and detector using the ordinary build_helper.py arguments plus `--policy`. The policy profile uses the [persistence guards](persistence.py). The fixture checks the disk size, blank contents on first use, label and checkpoint on return. Restrict this procedure to newly created disposable guests.
+
+1. Boot once. Save the private serial file after guest poweroff. The monitor must report observation mode and the supervisor persists a reviewed file on the scratch disk.
+2. Boot the same VM again with a fresh serial file, both optical drives connected and the same disk. Check for a new boot and run, the configuration and caller denials, bounded CPU readback, revocation and verified restoration. The supervisor simulates separate accounts using numeric credentials with empty supplementary groups.
+3. Extract only the exact ordered [policy markers](installed_results.py) from both logs. Run `python -B -m tools.vmware.installed_results --policy documentation/gp1-final/POLICY_EVIDENCE.txt` on the public excerpt. Replays check transcript integrity and order. Guest assertions check permissions, the private journal, live control and boot identity.
+
 ## Installed disk and offline operator profiles
 
 **Installed-v1** uses [the probe](installed.py) inside a dedicated headless Ubuntu 26.10 installation in VMware. Use an isolated two-core, 3072 MiB fixture with a private serial file per boot and networking disabled. Provision Ubuntu to a fresh 12 GiB SATA disk with a native bootloader, kernel, initramfs and ext4 root. The executed profile used the Ubuntu desktop minimal root, the distribution's disk GRUB build, kernel and initramfs. No launcher, optical device, root overlay, VMware guest command interface or human login is needed during the test.

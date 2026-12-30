@@ -2,6 +2,7 @@
 
 | Base or change | Effect | Evidence |
 |---|---|---|
+| gp1-policy after PR 19 | Pin a persistent CPU profile, reject unsafe enrollment and recheck approval during a lease. Exercise unrelated Unix callers and verify rollback. | [Policy and authorization](SOFTWARE_ENGINEERING_TEST_REPORT.md#persistent-policy-and-local-authorization) |
 | gp1-installed after PR 18 | Require the state mount. Exercise four persistent OS boots with one unavailable device. Add explicit two-UID incident review, guarded restoration, prior confirmation and permanent enrollment retirement. | [Boot](SOFTWARE_ENGINEERING_TEST_REPORT.md#installed-startup) and [reconciliation](SOFTWARE_ENGINEERING_TEST_REPORT.md#operator-reconciliation) |
 | gp1-persistence after PR 17 | Persist state on one blank guest disk across three boots. Rehearse a hard cut with hot SQLite state and an unresolved CPU lease. Require ordered replay evidence and exercise a full actor journal before and after admission. | [Three-boot report](SOFTWARE_ENGINEERING_TEST_REPORT.md#persistent-recovery) |
 | gp1-lifecycle after PR 16 | Bind each lab permit renewal to the collector lock and run ID. Recognize full stores with exit 75. Limit repeat starts. Exercise real lifecycle failures in fresh live guests. | [Trial details](SOFTWARE_ENGINEERING_TEST_REPORT.md#lifecycle) |

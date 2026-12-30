@@ -2,6 +2,24 @@
 
 The scoring revision was [f28dadd](https://github.com/Ammar-M-Eid/AIOS/commit/f28dadd062db6af69454a7c9e4f5d25d8e96100c). The software branch follows the [normal PR 15 merge](https://github.com/Ammar-M-Eid/AIOS/commit/5d7812d23396f2237125b561ff95def5cdb0343f). The [Linux check after merge](https://github.com/Ammar-M-Eid/AIOS/actions/runs/52395333908) passed. Historical fixture counts belong to their own source revisions.
 
+## Persistent policy and local authorization
+
+The offline VMware trial used Ubuntu 26.10 live media, two vCPUs, 3072 MiB and a separate blank 512 MiB SATA disk per guest. Only loopback was available. The OS overlay was transient. The profile, monitor stores and private actor state persisted on ext4. [Replay markers](POLICY_EVIDENCE.txt) | [Boot and caller assertions](../../tools/vmware/policy.py) | [Reproduction](../../tools/vmware/README.md#persistent-policy-and-local-callers)
+
+Both guest pairs passed and produced identical 13-line public evidence. The first guest used a revised launcher on return to exercise withdrawal during an active lease. The actor binary and saved file format were identical. The second used that revised launcher on both boots. Each had a separate disk and a fresh boot ID on return. The public file contains one copy of the shared sequence.
+
+| Boundary | Observed in the reviewed CPU profile |
+|---|---|
+| Restart | The first boot observed without a profile, saved the reviewed file and unmounted the volume. The next cold boot checked a changed boot identifier, a new observer run, intact storage and no monitor permit. Enrollment used a new sleep target and start ticks. |
+| Invalid configuration | Eleven starts failed before socket creation. Cases covered absence, symlink, empty file, extra fields, duplicate record, wrong UID, wider bounds, different resource, unknown version, writable mode and changed owner. CPU weight stayed at 100 and no pending lease appeared. |
+| Caller | A process without the socket group got EACCES. With transport access, an unrelated account, the actor UID and a guest root client each received DENIED. The harness checked a separate peer-credential denial in the private journal for each UID. The filesystem denial occurs before the actor sees a connection. |
+| Required health | The enrolled policy UID sent a stale request and then a fresh request before watchdog startup. The journal recorded both denials without starting a lease. |
+| Authorized request and withdrawal | The actual collector and watcher established a fresh run. A Unix socket request raised cpu.weight from 100 to 150. The supervisor changed the policy mode to 0666 after verified readback. The actor interrupted the lease, restored 100 in under two seconds, logged an interrupted restoration and cleared pending state. |
+
+The [fixed profile](../../actuator/src/policy.rs) pins one delegated CPU leaf, roles and limits. A privileged guest fixture provides the file and simulates operating roles. Review here means acceptance of that exact fixture by the loader. The installed observer has no automatic actuator entry point. Anyone sharing the policy UID shares its authority. Real role provisioning, authenticated dashboard access, review by the deployment owner and other resources require separate qualification. Requirements 1.6.1, 1.6.2 and 2.2.3 use this lab scope.
+
+WSL Ubuntu passed all 56 application and 72 offline checks as an unprivileged account, plus the four-frame observer smoke. Linux passed four detector and 18 actor tests. Windows passed 40 application and 66 offline checks with 16 and six platform skips. [The replay regression](../../tools/vmware/test_results.py) rejects missing, reordered, duplicated or extra lines. Earlier counts belong to their respective revisions.
+
 ## Installed startup
 
 **All four installed boot cases passed.** The monitor started after the state filesystem on three boots. On the boot with the second virtual disk physically disconnected, Ubuntu continued to the independent verifier, without launching the monitor or creating fallback files. [Four-boot excerpt](INSTALLED_BOOT_EVIDENCE.txt) | [Boot assertions](../../tools/vmware/installed.py) | [Installation](../../deploy/README.md)

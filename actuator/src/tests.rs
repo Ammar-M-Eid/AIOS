@@ -30,6 +30,7 @@ impl Fixture {
         let permit = dir.join("permit");
         fs::write(&permit, format!("{} {}", RUN, monotonic().unwrap())).unwrap();
         let t = Target {
+            reviewed: false,
             ino: group.metadata().unwrap().ino(),
             group,
             pid: 77,
