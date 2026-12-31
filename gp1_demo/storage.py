@@ -205,8 +205,10 @@ def events(home):
         return audit_ipc.request("recent")
     with closing(connect(home, "audit", True)) as db:
         return [
-            json.loads(r[0])
-            for r in db.execute("SELECT payload FROM events ORDER BY id DESC LIMIT 30")
+            dict(json.loads(payload), audit_seq=seq, audit_hash=digest)
+            for seq, payload, digest in db.execute(
+                "SELECT id,payload,hash FROM events ORDER BY id DESC LIMIT 30"
+            )
         ]
 
 

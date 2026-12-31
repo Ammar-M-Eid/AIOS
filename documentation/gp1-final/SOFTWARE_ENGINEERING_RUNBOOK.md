@@ -2,6 +2,12 @@
 
 Run on Linux as an ordinary user. The observer is the default. All measured cgroup changes require an authorized, isolated and disposable target.
 
+## Trace an incident and review a denied checkpoint
+
+Use the incident ID in /api/status to select matching details.incident_id records from /api/audit. Sort by audit_seq and compare the run, producer UID, reason and source_ns with the saved monotonic sample. Detection, denial and fallback share the first sample. Recovered points at new evidence. The view contains the latest 30 entries. For older events, use an offline verified copy of the full journal. A new run or missing cycle evidence cannot close a prior cycle. Preserve incomplete traces after a crash.
+
+If the installed writer has no socket, inspect its service result, journal and witness availability. Reconnect the same host stream and check the exact head before restarting. On a latched conflict, isolate the guest, preserve both histories and obtain a reviewed matching backup. See [witness setup and recovery](../../deploy/README.md#external-checkpoints-for-the-installed-observer) and [observed results](SOFTWARE_ENGINEERING_TEST_REPORT.md#installed-incident-and-checkpoint).
+
 ## Installed boot and pending lease response
 
 For the persistent systemd profile follow the [mount guide](../../deploy/README.md). A missing dashboard together with a failed state mount means the observer is unavailable. Inspect both units, the backing device and the prior checkpoint before accepting a new run. The underlying OS directory must stay empty.

@@ -1,0 +1,16 @@
+AIOS_INC_V1 trace
+AIOS_INC_TRACE watchdog_missing detected denied fallback recovered same_id samples status audit hashes
+AIOS_INC_OFF trace
+AIOS_INC_V1 offline
+AIOS_INC_OUTAGE no_receipt no_listener unchanged no_local_fallback
+AIOS_INC_OFF offline
+AIOS_INC_V1 resume
+AIOS_INC_LIVE new_run prior_hash verified no_permit resume
+AIOS_INC_ROLLBACK valid_prefix rejected latched no_listener
+AIOS_INC_OFF resume
+AIOS_INC_V1 review
+AIOS_INC_RECHECK cold_boot latch_removed external_rejection
+AIOS_INC_REVIEW evidence_saved exact_host_head restored
+AIOS_INC_LIVE new_run prior_hash verified no_permit review
+AIOS_INC_OFF review
+AIOS_INC_HOST paused restarted two_conflicts contiguous_0_to_26 distinct_heads integrity_ok

@@ -1,5 +1,9 @@
 # Status
 
+## Installed incident and checkpoint on gp1-incident-anchor
+
+Based on PR 24. [Four installed VMware boots](../documentation/gp1-final/SOFTWARE_ENGINEERING_TEST_REPORT.md#installed-incident-and-checkpoint) join watchdog loss and recovery to the sample and signed audit head. The independent host rejected an internally valid prefix twice and admitted the reviewed backup. [Completion matrix](../documentation/gp1-final/SOFTWARE_ENGINEERING_COMPLETION_MATRIX.csv) retains 33 verified, 17 partial, two external and one GP2 requirement. Close the remaining authenticated denial and privileged restoration coverage in 1.7.1 and qualify separate host custody. Keep OBSERVE_ONLY and the frozen study. Use [the witness runbook](../deploy/README.md#external-checkpoints-for-the-installed-observer) before attempting recovery. Earlier sections describe historical profiles.
+
 ## Installed audit writer on gp1-audit-role
 
 After PR 23, [three installed boots](../documentation/gp1-final/SOFTWARE_ENGINEERING_TEST_REPORT.md#installed-audit-writer) verified a dedicated local writer, role and peer denials, unavailability during a stall, fresh-run recovery, hash continuity, persistent lockout and supervised restore. [Matrix](../documentation/gp1-final/SOFTWARE_ENGINEERING_COMPLETION_MATRIX.csv) row 2.1.2 is verified for the installed OBSERVE_ONLY profile. The ledger now shows 33 verified, 17 partial, two external and one deferred. Follow [migration instructions](../deploy/README.md) before upgrading. Keep the paced comparison frozen. Independent anchors, rate and retention limits, full incident correlation and deployment review remain open. Earlier checkpoints follow.

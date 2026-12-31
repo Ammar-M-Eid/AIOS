@@ -160,6 +160,10 @@ class SafetyRegression(unittest.TestCase):
             sock.assert_not_called()
         self.assertEqual(decision["outcome"], "DENY")
         self.assertEqual(storage.events(self.home)[0]["details"]["outcome"], "DENY")
+        result, request = storage.events(self.home)[:2]
+        self.assertEqual(result["details"]["incident_id"], decision["incident_id"])
+        self.assertEqual(request["details"]["incident_id"], decision["incident_id"])
+        self.assertEqual(result["details"]["request"], request["details"]["request"])
 
     def test_invalid_retention_bounds(self):
         for value in (0, -1, True):

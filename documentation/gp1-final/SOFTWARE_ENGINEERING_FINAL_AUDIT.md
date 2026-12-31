@@ -1,14 +1,20 @@
 # GP1 software engineering audit
 
+## Incident evidence and independent history
+
+The [four-boot trial](SOFTWARE_ENGINEERING_TEST_REPORT.md#installed-incident-and-checkpoint) extends 1.7.2 and 2.1.3 to a consistent old guest database and a removed denial latch. The host held a separate key and journal throughout. Detection, denial, fallback and observed recovery now share one trace across samples and audit receipts. Requirement 1.7.1 remains partial for authenticated failure and privileged restoration across the other profiles. The observer records a denied admission gate. Its recovery record describes renewed observer health. A laboratory action requires its separate verification and restoration evidence.
+
 **GP1 is ready for a supervised observer demonstration and a scoped lab defense.** The paced worker met the frozen RAM gate on the registered guest. There are twelve remaining missed deadlines, concentrated in three opening blocks. Ordinary operation stays OBSERVE_ONLY. General actuation, automated crash repair, learned control and unsupervised multi-user deployment have no release approval.
 
 [Completion matrix](SOFTWARE_ENGINEERING_COMPLETION_MATRIX.csv) | [Test results](SOFTWARE_ENGINEERING_TEST_REPORT.md) | [Runbook](SOFTWARE_ENGINEERING_RUNBOOK.md) | [RAM study](RAM_STARTUP_FINAL_RESULTS.md) | [Costs](SOFTWARE_ENGINEERING_PERFORMANCE_REPORT.md)
+
+On the incident branch the Linux application suite ran 66 tests plus five signed transport tests with the real host implementation. The replay and review suite ran 77 checks on Windows with six platform skips. The installed Ubuntu evidence uses a separate four-boot fixture and [strict ordered replay](INCIDENT_CHECKPOINT_EVIDENCE.txt). Earlier counts apply to their named revisions.
 
 ## Installed audit authority
 
 [Three installed boots](SOFTWARE_ENGINEERING_TEST_REPORT.md#installed-audit-writer) demonstrate the four deployed process boundaries for 2.1.2. The collector can submit bounded observation messages and request summaries. Only the writer opens the journal for append. The watchdog reads the chain independently, and the dashboard consumes a protected public view. Observe-only mode disables inference transport, active policy and the lab actor. Wider deployment approval remains a separate decision.
 
-[The cold recovery markers](AUDIT_ROLE_EVIDENCE.txt) cover 1.7.2, 2.1.3 and 2.2.3. Requirement 1.7.1 remains partial. A transport UID is not a complete end-to-end action receipt. No locally held hash proves the authenticity of an entire replacement history.
+[The cold recovery markers](AUDIT_ROLE_EVIDENCE.txt) cover 1.7.2, 2.1.3 and 2.2.3. Requirement 1.7.1 remains partial. Transport credentials identify the local submitter. The historical local-only profile relies on protected local history.
 
 ## Installed dashboard identity
 

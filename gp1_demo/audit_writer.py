@@ -10,7 +10,7 @@ import sqlite3
 import stat
 from contextlib import closing
 
-from . import storage
+from . import checkpoint, storage
 from .audit_ipc import ENDPOINT, LEDGER, LIMIT, peer
 
 FIELDS = {
@@ -18,6 +18,7 @@ FIELDS = {
     "stop": {"run"},
     "state": {"run", "input", "diagnostic", "mode"},
     "watchdog": {"state"},
+    "incident": {"run", "incident_id", "stage", "reason", "mode", "source_ns"},
 }
 REJECT = b'{"error":"denied"}'
 
@@ -42,6 +43,10 @@ def decode(packet):
         raise ValueError("invalid run")
     if "mode" in details and details["mode"] != "OBSERVE_ONLY":
         raise ValueError("wrong profile")
+    if msg["event"] == "incident":
+        from .incident import validate_record
+
+        validate_record(details)
     return msg
 
 
@@ -53,7 +58,7 @@ def validate(home):
         raise storage.AuditLockout("chain rejected")
 
 
-def handle(home, sock, allowed):
+def handle(home, sock, allowed, witness=None):
     sender = peer(sock)
     # Drain one bounded packet before replying: closing with unread data can
     # turn a credential denial into ECONNRESET on Linux. Decode only after UID.
@@ -67,13 +72,28 @@ def handle(home, sock, allowed):
     op = message["op"]
     if (home / "audit.lockout").exists():
         raise storage.AuditLockout("review required")
-    if op == "append":
+    # Check both the whole prefix and the off-machine receipt before every
+    # admission. Do not send a divergent local suffix to the witness on reopen.
+    if witness is not None:
         validate(home)
+        checkpoint.attest(home, witness)
+    if op == "append":
+        if witness is None:
+            validate(home)
+        if message["event"] == "incident":
+            from .incident import check_transition
+
+            check_transition(home, message["details"])
+        before = checkpoint.head(home)
         result = storage.audit(
             home, message["event"], producer_uid=sender, **message["details"]
         )
+        if witness is not None:
+            if result != before[0] + 1 or checkpoint.attest(home, witness, before[1]) != result:
+                raise storage.AuditLockout("unconfirmed append")
     elif op == "recent":
-        validate(home)
+        if witness is None:
+            validate(home)
         result = storage.events(home)
     else:
         with closing(storage.connect(home, "audit", readonly=True)) as db:
@@ -84,7 +104,7 @@ def handle(home, sock, allowed):
     return storage.encode({"ok": result}).encode()
 
 
-def serve(home, path, allowed):
+def serve(home, path, allowed, witness=None):
     with (home / "writer.lock").open("a") as guard, socket.socket(
             socket.AF_UNIX, socket.SOCK_SEQPACKET) as listener:
         fcntl.flock(guard, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -109,6 +129,8 @@ def serve(home, path, allowed):
                 storage.lock_audit(home)
                 raise storage.AuditLockout("unverifiable history") from exc
             raise
+        if witness is not None:
+            checkpoint.attest(home, witness)
         listener.bind(str(path))
         path.chmod(0o660)
         listener.listen(16)
@@ -117,7 +139,7 @@ def serve(home, path, allowed):
             with client:
                 client.settimeout(0.75)
                 try:
-                    response = handle(home, client, allowed)
+                    response = handle(home, client, allowed, witness)
                 except (ValueError, TypeError, KeyError, RecursionError, PermissionError):
                     logging.warning("invalid submission rejected")
                     response = REJECT
@@ -134,11 +156,15 @@ def main():
     if uid != pwd.getpwnam("aios-audit").pw_uid or 0 in (allowed, uid) or uid == allowed:
         raise SystemExit("invalid audit roles")
     try:
-        serve(LEDGER, ENDPOINT, allowed)
+        profile = os.environ.get("AIOS_WITNESS")
+        if profile is not None and profile != "required":
+            raise ValueError("invalid witness profile")
+        witness = checkpoint.Witness.installed() if profile or checkpoint.KEY.exists() else None
+        serve(LEDGER, ENDPOINT, allowed, witness)
     except storage.AuditLockout:
         logging.error("audit unavailable pending review")
         raise SystemExit(78) from None
-    except (sqlite3.DatabaseError, RuntimeError) as exc:
+    except (sqlite3.DatabaseError, RuntimeError, OSError, ValueError) as exc:
         logging.error("audit write failed: %s", type(exc).__name__)
         raise SystemExit(1) from None
 

@@ -142,8 +142,33 @@ AUDIT = (
 )
 
 
+INCIDENT = (
+    "AIOS_INC_V1 trace",
+    "AIOS_INC_TRACE watchdog_missing detected denied fallback recovered same_id samples status audit hashes",
+    "AIOS_INC_OFF trace",
+    "AIOS_INC_V1 offline",
+    "AIOS_INC_OUTAGE no_receipt no_listener unchanged no_local_fallback",
+    "AIOS_INC_OFF offline",
+    "AIOS_INC_V1 resume",
+    "AIOS_INC_LIVE new_run prior_hash verified no_permit resume",
+    "AIOS_INC_ROLLBACK valid_prefix rejected latched no_listener",
+    "AIOS_INC_OFF resume",
+    "AIOS_INC_V1 review",
+    "AIOS_INC_RECHECK cold_boot latch_removed external_rejection",
+    "AIOS_INC_REVIEW evidence_saved exact_host_head restored",
+    "AIOS_INC_LIVE new_run prior_hash verified no_permit review",
+    "AIOS_INC_OFF review",
+    "AIOS_INC_HOST paused restarted two_conflicts contiguous_0_to_26 distinct_heads integrity_ok",
+)
+
+
 def replay(transcript, *, operators=False, policy=False, installed_policy=False, watch=False,
-           dashboard=False, audit=False):
+           dashboard=False, audit=False, incident=False):
+    if incident:
+        if (operators or policy or installed_policy or watch or dashboard or audit
+                or tuple(transcript.splitlines()) != INCIDENT):
+            raise ValueError("expected four installed boots and independent host evidence")
+        return "incident-v1"
     if audit:
         if (operators or policy or installed_policy or watch or dashboard
                 or tuple(transcript.splitlines()) != AUDIT):
@@ -184,6 +209,8 @@ if __name__ == "__main__":
     profile.add_argument("--watch", action="store_true")
     profile.add_argument("--dashboard", action="store_true")
     profile.add_argument("--audit", action="store_true")
+    profile.add_argument("--incident", action="store_true")
     args = parser.parse_args()
     print(replay(args.excerpt.read_text(encoding="ascii"), operators=args.operators, policy=args.policy,
-                 installed_policy=args.installed_policy, watch=args.watch, dashboard=args.dashboard, audit=args.audit))
+                 installed_policy=args.installed_policy, watch=args.watch, dashboard=args.dashboard, audit=args.audit,
+                 incident=args.incident))
