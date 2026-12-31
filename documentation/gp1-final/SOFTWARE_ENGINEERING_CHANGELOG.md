@@ -2,6 +2,7 @@
 
 | Base or change | Effect | Evidence |
 |---|---|---|
+| gp1-audit-role after PR 23 | Remove installed collector access to the journal, block unauthorized submissions and exercise verified reopening on a fresh installed guest. | [Audit evidence](SOFTWARE_ENGINEERING_TEST_REPORT.md#installed-audit-writer) |
 | gp1-dashboard-role after PR 22 | Separate the installed HTTP identity. Use one bounded projection and enforce the earliest health deadline on all API reads. | [Dashboard tests](SOFTWARE_ENGINEERING_TEST_REPORT.md#installed-dashboard-isolation) |
 | gp1-watch-roles after PR 21 | Separate installed credentials, isolate the health report and exercise independent recovery across two installed boots. | [Watchdog evidence](SOFTWARE_ENGINEERING_TEST_REPORT.md#installed-watchdog-separation) |
 | gp1-installed-policy after PR 20 | Check CPU delegation under four accounts in installed Ubuntu. Use one mount for approval withdrawal and preserve the prior journal. | [Installed policy](SOFTWARE_ENGINEERING_TEST_REPORT.md#installed-policy-and-withdrawal) |

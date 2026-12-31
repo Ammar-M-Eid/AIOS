@@ -1,0 +1,23 @@
+AIOS_AUDIT_V1 initial
+AIOS_AUDIT_ROLES four_uids no_caps no_new_privileges observer_only
+AIOS_AUDIT_DAC one_writer monitor_ui_private watcher_read_only writer_no_samples cgroup_denied
+AIOS_AUDIT_IPC wrong_peer_shared_group malformed duplicate oversized reset_denied head_unchanged
+AIOS_AUDIT_STALL unavailable no_local_copy no_optimistic_success
+AIOS_AUDIT_RECOVER new_writer fresh_run prior_hash
+AIOS_AUDIT_OK verified attributed no_permit
+AIOS_AUDIT_OFF initial
+AIOS_AUDIT_V1 verify
+AIOS_AUDIT_ROLES four_uids no_caps no_new_privileges observer_only
+AIOS_AUDIT_DAC one_writer monitor_ui_private watcher_read_only writer_no_samples cgroup_denied
+AIOS_AUDIT_BOOT fresh_run prior_anchor
+AIOS_AUDIT_OK verified attributed no_permit
+AIOS_AUDIT_TAMPER modified_event latched no_listener
+AIOS_AUDIT_OFF verify
+AIOS_AUDIT_V1 locked
+AIOS_AUDIT_LOCK new_boot still_blocked
+AIOS_AUDIT_REVIEW backup_checked evidence_saved manual_reopen
+AIOS_AUDIT_ROLES four_uids no_caps no_new_privileges observer_only
+AIOS_AUDIT_DAC one_writer monitor_ui_private watcher_read_only writer_no_samples cgroup_denied
+AIOS_AUDIT_BOOT fresh_run prior_anchor
+AIOS_AUDIT_OK verified attributed no_permit
+AIOS_AUDIT_OFF locked

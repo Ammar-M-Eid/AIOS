@@ -2,6 +2,7 @@
 
 import json
 import sqlite3
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -77,6 +78,60 @@ class SafetyRegression(unittest.TestCase):
         self.assertEqual(result["state"], "stale")
         self.assertEqual(storage.events(self.home)[0]["details"]["state"], "stale")
         self.assertEqual(self.permit.read_text(), "previous permit")
+
+    def test_installed_admission_never_falls_back_to_private_store(self):
+        old = self.home / "audit.sqlite3"
+        original = old.read_bytes()
+        with patch.object(storage, "EXTERNAL_HOME", self.home), patch(
+            "gp1_demo.audit_ipc.request", side_effect=storage.AuditLockout("no acknowledgement")
+        ) as send:
+            with self.assertRaises(storage.AuditLockout):
+                storage.audit(self.home, "stop", run="a" * 32)
+            send.assert_called_once_with("append", event="stop", details={"run": "a" * 32})
+            with self.assertRaises(storage.AuditLockout):
+                storage.init(self.home)
+        self.assertEqual(old.read_bytes(), original)
+
+    @unittest.skipUnless(sys.platform == "linux", "Linux peer credentials")
+    def test_installed_writer_denial_and_single_commit(self):
+        import os
+        import socket
+        from gp1_demo import audit_writer as writer
+
+        run = "a" * 32
+        frame = storage.encode(dict(op="append", event="start",
+                                    details=dict(run=run, mode="OBSERVE_ONLY"))).encode()
+
+        def receive(packet, uid=os.getuid()):
+            left, right = socket.socketpair(socket.AF_UNIX, socket.SOCK_SEQPACKET)
+            with left, right:
+                left.sendall(packet)
+                return writer.handle(self.home, right, uid)
+
+        with self.assertRaises(PermissionError):
+            receive(frame, os.getuid() + 1)
+        for bad in [b'{"op":"reset"}', b'{"op":"recent","op":"check"}', b"x"*32769,
+                    frame.replace(b"OBSERVE_ONLY", b"LAB"), frame.replace(b"start", b"control")]:
+            with self.assertRaises(ValueError):
+                receive(bad)
+        self.assertEqual(storage.events(self.home), [])
+        self.assertEqual(json.loads(receive(frame)), {"ok": 1})
+        self.assertEqual(storage.events(self.home)[0]["details"]["producer_uid"], os.getuid())
+        self.assertTrue(storage.verify(self.home))
+
+    @unittest.skipUnless(sys.platform == "linux", "installed audit writer")
+    def test_writer_latches_bad_prefix_even_when_tail_matches(self):
+        from gp1_demo import audit_writer as writer
+
+        storage.audit(self.home, "start")
+        storage.audit(self.home, "stop")
+        with sqlite3.connect(self.home / "audit.sqlite3") as db:
+            db.execute("UPDATE events SET payload='{}' WHERE id=1")
+        with self.assertRaises(storage.AuditLockout):
+            writer.validate(self.home)
+        self.assertTrue((self.home / "audit.lockout").exists())
+        with self.assertRaises(storage.AuditLockout):
+            storage.audit(self.home, "start")
 
     def test_audit_cannot_recreate_missing_database(self):
         path = self.home / "audit.sqlite3"

@@ -11,6 +11,7 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from controls import require, until
+from gp1_demo.audit_ipc import LEDGER
 from lifecycle import STATE, UNIT, ready
 from gp1_demo import runtime, storage
 
@@ -55,6 +56,8 @@ assert not os.access(Path(view).parent, os.W_OK)
 for filename in ("audit.sqlite3", "samples.sqlite3", "collector.lock", "features.json"):
     for flag in (os.O_RDONLY, os.O_WRONLY):
         denied(os.open, Path(state) / filename, flag)
+denied(os.open, "/var/lib/aios-journal/audit.sqlite3", os.O_RDONLY)
+denied(os.open, "/var/lib/aios-journal/audit.sqlite3", os.O_WRONLY)
 denied(os.open, report, os.O_WRONLY)
 denied(os.open, report, os.O_RDONLY)
 denied(os.open, "/sys/fs/cgroup/cgroup.procs", os.O_WRONLY)
@@ -109,7 +112,7 @@ def main():
     prior = json.loads(CHECK.read_text()) if CHECK.exists() else None
     require(not prior or (prior["boot"] != boot and not prior["done"]), "unexpected boot")
     run = until(lambda: ready(prior["run"] if prior else None), 45)
-    require(storage.window(STATE)[0]["boot"] == boot and storage.verify(STATE), "bad startup")
+    require(storage.window(STATE)[0]["boot"] == boot and storage.verify(LEDGER), "bad startup")
     collector = identity(UNIT, MONITOR)
     watcher = identity(WATCH, WATCHER)
     dashboard = identity(DASH, USER)
@@ -150,13 +153,13 @@ def main():
         require(identity(WATCH, WATCHER) != watcher and pid(DASH) == dashboard,
                 "watchdog recovery")
         print("AIOS_VIEW_HEALTH expired recovered same_dashboard")
-    with closing(storage.connect(STATE, "audit", readonly=True)) as db:
+    with closing(storage.connect(LEDGER, "audit", readonly=True)) as db:
         if prior:
             require(db.execute("SELECT hash FROM events WHERE id=?", (prior["seq"],)).fetchone()
                     == (prior["digest"],), "audit anchor lost")
             print("AIOS_VIEW_REBOOT fresh_boot fresh_run prior_anchor")
         seq, digest = db.execute("SELECT seq,hash FROM head").fetchone()
-    require(storage.verify(STATE) and not (STATE / "permit").exists()
+    require(storage.verify(LEDGER) and not (STATE / "permit").exists()
             and not (REPORT.parent / "permit").exists(), "audit or permit")
     CHECK.write_text(json.dumps(dict(seq=seq, digest=digest, boot=boot, run=run, done=bool(prior))))
     os.sync()

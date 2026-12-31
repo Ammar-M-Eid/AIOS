@@ -1,0 +1,36 @@
+[Unit]
+Description=AIOS installed append-only audit writer
+RequiresMountsFor=/var/lib/aios
+BindsTo=var-lib-aios.mount
+After=local-fs.target var-lib-aios.mount systemd-tmpfiles-setup.service
+ConditionPathIsMountPoint=/var/lib/aios
+StartLimitIntervalSec=60
+StartLimitBurst=8
+
+[Service]
+Type=exec
+User=aios-audit
+Group=aios-ledger
+SupplementaryGroups=aios-submit
+WorkingDirectory=/opt/aios
+StateDirectory=aios-journal
+StateDirectoryMode=0750
+ReadWritePaths=/run/aios-submit
+InaccessiblePaths=/var/lib/aios -/run/aios-view -/run/aios-watch
+ExecStart=/usr/bin/python3 -B -m gp1_demo.audit_writer
+Restart=on-failure
+RestartSec=5
+RestartPreventExitStatus=78
+UMask=0027
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectControlGroups=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX
+IPAddressDeny=any
+LockPersonality=yes

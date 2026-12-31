@@ -102,6 +102,7 @@ def execute():
                 or meta.st_uid != os.geteuid() or meta.st_mode & 0o7777 != 0o750
                 or meta.st_gid != os.getegid() or grp.getgrgid(meta.st_gid).gr_name != "aios-input"):
             raise SystemExit("Incorrect installed observer state permissions")
+        storage.EXTERNAL_HOME = args.home
         os.umask(0o027)
         os.environ["AIOS_EXTERNAL_WATCHDOG"] = "1"
     elif args.home.exists() and (args.home.is_symlink() or args.home.stat().st_uid != os.geteuid()

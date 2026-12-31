@@ -10,7 +10,8 @@ from pathlib import Path
 
 import controls as lab
 from controls import require, until
-from lifecycle import install_observer, UNIT, STATE, ctl, prop, recover
+from gp1_demo.audit_ipc import LEDGER
+from lifecycle import UNIT, STATE, ctl, install_observer, prop, provision_ledger, recover
 from gp1_demo import storage
 
 DISK = Path("/dev/sda")
@@ -55,17 +56,21 @@ def setup():
     else:
         require(MARKER.is_file() and ACTOR.is_dir(), "missing recovery evidence")
     install_observer()
+    if blank:
+        provision_ledger(ROOT / "journal")
+    LEDGER.mkdir()
+    subprocess.run(["mount", "--bind", ROOT / "journal", LEDGER], check=True)
     STATE.mkdir()
     subprocess.run(["mount", "--bind", ROOT / "state", STATE], check=True)
     return None if blank else json.loads(MARKER.read_text())
 
 
 def checkpoint(stage, run):
-    with closing(storage.connect(STATE, "audit", readonly=True)) as db:
+    with closing(storage.connect(LEDGER, "audit", readonly=True)) as db:
         seq, digest = db.execute("SELECT seq,hash FROM head").fetchone()
     with closing(storage.connect(STATE, readonly=True)) as db:
         key, row = db.execute("SELECT id,sample FROM frames ORDER BY id DESC LIMIT 1").fetchone()
-    require(json.loads(row)["run"] == run and storage.verify(STATE), "checkpoint invalid")
+    require(json.loads(row)["run"] == run and storage.verify(LEDGER), "checkpoint invalid")
     tmp = MARKER.with_suffix(".new")
     tmp.write_text(json.dumps(dict(stage=stage, run=run, boot=BOOT, seq=seq, digest=digest,
                                    key=key, row=row)))
@@ -106,7 +111,9 @@ def cut(actor, read, value, private):
 def shutdown(action):
     ctl("stop")
     require(prop("ActiveState") == "inactive", "monitor still running")
+    ctl("stop", "aios-audit.service", "aios-watchdog.service")
     subprocess.run(["umount", STATE], check=True)
+    subprocess.run(["umount", LEDGER], check=True)
     subprocess.run(["umount", ROOT], check=True)
     print("AIOS_" + action.upper() + "_REQUEST")
     subprocess.run(["systemctl", "--no-block", action], check=True)
@@ -120,7 +127,7 @@ def exercise():
         run = recover(None)
         journal_faults()
         ctl("stop")
-        require(storage.events(STATE)[0]["event"] == "stop", "no clean stop")
+        require(storage.events(LEDGER)[0]["event"] == "stop", "no clean stop")
         checkpoint("clean", run)
         print("AIOS_PERSIST_STOP chain_sealed disk_synced")
         shutdown("reboot")
@@ -135,7 +142,7 @@ def exercise():
     ctl("start")
     run = recover(prior["run"])
     require(storage.window(STATE)[-1]["boot"] == BOOT, "old boot served")
-    with closing(storage.connect(STATE, "audit", readonly=True)) as db:
+    with closing(storage.connect(LEDGER, "audit", readonly=True)) as db:
         require(db.execute("SELECT hash FROM events WHERE id=?", (prior["seq"],)).fetchone()
                 == (prior["digest"],), "lost history")
     with closing(storage.connect(STATE, readonly=True)) as db:
@@ -149,7 +156,7 @@ def exercise():
         print("AIOS_POWER_RECOVERY new_boot audit_ok frames_ok rollback_ok observe_only")
         lab.trial("cpu", False, incident="reboot-denial", actor_dir=ACTOR)
         ctl("stop")
-        require(storage.verify(STATE), "final verification")
+        require(storage.verify(LEDGER), "final verification")
         checkpoint("complete", run)
         print("AIOS_PERSIST_PASS")
         shutdown("poweroff")

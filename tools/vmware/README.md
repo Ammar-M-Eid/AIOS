@@ -1,6 +1,16 @@
 # Reproduce the Ubuntu 26.10 control trials
 
+## Installed audit service
+
+Use a fresh offline [installed fixture](#installed-disk-and-offline-operator-profiles) with both ext4 disks, an empty GP1STATE volume, no NIC, no optical drive and the [four-role setup](../../deploy/README.md#installed-audit-boundary). Start from the dashboard account layout below. Add aios-audit UID 61011, aios-ledger GID 61012 and aios-submit GID 61013. Install all four service files and both tmpfiles rules. Provision a verified empty ledger before first power-on. Enable the monitor and the independent boot probe. Place [installed_audit.py](installed_audit.py) and installed_dashboard.py alongside controls.py and lifecycle.py in the application root. Point the offline probe at installed_audit.py. Start without a rehearsal checkpoint or fixture backup.
+
+Capture one private serial file per boot in initial, verify and locked order. Keep both disks and the VM identity. Wait for the final power-down and VMware confirmation at each transition. The supervisor deliberately stalls and terminates its own writer, modifies one stopped disposable SQLite fixture and simulates operator review. Restrict this verifier to the disposable image. Never install it on a normal system.
+
+Replay `python -B -m tools.vmware.installed_results --audit documentation/gp1-final/AUDIT_ROLE_EVIDENCE.txt` on the [allowlisted public markers](../../documentation/gp1-final/AUDIT_ROLE_EVIDENCE.txt). The guest asserts access control, acknowledgements, listener state, role ownership and chain continuity. Offline replay checks the three-stage order and rejects missing, repeated or extra lines. Keep enrollment files and private logs separate from public evidence.
+
 ## Installed read-only dashboard
+
+The earlier three-account qualification used the service files from PR 23. A new four-account installation also needs the [journal and writer](#installed-audit-service). This applies to the earlier startup and watchdog verifiers as well.
 
 Use [the two-boot installation](#installed-collector-and-watchdog) with a fresh state disk. Provision all [three services and the tmpfiles rule](../../deploy/README.md). Add a locked aios-dashboard UID 61009 with aios-view GID 61010, and keep its membership out of both private groups. Install [installed_dashboard.py](installed_dashboard.py) under /opt/aios and point the offline boot probe at it in place of installed_watch.py. Keep the guest offline, the initial marker absent and only the two dedicated SATA disks attached. Use separate private serial captures and wait for a clean shutdown before the second boot.
 
@@ -68,7 +78,7 @@ python3 -B -m tools.vmware.results --lifecycle /private/guest/aios-serial.log
 python3 -B -m unittest tools.vmware.test_results
 ```
 
-The lifecycle-v6 launcher provisions all three identities and expects 58 Python and 18 Rust cases. Version 5 retains 57 Python and 18 Rust cases. Replay the older lifecycle-v4 profile with its 56 Python and 17 Rust cases. The study replay binds closeout-v3 to those counts and keeps closeout-v2 at 56 and 15 and preserves closeout-v1 at 55 and 14. The lifecycle-v2 replay additionally requires a killed SQLite writer, a nonempty hot journal and verified rollback. The lifecycle-v1 excerpt used tmpfs. Both profiles check guest suite counts, fault sequence and six original control readbacks. Historical study images retain their separate profiles. Do not publish raw output or state files.
+The lifecycle-v7 launcher provisions four accounts and expects 61 Python and 18 Rust cases. Version 6 used 58 and 18 respectively. Version 5 retains 57 Python and 18 Rust cases. Replay the older lifecycle-v4 profile with its 56 Python and 17 Rust cases. The study replay binds closeout-v3 to those counts and keeps closeout-v2 at 56 and 15 and preserves closeout-v1 at 55 and 14. The lifecycle-v2 replay additionally requires a killed SQLite writer, a nonempty hot journal and verified rollback. The lifecycle-v1 excerpt used tmpfs. Both profiles check guest suite counts, fault sequence and six original control readbacks. Historical study images retain their separate profiles. Do not publish raw output or state files.
 
 ## Paced qualification and safety review
 

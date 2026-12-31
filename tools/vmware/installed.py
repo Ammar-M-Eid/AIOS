@@ -7,6 +7,7 @@ from contextlib import closing
 from pathlib import Path
 
 from controls import require
+from gp1_demo.audit_ipc import LEDGER
 from lifecycle import STATE, prop, recover
 from gp1_demo import storage
 
@@ -47,7 +48,7 @@ def probe():
         started = int(prop("ExecMainStartTimestampMonotonic"))
         require(0 < mounted <= started and prop("NRestarts") == "0", "startup ordering")
         require(storage.window(STATE)[0]["boot"] == boot, "previous boot served")
-        with closing(storage.connect(STATE, "audit", readonly=True)) as db:
+        with closing(storage.connect(LEDGER, "audit", readonly=True)) as db:
             if old:
                 require(db.execute("SELECT hash FROM events WHERE id=?", (old["seq"],)).fetchone()
                         == (old["hash"],), "lost audit checkpoint")

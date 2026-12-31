@@ -5,6 +5,7 @@ import time
 from pathlib import Path
 
 from . import runtime, storage
+from .audit_ipc import LEDGER
 
 STATE = Path("/var/lib/aios")
 
@@ -13,7 +14,7 @@ def inspect(home):
     frames = storage.window(home)
     run = frames[0]["run"] if frames else None
     state = "ready"
-    if not storage.verify(home):
+    if not storage.verify(LEDGER):
         state = "audit_failure"
     elif not frames or frames[0]["boot"] != runtime.BOOT.read_text().strip():
         state = "stale"

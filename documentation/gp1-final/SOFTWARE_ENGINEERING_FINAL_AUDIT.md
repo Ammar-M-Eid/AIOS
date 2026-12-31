@@ -4,9 +4,15 @@
 
 [Completion matrix](SOFTWARE_ENGINEERING_COMPLETION_MATRIX.csv) | [Test results](SOFTWARE_ENGINEERING_TEST_REPORT.md) | [Runbook](SOFTWARE_ENGINEERING_RUNBOOK.md) | [RAM study](RAM_STARTUP_FINAL_RESULTS.md) | [Costs](SOFTWARE_ENGINEERING_PERFORMANCE_REPORT.md)
 
+## Installed audit authority
+
+[Three installed boots](SOFTWARE_ENGINEERING_TEST_REPORT.md#installed-audit-writer) demonstrate the four deployed process boundaries for 2.1.2. The collector can submit bounded observation messages and request summaries. Only the writer opens the journal for append. The watchdog reads the chain independently, and the dashboard consumes a protected public view. Observe-only mode disables inference transport, active policy and the lab actor. Wider deployment approval remains a separate decision.
+
+[The cold recovery markers](AUDIT_ROLE_EVIDENCE.txt) cover 1.7.2, 2.1.3 and 2.2.3. Requirement 1.7.1 remains partial. A transport UID is not a complete end-to-end action receipt. No locally held hash proves the authenticity of an entire replacement history.
+
 ## Installed dashboard identity
 
-[Two installed boots](SOFTWARE_ENGINEERING_TEST_REPORT.md#installed-dashboard-isolation) checked read-only access (1.3.3 and 1.8.2), isolation from private inputs and recovery after process loss. Four data routes stop serving expired evidence. The browser shell stays available. [The updated profile](../../deploy/README.md) requires three units, a separate view group and a temporary directory created during boot. Requirement 2.1.2 retains partial status for collector-owned audit appends and independent threat review. Requirement 1.8.1 still needs broader display acceptance. Totals remain unchanged.
+[Two installed boots](SOFTWARE_ENGINEERING_TEST_REPORT.md#installed-dashboard-isolation) checked read-only access (1.3.3 and 1.8.2), isolation from private inputs and recovery after process loss. Four data routes stop serving expired evidence. The browser shell stays available. [The updated profile](../../deploy/README.md) requires three units, a separate view group and a temporary directory created during boot. At that prior checkpoint the collector still owned the audit store. Requirement 1.8.1 still needs broader display acceptance. Totals remain unchanged.
 
 ## Installed role separation
 
@@ -36,7 +42,7 @@ Requirement 1.9.1 passed in the offline Ubuntu live profile. The unprivileged sy
 
 ## What the requirement review established
 
-The [catalog](../requirements/AIOS_Requirement_Catalog.csv) and behavior table supply 52 requirement IDs. The matrix adds one cooperative deadlock extension. The 53-row engineering ledger records 32 verified items within the stated bounds, 18 partially implemented, 0 awaiting validation, 2 external and 1 deferred. No identified issue silently changes the operating mode. Review the final column before citing a count. These are engineering dispositions. Formal acceptance belongs to the team.
+The [catalog](../requirements/AIOS_Requirement_Catalog.csv) and behavior table supply 52 requirement IDs. The matrix adds one cooperative deadlock extension. The 53-row engineering ledger records 33 verified items within the stated bounds, 17 partially implemented, 0 awaiting validation, 2 external and 1 deferred. No identified issue silently changes the operating mode. Review the final column before citing a count. These are engineering dispositions. Formal acceptance belongs to the team.
 
 The trace identifies a test at component or scenario level. WSL tests exercise Linux interfaces as an unprivileged account. A file fixture verifies state transitions without modifying host controls. The separate serial evidence verifies six named controls per guest. The guest checks qualify the private CPU, RAM and disk controls listed in each result. A widespread multi-user service still requires deployment review. Architecture sources explain intent. Tests and observed guest readbacks supply the execution evidence.
 
