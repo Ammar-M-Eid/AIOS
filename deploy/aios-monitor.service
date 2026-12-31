@@ -4,8 +4,8 @@ Description=AIOS Linux monitor and independent watchdog (observation only)
 # empty substitute on the OS disk when the configured device is absent.
 RequiresMountsFor=/var/lib/aios
 BindsTo=var-lib-aios.mount
-Wants=aios-watchdog.service aios-dashboard.service
-After=local-fs.target var-lib-aios.mount
+Wants=aios-audit.service aios-watchdog.service aios-dashboard.service
+After=aios-audit.service local-fs.target var-lib-aios.mount
 ConditionPathIsMountPoint=/var/lib/aios
 # Bound repeated launch failures while allowing a short capacity outage.
 StartLimitIntervalSec=60
@@ -15,7 +15,8 @@ StartLimitBurst=8
 Type=simple
 User=aios
 Group=aios-input
-SupplementaryGroups=aios-report aios-view
+SupplementaryGroups=aios-report aios-view aios-submit
+InaccessiblePaths=-/var/lib/aios-journal
 ReadWritePaths=/run/aios-view
 StateDirectory=aios
 StateDirectoryMode=0750

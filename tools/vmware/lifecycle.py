@@ -11,6 +11,7 @@ from urllib.request import urlopen
 
 from controls import require, until
 from gp1_demo import storage
+from gp1_demo.audit_ipc import LEDGER
 
 UNIT = "aios-monitor.service"
 STATE = Path("/var/lib/aios")
@@ -18,16 +19,33 @@ STATE = Path("/var/lib/aios")
 
 def install_observer():
     """Provision the installed role boundary inside the guarded live guest."""
-    for group in ("aios-input", "aios-report", "aios-view"):
+    for group in ("aios-input", "aios-report", "aios-view", "aios-ledger", "aios-submit"):
         subprocess.run(["groupadd", "--system", group], check=True)
-    for user, uid in (("aios", "61004"), ("aios-watch", "61006"), ("aios-dashboard", "61009")):
+    for user, uid in (("aios", "61004"), ("aios-watch", "61006"), ("aios-dashboard", "61009"),
+                       ("aios-audit", "61011")):
         subprocess.run(["useradd", "-M", "-U", "-u", uid, "-s", "/usr/sbin/nologin", user],
                        check=True)
-    subprocess.run(["systemd-tmpfiles", "--create", str(Path("aios-view.conf").resolve())],
-                   check=True)
+    for conf in ("aios-view.conf", "aios-submit.conf"):
+        subprocess.run(["systemd-tmpfiles", "--create", str(Path(conf).resolve())], check=True)
     subprocess.run(["install", "-m", "644", UNIT, "aios-watchdog.service", "aios-dashboard.service",
+                    "aios-audit.service",
                     "/etc/systemd/system/"], check=True)
     subprocess.run(["systemctl", "daemon-reload"], check=True)
+
+
+def provision_ledger(directory):
+    """Exclusive to a newly created guest configuration, before service start."""
+    import grp
+    import pwd
+    role = pwd.getpwnam("aios-audit")
+    group = grp.getgrnam("aios-ledger")
+    directory.mkdir(mode=0o750)
+    os.chown(directory, role.pw_uid, group.gr_gid)
+    directory.chmod(0o750)
+    subprocess.run([sys.executable, "-B", "-c",
+                    "import sys,os; from gp1_demo import storage; os.umask(0o027); "
+                    "storage.init_ledger(sys.argv[1])", str(directory)],
+                   user=role.pw_uid, group=group.gr_gid, extra_groups=[], check=True)
 
 
 def ctl(action, *args):
@@ -50,12 +68,12 @@ def ready(previous=None):
 
 
 def check_state(run):
-    require(prop("ActiveState") == "active" and storage.verify(STATE), "unit or audit")
+    require(prop("ActiveState") == "active" and storage.verify(LEDGER), "unit or audit")
     require(STATE.stat().st_uid == 61004 and STATE.stat().st_mode & 0o777 == 0o750, "owner")
     require(json.loads((STATE / "features.json").read_text())["run"] == run, "stale export")
     require(not (STATE / "permit").exists(), "observer permit")
     for name in ("audit", "samples"):
-        with closing(storage.connect(STATE, name, readonly=True)) as db:
+        with closing(storage.connect(LEDGER if name == "audit" else STATE, name, readonly=True)) as db:
             require(db.execute("PRAGMA integrity_check").fetchall() == [("ok",)], name)
 
 
@@ -68,9 +86,9 @@ def recover(previous):
 
 def interrupt_writer():
     # Force a dirty page to spill before the guest writer dies. No commit.
-    cmd = ["runuser", "-u", "aios", "--", sys.executable, "-B", "-c", """
+    cmd = ["runuser", "-u", "aios-audit", "--", sys.executable, "-B", "-c", """
 import os, signal, sqlite3
-db = sqlite3.connect('file:/var/lib/aios/audit.sqlite3?mode=rw', uri=True)
+db = sqlite3.connect('file:/var/lib/aios-journal/audit.sqlite3?mode=rw', uri=True)
 assert db.execute('PRAGMA journal_mode').fetchone()[0] == 'delete'
 db.execute('PRAGMA cache_size=2')
 db.execute('BEGIN IMMEDIATE')
@@ -79,7 +97,7 @@ os.kill(os.getpid(), signal.SIGKILL)
 """]
     writer = subprocess.run(cmd, timeout=12)
     require(writer.returncode in (-9, 137), "writer survived")
-    journal = STATE / "audit.sqlite3-journal"
+    journal = LEDGER / "audit.sqlite3-journal"
     require(journal.stat().st_size > 512 and any(journal.read_bytes()[:8]), "no hot journal")
     ctl("start")
     recover(None)
@@ -95,7 +113,7 @@ def exercise():
     ctl("restart")
     second = recover(first)
     require(any(e["event"] == "stop" and e["details"]["run"] == first
-                for e in storage.events(STATE)), "missing orderly stop")
+                for e in storage.events(LEDGER)), "missing orderly stop")
     print("AIOS_RESTART fresh_run clean_stop observe_only")
     before = int(prop("NRestarts"))
     ctl("kill", "--kill-whom=main", "--signal=SIGKILL")
@@ -109,7 +127,7 @@ def exercise():
         ["findmnt", "-no", "FSTYPE", "--mountpoint", STATE], text=True).strip() == "ext4"
         and 0 < os.statvfs(STATE).f_blocks * os.statvfs(STATE).f_frsize <= 32 * 1024**2,
         "wrong ext4 test mount")
-    with closing(storage.connect(STATE, "audit", readonly=True)) as db:
+    with closing(storage.connect(LEDGER, "audit", readonly=True)) as db:
         baseline = db.execute("SELECT seq,hash FROM head").fetchone()
     with ballast.open("xb") as out:
         info = os.statvfs(STATE)
@@ -137,11 +155,11 @@ def exercise():
     finally:
         ballast.unlink()
     recover(third)
-    with closing(storage.connect(STATE, "audit", readonly=True)) as db:
+    with closing(storage.connect(LEDGER, "audit", readonly=True)) as db:
         require(db.execute("SELECT hash FROM events WHERE id=?", (baseline[0],)).fetchone()
                 == (baseline[1],), "audit history replaced")
     ctl("stop")
-    require(prop("ActiveState") == "inactive" and storage.verify(STATE), "shutdown")
+    require(prop("ActiveState") == "inactive" and storage.verify(LEDGER), "shutdown")
     print("AIOS_RECOVER fresh_run intact_chain clean_shutdown")
 
 
@@ -154,6 +172,7 @@ if __name__ == "__main__":
             and Path("/proc/self/cgroup").read_text().strip().endswith("/aios-smoke.service"),
             "wrong guest")
     install_observer()
+    provision_ledger(LEDGER)
     STATE.mkdir()
     image = Path("/run/aios-lifecycle.ext4")
     with image.open("xb") as out:

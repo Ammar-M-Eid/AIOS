@@ -486,6 +486,8 @@ def collect_frames(args, home, source):
                 mode=current[2],
             )
             previous = current
+        if storage.external(home) and not storage.verify(home):
+            raise storage.AuditLockout("audit admission unavailable")
         storage.save(home, f, args.keep, args.mib)
         if args.export:
             atomic(home / "features.json", storage.encode(features(f)))

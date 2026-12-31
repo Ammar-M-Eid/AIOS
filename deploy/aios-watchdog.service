@@ -10,7 +10,7 @@ StartLimitBurst=8
 [Service]
 User=aios-watch
 Group=aios-report
-SupplementaryGroups=aios-input
+SupplementaryGroups=aios-input aios-ledger
 RuntimeDirectory=aios-watch
 RuntimeDirectoryMode=0750
 WorkingDirectory=/opt/aios

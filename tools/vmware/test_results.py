@@ -3,7 +3,9 @@ import json
 from pathlib import Path
 import unittest
 
-from tools.vmware.installed_results import DASHBOARD, EXTENDED, INSTALLED, INSTALLED_POLICY, OPERATORS, POLICY, WATCH, replay
+from tools.vmware.installed_results import (
+    AUDIT, DASHBOARD, EXTENDED, INSTALLED, INSTALLED_POLICY, OPERATORS, POLICY, WATCH, replay,
+)
 
 from tools.vmware.results import LIFECYCLE, PERSISTENCE, extract, lifecycle, persistence
 
@@ -33,6 +35,18 @@ class Evidence(unittest.TestCase):
             lines[i] = "AIOS_RESULT " + json.dumps(dict(self.rows[0], **{key: value}))
             with self.assertRaises(ValueError):
                 extract("\n".join(lines))
+
+    def test_audit_replay_requires_lockout_and_manual_review(self):
+        public = (EVIDENCE / "AUDIT_ROLE_EVIDENCE.txt").read_text(encoding="ascii")
+        self.assertEqual(replay(public, audit=True), "audit-v1")
+        for i in range(len(AUDIT)):
+            with self.assertRaises(ValueError):
+                replay("\n".join(AUDIT[:i] + AUDIT[i + 1:]), audit=True)
+        for bad in (AUDIT[::-1], AUDIT * 2, (*AUDIT, "private row"), DASHBOARD):
+            with self.assertRaises(ValueError):
+                replay("\n".join(bad), audit=True)
+        with self.assertRaises(ValueError):
+            replay(public, dashboard=True)
 
     def test_dashboard_requires_role_denials_faults_and_return(self):
         public = (EVIDENCE / "DASHBOARD_ROLE_EVIDENCE.txt").read_text(encoding="ascii")
@@ -128,6 +142,10 @@ class Evidence(unittest.TestCase):
         with self.assertRaises(ValueError):
             lifecycle(fifth)
         self.assertEqual(lifecycle(fifth.replace("56 tests", "57 tests")), lifecycle(ext4))
+        seventh = fifth.replace("lifecycle-v5", "lifecycle-v7")
+        with self.assertRaises(ValueError):
+            lifecycle(seventh.replace("56 tests", "58 tests"))
+        self.assertEqual(lifecycle(seventh.replace("56 tests", "61 tests")), lifecycle(ext4))
         sixth = fifth.replace("lifecycle-v5", "lifecycle-v6")
         self.assertEqual(lifecycle(sixth.replace("56 tests", "58 tests")), lifecycle(ext4))
         with self.assertRaises(ValueError):

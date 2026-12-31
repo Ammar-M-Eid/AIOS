@@ -49,13 +49,12 @@ def schema(db):
         raise RuntimeError("unsupported database version")
 
 
-def init(home):
+def init_ledger(home):
+    home = Path(home)
     home.mkdir(mode=0o700, parents=True, exist_ok=True)
     if (home / "audit.lockout").exists():
         raise AuditLockout("audit lockout requires review")
-    existing = (home / "samples.sqlite3").exists()
-    if existing != (home / "audit.sqlite3").exists():
-        raise RuntimeError("Incomplete database pair")
+    existing = (home / "audit.sqlite3").exists()
     with closing(connect(home, "audit")) as db, db:
         if existing:
             db.execute("SELECT id,payload,hash FROM events LIMIT 0")
@@ -72,6 +71,23 @@ def init(home):
     if not verify(home):
         lock_audit(home)
         raise RuntimeError("Audit integrity failure")
+
+
+def init(home):
+    home = Path(home)
+    home.mkdir(mode=0o700, parents=True, exist_ok=True)
+    existing = (home / "samples.sqlite3").exists()
+    if external(home):
+        if (home / "audit.sqlite3").exists() or (home / "audit.lockout").exists():
+            raise AuditLockout("legacy audit requires offline migration")
+        from . import audit_ipc
+
+        if audit_ipc.request("check") != existing:
+            raise AuditLockout("review installed database pair")
+    else:
+        if existing != (home / "audit.sqlite3").exists():
+            raise RuntimeError("Incomplete database pair")
+        init_ledger(home)
     with closing(connect(home)) as db, db:
         if existing:
             db.execute("SELECT id,sample FROM frames LIMIT 0")
@@ -126,6 +142,10 @@ def lock_audit(home):
 
 
 def verify(home):
+    if external(home):
+        from . import audit_ipc
+
+        return audit_ipc.request("check")
     if (Path(home) / "audit.lockout").exists():
         return False
     with closing(connect(home, "audit", True)) as db:
@@ -144,7 +164,20 @@ def verify(home):
         )
 
 
+# Only the installed supervisor selects this profile. Never fall back to a
+# writable private journal on missing sockets, timeouts or partial replies.
+EXTERNAL_HOME = None
+
+
+def external(home):
+    return EXTERNAL_HOME is not None and Path(home) == EXTERNAL_HOME
+
+
 def audit(home, kind, **details):
+    if external(home):
+        from . import audit_ipc
+
+        return audit_ipc.request("append", event=kind, details=details)
     if (Path(home) / "audit.lockout").exists():
         raise AuditLockout("audit lockout requires review")
     with closing(connect(home, "audit", create=False)) as db, db:
@@ -162,9 +195,14 @@ def audit(home, kind, **details):
         digest = chain(prev, seq + 1, payload)
         db.execute("INSERT INTO events VALUES(?,?,?)", (seq + 1, payload, digest))
         db.execute("UPDATE head SET seq=?,hash=?", (seq + 1, digest))
+    return seq + 1
 
 
 def events(home):
+    if external(home):
+        from . import audit_ipc
+
+        return audit_ipc.request("recent")
     with closing(connect(home, "audit", True)) as db:
         return [
             json.loads(r[0])

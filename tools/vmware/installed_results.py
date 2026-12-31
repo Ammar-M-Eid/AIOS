@@ -1,4 +1,4 @@
-"""Replay installed, recovery and enrollment evidence offline."""
+"""Replay allowlisted installed-guest and recovery evidence offline."""
 import argparse
 from pathlib import Path
 
@@ -115,8 +115,40 @@ DASHBOARD = (
 )
 
 
+AUDIT = (
+    "AIOS_AUDIT_V1 initial",
+    "AIOS_AUDIT_ROLES four_uids no_caps no_new_privileges observer_only",
+    "AIOS_AUDIT_DAC one_writer monitor_ui_private watcher_read_only writer_no_samples cgroup_denied",
+    "AIOS_AUDIT_IPC wrong_peer_shared_group malformed duplicate oversized reset_denied head_unchanged",
+    "AIOS_AUDIT_STALL unavailable no_local_copy no_optimistic_success",
+    "AIOS_AUDIT_RECOVER new_writer fresh_run prior_hash",
+    "AIOS_AUDIT_OK verified attributed no_permit",
+    "AIOS_AUDIT_OFF initial",
+    "AIOS_AUDIT_V1 verify",
+    "AIOS_AUDIT_ROLES four_uids no_caps no_new_privileges observer_only",
+    "AIOS_AUDIT_DAC one_writer monitor_ui_private watcher_read_only writer_no_samples cgroup_denied",
+    "AIOS_AUDIT_BOOT fresh_run prior_anchor",
+    "AIOS_AUDIT_OK verified attributed no_permit",
+    "AIOS_AUDIT_TAMPER modified_event latched no_listener",
+    "AIOS_AUDIT_OFF verify",
+    "AIOS_AUDIT_V1 locked",
+    "AIOS_AUDIT_LOCK new_boot still_blocked",
+    "AIOS_AUDIT_REVIEW backup_checked evidence_saved manual_reopen",
+    "AIOS_AUDIT_ROLES four_uids no_caps no_new_privileges observer_only",
+    "AIOS_AUDIT_DAC one_writer monitor_ui_private watcher_read_only writer_no_samples cgroup_denied",
+    "AIOS_AUDIT_BOOT fresh_run prior_anchor",
+    "AIOS_AUDIT_OK verified attributed no_permit",
+    "AIOS_AUDIT_OFF locked",
+)
+
+
 def replay(transcript, *, operators=False, policy=False, installed_policy=False, watch=False,
-           dashboard=False):
+           dashboard=False, audit=False):
+    if audit:
+        if (operators or policy or installed_policy or watch or dashboard
+                or tuple(transcript.splitlines()) != AUDIT):
+            raise ValueError("expected writer outage, integrity denial and reviewed return")
+        return "audit-v1"
     if dashboard:
         if operators or policy or installed_policy or watch or tuple(transcript.splitlines()) != DASHBOARD:
             raise ValueError("require all dashboard faults and installed return boot")
@@ -151,6 +183,7 @@ if __name__ == "__main__":
     profile.add_argument("--installed-policy", action="store_true")
     profile.add_argument("--watch", action="store_true")
     profile.add_argument("--dashboard", action="store_true")
+    profile.add_argument("--audit", action="store_true")
     args = parser.parse_args()
     print(replay(args.excerpt.read_text(encoding="ascii"), operators=args.operators, policy=args.policy,
-                 installed_policy=args.installed_policy, watch=args.watch, dashboard=args.dashboard))
+                 installed_policy=args.installed_policy, watch=args.watch, dashboard=args.dashboard, audit=args.audit))

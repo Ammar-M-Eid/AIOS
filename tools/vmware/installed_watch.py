@@ -9,6 +9,7 @@ from pathlib import Path
 from urllib.request import urlopen
 
 from controls import require, until
+from gp1_demo.audit_ipc import LEDGER
 from lifecycle import STATE, UNIT, ready
 from gp1_demo import runtime, storage
 
@@ -68,13 +69,13 @@ def main():
     prior = json.loads(CHECK.read_text()) if CHECK.exists() else None
     require(not prior or (prior["boot"] != boot and not prior["done"]), "unexpected boot")
     run = until(lambda: ready(prior["run"] if prior else None), 45)
-    require(storage.window(STATE)[0]["boot"] == boot and storage.verify(STATE), "bad startup")
+    require(storage.window(STATE)[0]["boot"] == boot and storage.verify(LEDGER), "bad startup")
     collector = identity(UNIT, MONITOR)
     watcher = identity(WATCH, WATCHER)
     print("AIOS_WATCH_V1", "return" if prior else "first", "distinct_uids no_caps observer_only")
     require(REPORT.stat().st_uid == WATCHER and STATE.stat().st_uid == MONITOR, "role owner")
     probe(WATCHER, 61008, 61007, [STATE / n for n in
-          ("audit.sqlite3", "samples.sqlite3", "collector.lock")] + ["/sys/fs/cgroup/cgroup.procs"])
+          ("samples.sqlite3", "collector.lock")] + [LEDGER / "audit.sqlite3"] + ["/sys/fs/cgroup/cgroup.procs"])
     probe(MONITOR, 61007, 61008, [REPORT, "/sys/fs/cgroup/cgroup.procs"])
     for folder, user, group, extra in ((STATE, WATCHER, 61008, 61007),
                                        (REPORT.parent, MONITOR, 61007, 61008)):
@@ -99,13 +100,13 @@ def main():
         require(identity(UNIT, MONITOR) != collector and identity(WATCH, WATCHER) == watcher2
                 and json.loads(REPORT.read_text())["run"] == run, "collector recovery")
         print("AIOS_COLLECT_RECOVER dead_run_rejected new_run same_watcher")
-    with closing(storage.connect(STATE, "audit", readonly=True)) as db:
+    with closing(storage.connect(LEDGER, "audit", readonly=True)) as db:
         if prior:
             require(db.execute("SELECT hash FROM events WHERE id=?", (prior["seq"],)).fetchone()
                     == (prior["digest"],), "audit anchor lost")
             print("AIOS_WATCH_REBOOT fresh_boot fresh_run prior_anchor")
         seq, digest = db.execute("SELECT seq,hash FROM head").fetchone()
-    require(storage.verify(STATE) and not (STATE / "permit").exists()
+    require(storage.verify(LEDGER) and not (STATE / "permit").exists()
             and not (REPORT.parent / "permit").exists(), "audit or permit")
     CHECK.write_text(json.dumps(dict(seq=seq, digest=digest, boot=boot, run=run, done=bool(prior))))
     os.sync()
