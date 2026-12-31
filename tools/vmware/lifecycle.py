@@ -18,13 +18,14 @@ STATE = Path("/var/lib/aios")
 
 def install_observer():
     """Provision the installed role boundary inside the guarded live guest."""
-    for group in ("aios-input", "aios-report"):
+    for group in ("aios-input", "aios-report", "aios-view"):
         subprocess.run(["groupadd", "--system", group], check=True)
-    for user in ("aios", "aios-watch"):
-        uid = "61004" if user == "aios" else "61006"
+    for user, uid in (("aios", "61004"), ("aios-watch", "61006"), ("aios-dashboard", "61009")):
         subprocess.run(["useradd", "-M", "-U", "-u", uid, "-s", "/usr/sbin/nologin", user],
                        check=True)
-    subprocess.run(["install", "-m", "644", UNIT, "aios-watchdog.service",
+    subprocess.run(["systemd-tmpfiles", "--create", str(Path("aios-view.conf").resolve())],
+                   check=True)
+    subprocess.run(["install", "-m", "644", UNIT, "aios-watchdog.service", "aios-dashboard.service",
                     "/etc/systemd/system/"], check=True)
     subprocess.run(["systemctl", "daemon-reload"], check=True)
 

@@ -489,6 +489,10 @@ def collect_frames(args, home, source):
         storage.save(home, f, args.keep, args.mib)
         if args.export:
             atomic(home / "features.json", storage.encode(features(f)))
+        if getattr(args, "external_dashboard", False):
+            from . import projection
+
+            projection.publish(home)
         prior = f
         if args.count and index + 1 >= args.count:
             break

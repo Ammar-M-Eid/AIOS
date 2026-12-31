@@ -9,7 +9,7 @@ from contextlib import closing
 from pathlib import Path
 from unittest.mock import patch
 
-from gp1_demo import runtime, storage, web
+from gp1_demo import projection, runtime, storage, web
 
 
 class DashboardProjection(unittest.TestCase):
@@ -40,6 +40,38 @@ class DashboardProjection(unittest.TestCase):
             runtime.time, "monotonic_ns", return_value=self.now
         ):
             return runtime.status(self.home)
+
+    def test_installed_projection_has_no_store_fallback_or_renewal(self):
+        storage.save(self.home, self.frame)
+        def publish_file(path, content, mode):
+            self.assertEqual(mode, 0o640)
+            path.write_text(content)
+
+        with patch.object(runtime, "atomic", publish_file), patch.object(
+            web, "capabilities", return_value={}
+        ), patch.object(
+            projection, "VIEW", self.home
+        ), patch.object(
+            runtime, "BOOT", self.boot
+        ), patch.object(runtime.time, "monotonic_ns", return_value=self.now):
+            projection.publish(self.home)
+            with patch.object(storage, "window", side_effect=AssertionError):
+                status = projection.read(self.home, "/api/status")
+                self.assertEqual(status["state"], "ready")
+                self.assertEqual(len(projection.read(self.home, "/api/history")), 1)
+                with patch.object(runtime.time, "monotonic_ns", return_value=self.now + 25_000_001):
+                    aged = projection.read(self.home, "/api/status")
+                    self.assertEqual(aged["valid_ms"], status["valid_ms"] - 26)
+                with patch.object(runtime.time, "monotonic_ns", return_value=self.now + 501_000_000):
+                    for path in ("/api/status", "/api/history", "/api/audit", "/api/capabilities"):
+                        with self.assertRaises(ValueError):
+                            projection.read(self.home, path)
+                self.boot.write_text("other-boot")
+                with self.assertRaises(ValueError):
+                    projection.read(self.home, "/api/audit")
+                (self.home / "view.json").unlink()
+                with self.assertRaises(FileNotFoundError):
+                    projection.read(self.home, "/api/status")
 
     def test_sample_heartbeat_and_lock_expire_independently(self):
         storage.save(self.home, self.frame)

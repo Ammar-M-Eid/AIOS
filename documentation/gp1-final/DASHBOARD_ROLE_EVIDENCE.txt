@@ -1,0 +1,13 @@
+AIOS_DASH_V1 first three_uids no_caps observe_only
+AIOS_VIEW_ACCESS snapshot_read_only stores_private report_private signal_denied cgroup_denied socket_denied
+AIOS_VIEW_ROUTES five_reads fifteen_writes_denied no_control
+AIOS_VIEW_RECOVER new_dashboard collector_and_watch_unchanged
+AIOS_VIEW_STALE all_data_closed ui_alive
+AIOS_VIEW_FRESH new_collector same_dashboard same_watcher
+AIOS_VIEW_HEALTH expired recovered same_dashboard
+AIOS_VIEW_OK audit_valid no_permit
+AIOS_DASH_V1 return three_uids no_caps observe_only
+AIOS_VIEW_ACCESS snapshot_read_only stores_private report_private signal_denied cgroup_denied socket_denied
+AIOS_VIEW_ROUTES five_reads fifteen_writes_denied no_control
+AIOS_VIEW_REBOOT fresh_boot fresh_run prior_anchor
+AIOS_VIEW_OK audit_valid no_permit

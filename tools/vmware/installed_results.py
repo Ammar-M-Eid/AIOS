@@ -98,7 +98,29 @@ WATCH = (
 )
 
 
-def replay(transcript, *, operators=False, policy=False, installed_policy=False, watch=False):
+DASHBOARD = (
+    "AIOS_DASH_V1 first three_uids no_caps observe_only",
+    "AIOS_VIEW_ACCESS snapshot_read_only stores_private report_private signal_denied cgroup_denied socket_denied",
+    "AIOS_VIEW_ROUTES five_reads fifteen_writes_denied no_control",
+    "AIOS_VIEW_RECOVER new_dashboard collector_and_watch_unchanged",
+    "AIOS_VIEW_STALE all_data_closed ui_alive",
+    "AIOS_VIEW_FRESH new_collector same_dashboard same_watcher",
+    "AIOS_VIEW_HEALTH expired recovered same_dashboard",
+    "AIOS_VIEW_OK audit_valid no_permit",
+    "AIOS_DASH_V1 return three_uids no_caps observe_only",
+    "AIOS_VIEW_ACCESS snapshot_read_only stores_private report_private signal_denied cgroup_denied socket_denied",
+    "AIOS_VIEW_ROUTES five_reads fifteen_writes_denied no_control",
+    "AIOS_VIEW_REBOOT fresh_boot fresh_run prior_anchor",
+    "AIOS_VIEW_OK audit_valid no_permit",
+)
+
+
+def replay(transcript, *, operators=False, policy=False, installed_policy=False, watch=False,
+           dashboard=False):
+    if dashboard:
+        if operators or policy or installed_policy or watch or tuple(transcript.splitlines()) != DASHBOARD:
+            raise ValueError("require all dashboard faults and installed return boot")
+        return "dashboard-v1"
     if watch:
         if operators or policy or installed_policy or tuple(transcript.splitlines()) != WATCH:
             raise ValueError("expected installed watchdog faults and return boot")
@@ -128,6 +150,7 @@ if __name__ == "__main__":
     profile.add_argument("--policy", action="store_true")
     profile.add_argument("--installed-policy", action="store_true")
     profile.add_argument("--watch", action="store_true")
+    profile.add_argument("--dashboard", action="store_true")
     args = parser.parse_args()
     print(replay(args.excerpt.read_text(encoding="ascii"), operators=args.operators, policy=args.policy,
-                 installed_policy=args.installed_policy, watch=args.watch))
+                 installed_policy=args.installed_policy, watch=args.watch, dashboard=args.dashboard))

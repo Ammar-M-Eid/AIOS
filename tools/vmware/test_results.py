@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import unittest
 
-from tools.vmware.installed_results import EXTENDED, INSTALLED, INSTALLED_POLICY, OPERATORS, POLICY, WATCH, replay
+from tools.vmware.installed_results import DASHBOARD, EXTENDED, INSTALLED, INSTALLED_POLICY, OPERATORS, POLICY, WATCH, replay
 
 from tools.vmware.results import LIFECYCLE, PERSISTENCE, extract, lifecycle, persistence
 
@@ -33,6 +33,18 @@ class Evidence(unittest.TestCase):
             lines[i] = "AIOS_RESULT " + json.dumps(dict(self.rows[0], **{key: value}))
             with self.assertRaises(ValueError):
                 extract("\n".join(lines))
+
+    def test_dashboard_requires_role_denials_faults_and_return(self):
+        public = (EVIDENCE / "DASHBOARD_ROLE_EVIDENCE.txt").read_text(encoding="ascii")
+        self.assertEqual(replay(public, dashboard=True), "dashboard-v1")
+        for i in range(len(DASHBOARD)):
+            with self.assertRaises(ValueError):
+                replay("\n".join(DASHBOARD[:i] + DASHBOARD[i + 1:]), dashboard=True)
+        for bad in (DASHBOARD[::-1], DASHBOARD * 2, (*DASHBOARD, "private row"), WATCH):
+            with self.assertRaises(ValueError):
+                replay("\n".join(bad), dashboard=True)
+        with self.assertRaises(ValueError):
+            replay(public, watch=True)
 
     def test_watch_requires_faults_and_new_boot(self):
         public = (EVIDENCE / "WATCH_EVIDENCE.txt").read_text(encoding="ascii")
@@ -116,6 +128,10 @@ class Evidence(unittest.TestCase):
         with self.assertRaises(ValueError):
             lifecycle(fifth)
         self.assertEqual(lifecycle(fifth.replace("56 tests", "57 tests")), lifecycle(ext4))
+        sixth = fifth.replace("lifecycle-v5", "lifecycle-v6")
+        self.assertEqual(lifecycle(sixth.replace("56 tests", "58 tests")), lifecycle(ext4))
+        with self.assertRaises(ValueError):
+            lifecycle(sixth.replace("56 tests", "57 tests"))
         fourth = ext4.replace("lifecycle-v2", "lifecycle-v4")
         self.assertEqual(lifecycle(fourth.replace("14 passed", "17 passed")), lifecycle(ext4))
         with self.assertRaises(ValueError):

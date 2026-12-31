@@ -42,7 +42,11 @@ def arguments():
     parser.add_argument("--actuator", type=Path, help="opt-in lab socket, collect only")
     parser.add_argument("--external-watchdog", action="store_true",
                         help="installed observation-only runtime with separate health publisher")
+    parser.add_argument("--external-dashboard", action="store_true",
+                        help="publish the installed read-only view without starting HTTP")
     args = parser.parse_args()
+    if args.external_dashboard and not args.external_watchdog:
+        parser.error("--external-dashboard requires the installed observer profile")
     if args.external_watchdog and (args.command != "run" or args.home != Path("/var/lib/aios")
                                    or args.actuator or args.proposal or args.permit_dir):
         parser.error("external watchdog requires the installed observer profile")
@@ -126,7 +130,9 @@ def execute():
         try:
             if args.command == "run":
                 ctx = multiprocessing.get_context("spawn")
-                companions = [(web.serve, (args.home, args.port))]
+                companions = []
+                if not args.external_dashboard:
+                    companions.append((web.serve, (args.home, args.port)))
                 if not args.external_watchdog:
                     companions.append((runtime.watchdog, (args.home,)))
                 for target, params in companions:

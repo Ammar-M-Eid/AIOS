@@ -31,6 +31,7 @@ def history(home):
 
 class DashboardServer(ThreadingHTTPServer):
     home: Path
+    projection_only = False
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -59,7 +60,13 @@ class Handler(BaseHTTPRequestHandler):
             mime = "text/html"
         elif self.path in routes:
             try:
-                content = storage.encode(routes[self.path](home)).encode()
+                if self.server.projection_only:
+                    from .projection import read
+
+                    data = read(home, self.path)
+                else:
+                    data = routes[self.path](home)
+                content = storage.encode(data).encode()
             except (sqlite3.Error, OSError, ValueError, KeyError, TypeError,
                     ArithmeticError, RuntimeError, AttributeError, IndexError):
                 return self.send_error(503)
@@ -80,9 +87,10 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(content)
 
 
-def server(home, port):
+def server(home, port, *, projection_only=False):
     http = DashboardServer(("127.0.0.1", port), Handler)
     http.home = home
+    http.projection_only = projection_only
     return http
 
 

@@ -1,5 +1,9 @@
 # AIOS أ¢â‚¬â€‌ GP1 final-semester defense readiness and execution prompt for Codex
 
+## Installed read-only dashboard on gp1-dashboard-role
+
+After PR 22, [two cold boots](../documentation/gp1-final/SOFTWARE_ENGINEERING_TEST_REPORT.md#installed-dashboard-isolation) checked distinct collector, watchdog and dashboard UIDs, denied private access, read-only requests, expiry, independent recovery and audit continuity. Use the [three-account steps](../deploy/README.md). The [matrix](../documentation/gp1-final/SOFTWARE_ENGINEERING_COMPLETION_MATRIX.csv) updates 1.3.3, 1.8.1, 1.8.2 and 2.1.2. Complete display acceptance and independent audit and deployment review remain open. Keep OBSERVE_ONLY and the frozen paced study. Prior checkpoints follow.
+
 ## Installed watchdog accounts on gp1-watch-roles
 
 After PR 21, [two installed boots](../documentation/gp1-final/SOFTWARE_ENGINEERING_TEST_REPORT.md#installed-watchdog-separation) checked distinct collector and watchdog UIDs, read-only input, protected reports, expiry, independent recovery and prior audit continuity. Follow the [updated installation steps](../deploy/README.md) before opening previous state. [Matrix](../documentation/gp1-final/SOFTWARE_ENGINEERING_COMPLETION_MATRIX.csv) row 2.1.2 remains partial for the shared dashboard identity and deployment review. Keep OBSERVE_ONLY and the frozen paced comparison. Earlier checkpoints follow.
