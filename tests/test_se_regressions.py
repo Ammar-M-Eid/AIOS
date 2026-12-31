@@ -22,6 +22,27 @@ class SafetyRegression(unittest.TestCase):
         self.boot = self.home / "boot"
         self.boot.write_text("boot-id")
 
+    def test_external_health_rejects_stale_or_foreign_reports_and_private_slot(self):
+        report = self.home / "report"
+        storage.heartbeat(self.home, dict(state="ready", run="run", mono_ns=100))
+        storage.save(self.home, dict(boot="boot-id", run="run", mono_ns=100,
+                                     diagnostic={"state": "disabled"}, mode="OBSERVE_ONLY"))
+        with patch.dict(runtime.os.environ, AIOS_EXTERNAL_WATCHDOG="1"), patch.object(
+            runtime, "REPORT", report
+        ), patch.object(runtime, "BOOT", self.boot), patch.object(runtime.time, "monotonic_ns", return_value=100):
+            for raw in ("{", "null", "[]", json.dumps(dict(boot="prior", run="run", mono_ns=100,
+                                                           state="ready"))):
+                report.write_text(raw)
+                self.assertEqual(runtime.status(self.home)["state"], "watchdog_missing")
+            for run, stamp in (("old", 100), ("run", 101), ("run", -4000000000)):
+                report.write_text(json.dumps(dict(boot="boot-id", run=run, mono_ns=stamp, state="ready")))
+                self.assertEqual(runtime.status(self.home)["state"], "watchdog_missing")
+            report.write_text(json.dumps(dict(boot="boot-id", run="run", mono_ns=100, state="ready")))
+            self.assertEqual(runtime.status(self.home)["state"], "ready")
+            with patch.object(runtime.storage, "heartbeat", side_effect=AssertionError):
+                report.unlink()
+                self.assertEqual(runtime.status(self.home)["state"], "watchdog_missing")
+
     def test_watchdog_retracts_permit_on_read_exception(self):
         with patch.object(storage, "window", side_effect=sqlite3.OperationalError):
             with self.assertRaises(sqlite3.OperationalError):

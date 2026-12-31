@@ -1,5 +1,11 @@
 # Reproduce the Ubuntu 26.10 control trials
 
+## Installed collector and watchdog
+
+Start with a clean [installed fixture](#installed-disk-and-offline-operator-profiles) with both ext4 disks attached and networking absent. Follow [the role assignments](../../deploy/README.md). Use UIDs 61004 and 61006 for aios and aios-watch, and GIDs 61007 and 61008 for aios-input and aios-report. Install both services, the detector, current package and [installed_watch.py](installed_watch.py) together with controls.py and lifecycle.py in the existing application layout. Point the disposable [boot probe](gp1-boot-probe.service) at installed_watch.py in place of installed.py. Only enable the probe inside this test VM. It stops service processes during fault injection and powers off the VM after each stage.
+
+Use distinct serial files and wait for complete poweroff before the return boot. Keep the checkpoint, both disks and VM identity. Collect only the exact ten allowlisted lines. Run `python -B -m tools.vmware.installed_results --watch documentation/gp1-final/WATCH_EVIDENCE.txt`. The offline replay checks completeness and order. The in-guest verifier checks the live processes, access failures, recovery and persistent chain.
+
 ## Installed policy and revocation
 
 Use a fresh isolated [installed image](#installed-disk-and-offline-operator-profiles) with ext4 root and a separate blank GP1STATE volume. Keep both attached across all three cold boots. Install the application and observer unit as in installed-v1. Replace the independent boot verifier with [aios-smoke.service](aios-smoke.service) in this disposable image only. The delegated unit starts the private test supervisor. Provision these files once before first power-on.
@@ -56,7 +62,7 @@ python3 -B -m tools.vmware.results --lifecycle /private/guest/aios-serial.log
 python3 -B -m unittest tools.vmware.test_results
 ```
 
-The current lifecycle-v4 launcher expects 56 Python and 17 Rust cases. The study replay binds closeout-v3 to those counts and keeps closeout-v2 at 56 and 15 and preserves closeout-v1 at 55 and 14. The lifecycle-v2 replay additionally requires a killed SQLite writer, a nonempty hot journal and verified rollback. The lifecycle-v1 excerpt used tmpfs. Both profiles check guest suite counts, fault sequence and six original control readbacks. Historical study images retain their separate profiles. Do not publish raw output or state files.
+The lifecycle-v5 launcher provisions both accounts and expects 57 Python and 18 Rust cases. Replay the older lifecycle-v4 profile with its 56 Python and 17 Rust cases. The study replay binds closeout-v3 to those counts and keeps closeout-v2 at 56 and 15 and preserves closeout-v1 at 55 and 14. The lifecycle-v2 replay additionally requires a killed SQLite writer, a nonempty hot journal and verified rollback. The lifecycle-v1 excerpt used tmpfs. Both profiles check guest suite counts, fault sequence and six original control readbacks. Historical study images retain their separate profiles. Do not publish raw output or state files.
 
 ## Paced qualification and safety review
 

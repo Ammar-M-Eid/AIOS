@@ -1,5 +1,9 @@
 # AIOS أ¢â‚¬â€‌ GP1 final-semester defense readiness and execution prompt for Codex
 
+## Installed watchdog accounts on gp1-watch-roles
+
+After PR 21, [two installed boots](../documentation/gp1-final/SOFTWARE_ENGINEERING_TEST_REPORT.md#installed-watchdog-separation) checked distinct collector and watchdog UIDs, read-only input, protected reports, expiry, independent recovery and prior audit continuity. Follow the [updated installation steps](../deploy/README.md) before opening previous state. [Matrix](../documentation/gp1-final/SOFTWARE_ENGINEERING_COMPLETION_MATRIX.csv) row 2.1.2 remains partial for the shared dashboard identity and deployment review. Keep OBSERVE_ONLY and the frozen paced comparison. Earlier checkpoints follow.
+
 ## Installed authorization on gp1-installed-policy
 
 After PR 20, [installed tests](../documentation/gp1-final/SOFTWARE_ENGINEERING_TEST_REPORT.md#installed-policy-and-withdrawal) checked three cold boots. The supervisor moved approval within the same binding after EXDEV in preparation. Withdrawal restored the prior CPU weight and kept the next boot closed. The [matrix](../documentation/gp1-final/SOFTWARE_ENGINEERING_COMPLETION_MATRIX.csv) verifies 32 rows within scope, with 18 partial, two external and one deferred. Preserve OBSERVE_ONLY, the frozen RAM study and human review of deployment permissions. Earlier checkpoints follow.

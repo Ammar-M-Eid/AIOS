@@ -10,7 +10,7 @@ from pathlib import Path
 
 import controls as lab
 from controls import require, until
-from lifecycle import UNIT, STATE, ctl, prop, recover
+from lifecycle import install_observer, UNIT, STATE, ctl, prop, recover
 from gp1_demo import storage
 
 DISK = Path("/dev/sda")
@@ -54,10 +54,7 @@ def setup():
         lab.directory(ACTOR, lab.ACT, 0o750)
     else:
         require(MARKER.is_file() and ACTOR.is_dir(), "missing recovery evidence")
-    subprocess.run(["useradd", "-M", "-U", "-u", "61004", "-s", "/usr/sbin/nologin", "aios"],
-                   check=True)
-    subprocess.run(["install", "-m", "644", UNIT, "/etc/systemd/system/"], check=True)
-    subprocess.run(["systemctl", "daemon-reload"], check=True)
+    install_observer()
     STATE.mkdir()
     subprocess.run(["mount", "--bind", ROOT / "state", STATE], check=True)
     return None if blank else json.loads(MARKER.read_text())

@@ -66,11 +66,13 @@ def lifecycle(text):
     rows = extract(text)
     lines = text.splitlines()
     markers = list(LIFECYCLE)
-    revised = "AIOS_SUITE lifecycle-v4" in lines
+    split = "AIOS_SUITE lifecycle-v5" in lines
+    revised = split or "AIOS_SUITE lifecycle-v4" in lines
     latest = revised or "AIOS_SUITE lifecycle-v3" in lines
-    rust_count = 17 if revised else 15 if latest else 14
+    app_count = 57 if split else 56
+    rust_count = 18 if split else 17 if revised else 15 if latest else 14
     if latest or "AIOS_SUITE lifecycle-v2" in lines:
-        markers[1] = f"AIOS_SUITE lifecycle-v{4 if revised else 3 if latest else 2}"
+        markers[1] = f"AIOS_SUITE lifecycle-v{5 if split else 4 if revised else 3 if latest else 2}"
         markers.insert(6, "AIOS_JOURNAL writer_killed rollback_verified chain_verified")
     elif "AIOS_JOURNAL" in text:
         raise ValueError("unexpected journal case in the first profile")
@@ -87,7 +89,7 @@ def lifecycle(text):
             or text.count("Ran ") != 1 or text.count("test result:") != 1
             or not text.index(LIFECYCLE[-2]) < text.find("Ran ") < text.find("test result:")
             < text.index(LIFECYCLE[-1])
-            or not re.search(r"^Ran 56 tests in [0-9.]+s\s+OK$", text, re.M)
+            or not re.search(rf"^Ran {app_count} tests in [0-9.]+s\s+OK$", text, re.M)
             or not re.search(rf"^test result: ok\. {rust_count} passed; 0 failed", text, re.M)):
         raise ValueError("incomplete or noisy guest tests")
     return rows

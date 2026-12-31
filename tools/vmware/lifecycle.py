@@ -16,6 +16,19 @@ UNIT = "aios-monitor.service"
 STATE = Path("/var/lib/aios")
 
 
+def install_observer():
+    """Provision the installed role boundary inside the guarded live guest."""
+    for group in ("aios-input", "aios-report"):
+        subprocess.run(["groupadd", "--system", group], check=True)
+    for user in ("aios", "aios-watch"):
+        uid = "61004" if user == "aios" else "61006"
+        subprocess.run(["useradd", "-M", "-U", "-u", uid, "-s", "/usr/sbin/nologin", user],
+                       check=True)
+    subprocess.run(["install", "-m", "644", UNIT, "aios-watchdog.service",
+                    "/etc/systemd/system/"], check=True)
+    subprocess.run(["systemctl", "daemon-reload"], check=True)
+
+
 def ctl(action, *args):
     return subprocess.check_output(["systemctl", action, *args, UNIT], text=True,
                                    timeout=30).strip()
@@ -37,7 +50,7 @@ def ready(previous=None):
 
 def check_state(run):
     require(prop("ActiveState") == "active" and storage.verify(STATE), "unit or audit")
-    require(STATE.stat().st_uid == 61004 and STATE.stat().st_mode & 0o777 == 0o700, "owner")
+    require(STATE.stat().st_uid == 61004 and STATE.stat().st_mode & 0o777 == 0o750, "owner")
     require(json.loads((STATE / "features.json").read_text())["run"] == run, "stale export")
     require(not (STATE / "permit").exists(), "observer permit")
     for name in ("audit", "samples"):
@@ -139,18 +152,16 @@ if __name__ == "__main__":
             and Path("/sys/block/sda/size").read_text().strip() == "1048576"
             and Path("/proc/self/cgroup").read_text().strip().endswith("/aios-smoke.service"),
             "wrong guest")
-    subprocess.run(["useradd", "-M", "-U", "-u", "61004", "-s", "/usr/sbin/nologin", "aios"],
-                   check=True)
-    subprocess.run(["install", "-m", "644", UNIT, "/etc/systemd/system/"], check=True)
-    subprocess.run(["systemctl", "daemon-reload"], check=True)
+    install_observer()
     STATE.mkdir()
     image = Path("/run/aios-lifecycle.ext4")
     with image.open("xb") as out:
         os.posix_fallocate(out.fileno(), 0, 32 * 1024**2)
     subprocess.run(["mkfs.ext4", "-q", "-m", "0", image], check=True)
     subprocess.run(["mount", "-o", "loop,nodev,nosuid,noexec", image, STATE], check=True)
-    os.chown(STATE, 61004, 61004)
-    STATE.chmod(0o700)
+    import grp
+    os.chown(STATE, 61004, grp.getgrnam("aios-input").gr_gid)
+    STATE.chmod(0o750)
     try:
         exercise()
         interrupt_writer()

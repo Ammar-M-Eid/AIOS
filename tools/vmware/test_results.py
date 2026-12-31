@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import unittest
 
-from tools.vmware.installed_results import EXTENDED, INSTALLED, INSTALLED_POLICY, OPERATORS, POLICY, replay
+from tools.vmware.installed_results import EXTENDED, INSTALLED, INSTALLED_POLICY, OPERATORS, POLICY, WATCH, replay
 
 from tools.vmware.results import LIFECYCLE, PERSISTENCE, extract, lifecycle, persistence
 
@@ -33,6 +33,18 @@ class Evidence(unittest.TestCase):
             lines[i] = "AIOS_RESULT " + json.dumps(dict(self.rows[0], **{key: value}))
             with self.assertRaises(ValueError):
                 extract("\n".join(lines))
+
+    def test_watch_requires_faults_and_new_boot(self):
+        public = (EVIDENCE / "WATCH_EVIDENCE.txt").read_text(encoding="ascii")
+        self.assertEqual(replay(public, watch=True), "watch-v1")
+        for i in range(len(WATCH)):
+            with self.assertRaises(ValueError):
+                replay("\n".join(WATCH[:i] + WATCH[i + 1:]), watch=True)
+        for bad in (WATCH[::-1], WATCH + WATCH, (*WATCH, "unexpected"), INSTALLED):
+            with self.assertRaises(ValueError):
+                replay("\n".join(bad), watch=True)
+        with self.assertRaises(ValueError):
+            replay(public)
 
     def test_installed_policy_cannot_replay_live_media_or_skip_revocation(self):
         rows = INSTALLED_POLICY
@@ -100,6 +112,10 @@ class Evidence(unittest.TestCase):
         with self.assertRaises(ValueError):
             lifecycle(new)
         self.assertEqual(lifecycle(new.replace("14 passed", "15 passed")), lifecycle(ext4))
+        fifth = ext4.replace("lifecycle-v2", "lifecycle-v5").replace("14 passed", "18 passed")
+        with self.assertRaises(ValueError):
+            lifecycle(fifth)
+        self.assertEqual(lifecycle(fifth.replace("56 tests", "57 tests")), lifecycle(ext4))
         fourth = ext4.replace("lifecycle-v2", "lifecycle-v4")
         self.assertEqual(lifecycle(fourth.replace("14 passed", "17 passed")), lifecycle(ext4))
         with self.assertRaises(ValueError):

@@ -1,0 +1,32 @@
+[Unit]
+Description=AIOS read-only observer watchdog
+RequiresMountsFor=/var/lib/aios
+BindsTo=var-lib-aios.mount
+After=local-fs.target var-lib-aios.mount
+ConditionPathIsMountPoint=/var/lib/aios
+StartLimitIntervalSec=60
+StartLimitBurst=8
+
+[Service]
+User=aios-watch
+Group=aios-report
+SupplementaryGroups=aios-input
+RuntimeDirectory=aios-watch
+RuntimeDirectoryMode=0750
+WorkingDirectory=/opt/aios
+ExecStart=/usr/bin/python3 -B -m gp1_demo.observer_watch
+UMask=0027
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX
+IPAddressDeny=any
+LockPersonality=yes

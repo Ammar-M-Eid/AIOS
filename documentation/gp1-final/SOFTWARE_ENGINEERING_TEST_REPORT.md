@@ -2,6 +2,23 @@
 
 The scoring revision was [f28dadd](https://github.com/Ammar-M-Eid/AIOS/commit/f28dadd062db6af69454a7c9e4f5d25d8e96100c). The software branch follows the [normal PR 15 merge](https://github.com/Ammar-M-Eid/AIOS/commit/5d7812d23396f2237125b561ff95def5cdb0343f). The [Linux check after merge](https://github.com/Ammar-M-Eid/AIOS/actions/runs/52395333908) passed. Historical fixture counts belong to their own source revisions.
 
+## Installed watchdog separation
+
+On Ubuntu 26.10 installed under VMware, two cold boots used the same 12 GiB ext4 system disk and separate 512 MiB ext4 monitor volume. The guest had two vCPUs, 3072 MiB RAM, loopback only and no optical drive. GRUB booted the installed kernel and initramfs. The unit started after the required mount. [Ordered serial evidence](WATCH_EVIDENCE.txt) | [Assertions](../../tools/vmware/installed_watch.py) | [Provisioning](../../tools/vmware/README.md#installed-collector-and-watchdog)
+
+| Check | Observed result |
+|---|---|
+| Effective identities | Separate live process UIDs on both boots. Both had zero effective capabilities and NoNewPrivileges. |
+| File access | A probe with the watchdog credentials could not open either database or the collector lock for writing. The collector credentials could not open the health report for writing. Neither could modify the opposite directory or open the root cgroup membership file for writing. |
+| Watchdog stall | The test supervisor paused the watchdog. The dashboard reported watchdog_missing after heartbeat expiry while the collector and watcher PIDs stayed the same. Operation stayed OBSERVE_ONLY. |
+| Watchdog exit | After a forced watchdog exit systemd launched a different watchdog PID. The same collector run became healthy again. |
+| Collector exit | After a forced main-process exit the surviving watchdog withdrew readiness before service recovery. Systemd launched a new collector PID and run. Only the matching report passed. |
+| Return boot | The verifier checked a distinct kernel boot and fresh run against mounted data, looked up the earlier audit hash by sequence and rechecked the full chain. Neither role directory had a permit on either boot. |
+
+The write probes used the service credentials with the configured primary and supplementary groups outside the sandbox. They attempted write opens without changing contents. The dashboard remains a collector-account child. Authority over collector data and the local audit is shared within this trust boundary. The installed checker cannot write a persistent lockout or a control permit. The CLI lab permit path has separate historical coverage.
+
+The application and units ran on the PR 21 baseline with the split profile changes. WSL as an unprivileged user passed 57 application cases, 74 offline checks and four samples. Windows passed 41 application and 68 offline checks with 16 and six skips. Counts below describe earlier checkouts.
+
 ## Installed policy and withdrawal
 
 The [installed verifier](../../tools/vmware/installed_policy.py) exercised Ubuntu 26.10 on an isolated VMware installation. The VM booted from GRUB on a 12 GiB ext4 OS disk. A separate 512 MiB ext4 state volume held observer data. It had two virtual CPUs, 3072 MiB of RAM, loopback only and no optical media. The verifier used a separate delegated systemd unit. The observer started independently under its installed account. [Provisioning and replay](../../tools/vmware/README.md#installed-policy-and-revocation)
