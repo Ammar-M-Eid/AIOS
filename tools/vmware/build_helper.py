@@ -147,6 +147,7 @@ menuentry "AIOS lab (no installation)" {
     if persistence or operators or policy:
         payload["aios-lab/persistence.py"] = (0o100644, Path("tools/vmware/persistence.py").read_bytes())
     payload["aios-lab/lifecycle.py"] = (0o100644, Path("tools/vmware/lifecycle.py").read_bytes())
+    payload["aios-lab/aios-watchdog.service"] = (0o100644, Path("deploy/aios-watchdog.service").read_bytes())
     payload["aios-lab/aios-monitor.service"] = (0o100644, Path("deploy/aios-monitor.service").read_bytes())
     payload["aios-lab/smoke.sh"] = (
         0o100755,

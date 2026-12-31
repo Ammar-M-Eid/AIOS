@@ -40,7 +40,12 @@ def arguments():
         help="group-readable lab permit directory, watch only",
     )
     parser.add_argument("--actuator", type=Path, help="opt-in lab socket, collect only")
+    parser.add_argument("--external-watchdog", action="store_true",
+                        help="installed observation-only runtime with separate health publisher")
     args = parser.parse_args()
+    if args.external_watchdog and (args.command != "run" or args.home != Path("/var/lib/aios")
+                                   or args.actuator or args.proposal or args.permit_dir):
+        parser.error("external watchdog requires the installed observer profile")
     if not (
         1 <= args.limit <= 1024
         and 1 <= args.keep <= 100000
@@ -85,7 +90,17 @@ def execute():
         raise SystemExit("Use an unprivileged Linux account")
     os.umask(0o077)
     args = arguments()
-    if args.home.exists() and (args.home.is_symlink() or args.home.stat().st_uid != os.geteuid()
+    if args.external_watchdog:
+        import grp
+
+        meta = args.home.lstat()
+        if (not args.home.is_mount() or not args.home.is_dir() or args.home.is_symlink()
+                or meta.st_uid != os.geteuid() or meta.st_mode & 0o7777 != 0o750
+                or meta.st_gid != os.getegid() or grp.getgrgid(meta.st_gid).gr_name != "aios-input"):
+            raise SystemExit("Incorrect installed observer state permissions")
+        os.umask(0o027)
+        os.environ["AIOS_EXTERNAL_WATCHDOG"] = "1"
+    elif args.home.exists() and (args.home.is_symlink() or args.home.stat().st_uid != os.geteuid()
                                or args.home.stat().st_mode & 0o077):
         raise SystemExit("State directory must be private and owned by this account")
     if args.command == "doctor":
@@ -111,10 +126,10 @@ def execute():
         try:
             if args.command == "run":
                 ctx = multiprocessing.get_context("spawn")
-                for target, params in (
-                    (web.serve, (args.home, args.port)),
-                    (runtime.watchdog, (args.home,)),
-                ):
+                companions = [(web.serve, (args.home, args.port))]
+                if not args.external_watchdog:
+                    companions.append((runtime.watchdog, (args.home,)))
+                for target, params in companions:
                     child = ctx.Process(target=target, args=params, daemon=True)
                     child.start()
                     children.append(child)

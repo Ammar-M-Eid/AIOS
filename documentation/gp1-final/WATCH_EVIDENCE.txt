@@ -1,0 +1,10 @@
+AIOS_WATCH_V1 first distinct_uids no_caps observer_only
+AIOS_WATCH_ACCESS stores_lock_read_only heartbeat_protected cgroup_denied
+AIOS_WATCH_STALL expired observer_only collector_alive
+AIOS_WATCH_RECOVER new_watcher same_run fresh_health
+AIOS_COLLECT_RECOVER dead_run_rejected new_run same_watcher
+AIOS_WATCH_OK audit_valid no_permit
+AIOS_WATCH_V1 return distinct_uids no_caps observer_only
+AIOS_WATCH_ACCESS stores_lock_read_only heartbeat_protected cgroup_denied
+AIOS_WATCH_REBOOT fresh_boot fresh_run prior_anchor
+AIOS_WATCH_OK audit_valid no_permit

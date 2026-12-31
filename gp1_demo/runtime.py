@@ -1,6 +1,7 @@
 """Collection, external proposal adapter and independent fail-closed watchdog."""
 
 import errno
+import json
 import logging
 import os
 import socket
@@ -254,9 +255,27 @@ def monitor_health(home, stop):
         last_warning = check_watchdog(home, None, last_warning)
 
 
+REPORT = Path("/run/aios-watch/health.json")
+
+
+def observer_health(home):
+    if os.environ.get("AIOS_EXTERNAL_WATCHDOG") != "1":
+        return storage.heartbeat(home)
+    try:
+        with REPORT.open("rb") as stream:
+            reply = json.loads(stream.read(1025))
+        if (isinstance(reply, dict) and reply.get("boot") == BOOT.read_text().strip()
+                and type(reply.get("mono_ns")) is int and reply.get("state") in
+                ("ready", "stale", "collector_missing", "audit_failure", "unavailable")):
+            return reply
+    except (OSError, ValueError, TypeError):
+        pass
+    return {}
+
+
 def status(home):
     frames = storage.window(home)
-    watch = storage.heartbeat(home)
+    watch = observer_health(home)
     if not frames:
         return dict(state="starting", mode="OBSERVE_ONLY")
     f = frames[0]
@@ -395,13 +414,14 @@ def collect(args, lock=None):
 def collect_frames(args, home, source):
     prior = None
     previous = None
+    previous_health = None
     for index in range(args.count or 2**62):
         if any(not child.is_alive() for child in args.children):
             raise RuntimeError("A companion service exited")
         start = time.monotonic()
         f = source.sample()
         f["diagnostic"] = diagnose(args.snapshot, source.boot, args.enrollment)
-        watch = storage.heartbeat(home)
+        watch = observer_health(home)
         mode = (
             args.actuator
             and prior
@@ -448,6 +468,13 @@ def collect_frames(args, home, source):
                         run=f["run"],
                         source_ns=d["source_ns"],
                     )
+        if os.environ.get("AIOS_EXTERNAL_WATCHDOG") == "1":
+            health = watch.get("state") if watch.get("run") == source.run and fresh(
+                time.monotonic_ns(), watch.get("mono_ns"), 3_000_000_000
+            ) else "watchdog_missing"
+            if health != previous_health:
+                storage.audit(home, "watchdog", state=health)
+                previous_health = health
         current = f["input"], f["diagnostic"]["state"], f["mode"]
         if current != previous:
             storage.audit(

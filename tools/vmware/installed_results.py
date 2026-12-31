@@ -84,7 +84,25 @@ INSTALLED_POLICY = (
 )
 
 
-def replay(transcript, *, operators=False, policy=False, installed_policy=False):
+WATCH = (
+    "AIOS_WATCH_V1 first distinct_uids no_caps observer_only",
+    "AIOS_WATCH_ACCESS stores_lock_read_only heartbeat_protected cgroup_denied",
+    "AIOS_WATCH_STALL expired observer_only collector_alive",
+    "AIOS_WATCH_RECOVER new_watcher same_run fresh_health",
+    "AIOS_COLLECT_RECOVER dead_run_rejected new_run same_watcher",
+    "AIOS_WATCH_OK audit_valid no_permit",
+    "AIOS_WATCH_V1 return distinct_uids no_caps observer_only",
+    "AIOS_WATCH_ACCESS stores_lock_read_only heartbeat_protected cgroup_denied",
+    "AIOS_WATCH_REBOOT fresh_boot fresh_run prior_anchor",
+    "AIOS_WATCH_OK audit_valid no_permit",
+)
+
+
+def replay(transcript, *, operators=False, policy=False, installed_policy=False, watch=False):
+    if watch:
+        if operators or policy or installed_policy or tuple(transcript.splitlines()) != WATCH:
+            raise ValueError("expected installed watchdog faults and return boot")
+        return "watch-v1"
     if installed_policy:
         if operators or policy or tuple(transcript.splitlines()) != INSTALLED_POLICY:
             raise ValueError("expected installed save, activation and withdrawn boots")
@@ -109,6 +127,7 @@ if __name__ == "__main__":
     profile.add_argument("--operators", action="store_true")
     profile.add_argument("--policy", action="store_true")
     profile.add_argument("--installed-policy", action="store_true")
+    profile.add_argument("--watch", action="store_true")
     args = parser.parse_args()
     print(replay(args.excerpt.read_text(encoding="ascii"), operators=args.operators, policy=args.policy,
-                 installed_policy=args.installed_policy))
+                 installed_policy=args.installed_policy, watch=args.watch))
