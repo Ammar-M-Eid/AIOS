@@ -21,6 +21,10 @@ Start with the [multi-process service and live defense guide](../documentation/g
 
 This GP1 build runs without a model. Python reads procfs, stores samples and serves a local dashboard. Rust checks the enrolled application's mutex wait graph. The observer has no actuator, policy writer or model endpoint.
 
+## Installed and personal dashboards
+
+The installed [observation profile](../deploy/README.md) serves a short-lived read model through its own locked account. Use the separate tmpfiles directory and all three systemd units together. A personal invocation of `gp1_demo.service run` still starts its own server under the invoking UID. Only the installed profile has the tested three-identity boundary.
+
 ## Reproduce on Linux
 
 Use Python 3.10 or newer, a current stable Rust compiler and Cargo with a Linux linker. Use an ordinary account on an approved, single-user Linux guest. Run from the repository root.

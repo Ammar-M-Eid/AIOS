@@ -4,7 +4,7 @@ Description=AIOS Linux monitor and independent watchdog (observation only)
 # empty substitute on the OS disk when the configured device is absent.
 RequiresMountsFor=/var/lib/aios
 BindsTo=var-lib-aios.mount
-Wants=aios-watchdog.service
+Wants=aios-watchdog.service aios-dashboard.service
 After=local-fs.target var-lib-aios.mount
 ConditionPathIsMountPoint=/var/lib/aios
 # Bound repeated launch failures while allowing a short capacity outage.
@@ -15,11 +15,12 @@ StartLimitBurst=8
 Type=simple
 User=aios
 Group=aios-input
-SupplementaryGroups=aios-report
+SupplementaryGroups=aios-report aios-view
+ReadWritePaths=/run/aios-view
 StateDirectory=aios
 StateDirectoryMode=0750
 WorkingDirectory=/opt/aios
-ExecStart=/usr/bin/python3 -B -m gp1_demo.service run --home /var/lib/aios --export --external-watchdog
+ExecStart=/usr/bin/python3 -B -m gp1_demo.service run --home /var/lib/aios --export --external-watchdog --external-dashboard
 UMask=0027
 Restart=on-failure
 RestartSec=5
@@ -32,7 +33,7 @@ ProtectKernelTunables=yes
 ProtectKernelModules=yes
 ProtectControlGroups=yes
 CapabilityBoundingSet=
-RestrictAddressFamilies=AF_UNIX AF_INET
+RestrictAddressFamilies=AF_UNIX
 LockPersonality=yes
 
 [Install]

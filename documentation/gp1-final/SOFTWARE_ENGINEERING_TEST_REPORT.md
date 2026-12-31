@@ -2,6 +2,29 @@
 
 The scoring revision was [f28dadd](https://github.com/Ammar-M-Eid/AIOS/commit/f28dadd062db6af69454a7c9e4f5d25d8e96100c). The software branch follows the [normal PR 15 merge](https://github.com/Ammar-M-Eid/AIOS/commit/5d7812d23396f2237125b561ff95def5cdb0343f). The [Linux check after merge](https://github.com/Ammar-M-Eid/AIOS/actions/runs/52395333908) passed. Historical fixture counts belong to their own source revisions.
 
+## Installed dashboard isolation
+
+The [verifier](../../tools/vmware/installed_dashboard.py) ran under the independent systemd boot probe on an installed Ubuntu 26.10 VMware fixture based on PR 22. Its hardware profile used two virtual CPUs, 3072 MiB, ext4 root on 12 GiB SATA and a separate 512 MiB ext4 state volume. GRUB loaded the installed kernel with no optical media. The only network interface was lo. The privileged fault injector ran solely in this disposable image. [Image preparation](../../tools/vmware/README.md#installed-read-only-dashboard) | [Deployment](../../deploy/README.md)
+
+**Preparation failures.** The first fixture passed the route and access checks but an omitted supervisor helper prevented fault injection. After restoring that helper, a new trial recovered the dashboard but failed during a collector pause. The status health deadline had expired before the outer snapshot deadline, so another API still served its payload. [The corrected reader](../../gp1_demo/projection.py) checks the shorter deadline before selecting any data route. The [regression](../../tests/test_dashboard.py) holds the snapshot clock inside the three-second publication window while expiring its earlier watchdog deadline. It also checks that a read cannot renew validity, and rejects wrong-boot or absent data. Only the final fresh-disk trial supplies the qualification markers.
+
+| Test | Checked result |
+|---|---|
+| Roles | The probe inspected all three systemd main PIDs for distinct UIDs, empty effective capability masks and NoNewPrivs. An independent subprocess used the dashboard UID and effective group without supplementary groups. It read the snapshot but failed to open it for writing, failed directory write access and could not open either store, collector lock, private export or watchdog report. |
+| Control | The role could not signal the other processes, open root cgroup membership for writing or connect to a protected Unix socket fixture. That socket was an inert stand-in. The HTTP service also restricts address families to IPv4. The guest had no lab actor. |
+| HTTP | Page, status, history, audit and capabilities returned 200. Three modifying methods per path failed. The approval and control paths returned 404. No caller authentication is implied by a local-only listener. |
+| Dashboard exit | Systemd replaced only the dashboard PID. The collector run and both upstream PIDs survived. |
+| Collector stall and loss | All four data routes returned 503 after expiry while the UI shell continued to respond. After a forced collector exit, systemd started a different PID and fresh run. Dashboard and watchdog identities stayed fixed. |
+| Watchdog loss | The public status showed watchdog_missing. Health returned for the same collector run after the watchdog restarted. The dashboard PID stayed fixed. |
+
+**Return boot.** Both boots passed the same permission and endpoint checks with distinct kernel boot identities and collection runs. The original audit checkpoint matched by sequence and hash after the return boot. Both boots ended with a verified audit, no permit in either role directory and a confirmed private serial poweroff. The [13 public lines](DASHBOARD_ROLE_EVIDENCE.txt) are the allowlisted subset of the two successful serial captures. [Service credentials](../../deploy/aios-dashboard.service) | [Replay](../../tools/vmware/installed_results.py)
+
+On the PR 22 base plus the dashboard changes, non-root WSL passed 58 application cases, 75 offline checks and the four-sample demo. Windows passed 42 application and 69 offline tests with 16 and six platform skips. The architecture rebuild from a private workspace copy checked 64 catalog rows across 20 maps and left the source diagrams untouched. Guest smoke v6 and the earlier study profiles have separate suite expectations.
+
+The setgid runtime directory and private stores restrict ordinary credential access. A trusted collector supplies the projection. The collector still controls the source records and could misrepresent its inputs. The browser cannot establish the identity of a local user from a loopback address. Deployment threat review, accessibility acceptance, and independent audit authority remain open.
+
+**Commands and revision.** From the repository root use `python -B -m unittest discover -s tests -v`, the [offline test list](../../.github/workflows/observer.yml) and `python3 -B -m gp1_demo --samples 4 --interval 0.5` with the existing locked Linux detector. Execute the [installed replay](../../tools/vmware/README.md#installed-read-only-dashboard) with the projection from this change on the PR 22 base. Historical checks below retain their original scope.
+
 ## Installed watchdog separation
 
 On Ubuntu 26.10 installed under VMware, two cold boots used the same 12 GiB ext4 system disk and separate 512 MiB ext4 monitor volume. The guest had two vCPUs, 3072 MiB RAM, loopback only and no optical drive. GRUB booted the installed kernel and initramfs. The unit started after the required mount. [Ordered serial evidence](WATCH_EVIDENCE.txt) | [Assertions](../../tools/vmware/installed_watch.py) | [Provisioning](../../tools/vmware/README.md#installed-collector-and-watchdog)

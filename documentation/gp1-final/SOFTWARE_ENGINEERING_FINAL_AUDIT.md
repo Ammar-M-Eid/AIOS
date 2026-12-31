@@ -4,9 +4,13 @@
 
 [Completion matrix](SOFTWARE_ENGINEERING_COMPLETION_MATRIX.csv) | [Test results](SOFTWARE_ENGINEERING_TEST_REPORT.md) | [Runbook](SOFTWARE_ENGINEERING_RUNBOOK.md) | [RAM study](RAM_STARTUP_FINAL_RESULTS.md) | [Costs](SOFTWARE_ENGINEERING_PERFORMANCE_REPORT.md)
 
+## Installed dashboard identity
+
+[Two installed boots](SOFTWARE_ENGINEERING_TEST_REPORT.md#installed-dashboard-isolation) checked read-only access (1.3.3 and 1.8.2), isolation from private inputs and recovery after process loss. Four data routes stop serving expired evidence. The browser shell stays available. [The updated profile](../../deploy/README.md) requires three units, a separate view group and a temporary directory created during boot. Requirement 2.1.2 retains partial status for collector-owned audit appends and independent threat review. Requirement 1.8.1 still needs broader display acceptance. Totals remain unchanged.
+
 ## Installed role separation
 
-[Two installed boots](SOFTWARE_ENGINEERING_TEST_REPORT.md#installed-watchdog-separation) verified different collector and watchdog UIDs, denied cross-role writes, heartbeat expiry, independent restart and audit continuity. The [service pair](../../deploy/README.md) stays observation-only. Requirement 2.1.2 remains partial because the web process retains the collector account and deployment threat review remains open. The ledger totals are unchanged.
+[Two installed boots](SOFTWARE_ENGINEERING_TEST_REPORT.md#installed-watchdog-separation) verified different collector and watchdog UIDs, denied cross-role writes, heartbeat expiry, independent restart and audit continuity. The [service pair](../../deploy/README.md) stays observation-only. At that checkpoint the dashboard still shared the collector account. The ledger totals are unchanged.
 
 ## Installed approval lifecycle
 
@@ -88,7 +92,7 @@ Storage commits each frame and health update independently of audit events. The 
 
 ## Service inventory
 
-The installed observer separates the read-only watchdog through systemd. The personal CLI starts web and watchdog companions for `run` under the invoking account. The standalone dashboard keeps a diagnostic thread and health monitor in one process. The normal mode is OBSERVE_ONLY. Policy transport requires one approved target, a fresh versioned proposal and a separately wired lab socket. The actor is an additional Rust process. Only the enrolled UID and bounded control can participate in a temporary lease. The service sends no host-wide configuration changes.
+The installed observer separates the read-only watchdog and HTTP reader through systemd. Only the collector publishes the view. The personal CLI starts web and watchdog companions for `run` under the invoking account. The standalone dashboard keeps a diagnostic thread and health monitor in one process. The normal mode is OBSERVE_ONLY. Policy transport requires one approved target, a fresh versioned proposal and a separately wired lab socket. The actor is an additional Rust process. Only the enrolled UID and bounded control can participate in a temporary lease. The service sends no host-wide configuration changes.
 
 **Failure observability.** A data read failure updates quality. An invalid interval removes rates. A broken chain retracts authority. On a busy audit database, the previous permit expires. The watcher still verifies every event on each pass. A lease can end by verified expiration, journal failure or early permit loss. An independently changed control transfers responsibility to the operator. The stored lease and readiness projection support evidence review. The timing report contains no extrapolated customer quality guarantees.
 
