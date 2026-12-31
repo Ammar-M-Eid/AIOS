@@ -4,7 +4,7 @@ from pathlib import Path
 import unittest
 
 from tools.vmware.installed_results import (
-    AUDIT, DASHBOARD, EXTENDED, INSTALLED, INSTALLED_POLICY, OPERATORS, POLICY, WATCH, replay,
+    AUDIT, INCIDENT, DASHBOARD, EXTENDED, INSTALLED, INSTALLED_POLICY, OPERATORS, POLICY, WATCH, replay,
 )
 
 from tools.vmware.results import LIFECYCLE, PERSISTENCE, extract, lifecycle, persistence
@@ -13,6 +13,16 @@ EVIDENCE = Path(__file__).resolve().parents[2] / "documentation/gp1-final"
 
 
 class Evidence(unittest.TestCase):
+    def test_incident_needs_full_ordered_guest_and_host_evidence(self):
+        public = (EVIDENCE / "INCIDENT_CHECKPOINT_EVIDENCE.txt").read_text(encoding="ascii")
+        self.assertEqual(replay(public, incident=True), "incident-v1")
+        for i in range(len(INCIDENT)):
+            with self.assertRaises(ValueError):
+                replay("\n".join(INCIDENT[:i] + INCIDENT[i + 1:]), incident=True)
+        for bad in (INCIDENT[::-1], INCIDENT * 2, (*INCIDENT, "unexpected"), AUDIT):
+            with self.assertRaises(ValueError):
+                replay("\n".join(bad), incident=True)
+
     @classmethod
     def setUpClass(cls):
         cls.log = (EVIDENCE / "TEST_OUTPUT.txt").read_text(encoding="utf8")
@@ -146,6 +156,8 @@ class Evidence(unittest.TestCase):
         with self.assertRaises(ValueError):
             lifecycle(seventh.replace("56 tests", "58 tests"))
         self.assertEqual(lifecycle(seventh.replace("56 tests", "61 tests")), lifecycle(ext4))
+        eighth = seventh.replace("lifecycle-v7", "lifecycle-v8")
+        self.assertEqual(lifecycle(eighth.replace("56 tests", "66 tests")), lifecycle(ext4))
         sixth = fifth.replace("lifecycle-v5", "lifecycle-v6")
         self.assertEqual(lifecycle(sixth.replace("56 tests", "58 tests")), lifecycle(ext4))
         with self.assertRaises(ValueError):

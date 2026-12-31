@@ -8,6 +8,7 @@ import socket
 import sqlite3
 import tempfile
 import time
+import uuid
 from pathlib import Path
 
 from . import storage
@@ -108,6 +109,7 @@ def decide(sample, prior, proposal, active=False, reason="no proposal"):
         if proposal and (proposal["pid"], proposal["start_ticks"]) == target:
             resource = proposal["resource"]
             decision.update(
+                incident_id=uuid.uuid4().hex,
                 resource=resource,
                 value=proposal["value"],
                 source_ns=proposal["mono_ns"],
@@ -315,6 +317,9 @@ def status(home):
 
 
 def submit(home, sock, frame, decision):
+    if "incident_id" not in decision:
+        decision["incident_id"] = uuid.uuid4().hex
+    context = dict(run=frame["run"], incident_id=decision["incident_id"], source_ns=decision["source_ns"])
     watch = storage.heartbeat(home)
     phase = storage.collector_state(home, frame["run"])
     now = time.monotonic_ns()
@@ -327,6 +332,8 @@ def submit(home, sock, frame, decision):
         or not storage.verify(home)
     ):
         decision.update(outcome="DENY", reason="health lockout")
+        if storage.verify(home):
+            storage.audit(home, "lease_result", **context, outcome="DENY", reason=decision["reason"])
         return
     msg = " ".join(
         map(
@@ -341,7 +348,7 @@ def submit(home, sock, frame, decision):
             ),
         )
     )
-    storage.audit(home, "lease_request", run=frame["run"], request=msg)
+    storage.audit(home, "lease_request", **context, request=msg)
     # Audit verification and recording may outlast the proposal/heartbeat TTL.
     watch = storage.heartbeat(home)
     phase = storage.collector_state(home, frame["run"])
@@ -355,7 +362,7 @@ def submit(home, sock, frame, decision):
         or not fresh(now, watch.get("mono_ns"), 3_000_000_000)
     ):
         decision.update(outcome="DENY", reason="authorization expired")
-        storage.audit(home, "lease_result", run=frame["run"], request=msg, outcome="DENY")
+        storage.audit(home, "lease_result", **context, request=msg, outcome="DENY")
         return
     with socket.socket(socket.AF_UNIX) as s:
         s.settimeout(0.6)
@@ -369,7 +376,7 @@ def submit(home, sock, frame, decision):
     else:
         decision.update(outcome="DENY", reason="actuator refused or unconfirmed")
     storage.audit(
-        home, "lease_result", run=frame["run"], request=msg, outcome=decision["outcome"]
+        home, "lease_result", **context, request=msg, outcome=decision["outcome"]
     )
 
 
@@ -414,6 +421,9 @@ def collect(args, lock=None):
 def collect_frames(args, home, source):
     prior = None
     previous = None
+    from .incident import Episode
+
+    episode = Episode(source.run)
     previous_health = None
     for index in range(args.count or 2**62):
         if any(not child.is_alive() for child in args.children):
@@ -445,6 +455,7 @@ def collect_frames(args, home, source):
             storage.audit(
                 home,
                 "proposal_rejected",
+                incident_id=uuid.uuid4().hex,
                 run=f["run"],
                 window_ns=f["mono_ns"],
                 prior_ns=prior["mono_ns"] if prior else None,
@@ -456,7 +467,7 @@ def collect_frames(args, home, source):
         )
         for d in f["decisions"]:
             if d["outcome"] != "LEAVE":
-                storage.audit(home, "decision", run=f["run"], decision=d)
+                storage.audit(home, "decision", run=f["run"], incident_id=d["incident_id"], decision=d)
             if d["outcome"] == "CANDIDATE":
                 try:
                     submit(home, args.actuator, f, d)
@@ -465,6 +476,7 @@ def collect_frames(args, home, source):
                     storage.audit(
                         home,
                         "transport_failure",
+                        incident_id=d["incident_id"],
                         run=f["run"],
                         source_ns=d["source_ns"],
                     )
@@ -472,6 +484,8 @@ def collect_frames(args, home, source):
             health = watch.get("state") if watch.get("run") == source.run and fresh(
                 time.monotonic_ns(), watch.get("mono_ns"), 3_000_000_000
             ) else "watchdog_missing"
+            if storage.external(home):
+                episode.update(home, f, health)
             if health != previous_health:
                 storage.audit(home, "watchdog", state=health)
                 previous_health = health

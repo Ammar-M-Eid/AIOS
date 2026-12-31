@@ -2,6 +2,23 @@
 
 The scoring revision was [f28dadd](https://github.com/Ammar-M-Eid/AIOS/commit/f28dadd062db6af69454a7c9e4f5d25d8e96100c). The software branch follows the [normal PR 15 merge](https://github.com/Ammar-M-Eid/AIOS/commit/5d7812d23396f2237125b561ff95def5cdb0343f). The [Linux check after merge](https://github.com/Ammar-M-Eid/AIOS/actions/runs/52395333908) passed. Historical fixture counts belong to their own source revisions.
 
+## Installed incident and checkpoint
+
+The disposable VMware Workstation fixture booted installed Ubuntu 26.10 from an ext4 virtual disk four times. It used a separate sample volume, four service accounts, loopback only and OBSERVE_ONLY. COM1 carried probe output. COM2 connected the writer to an independent Windows process through a local pipe. Only the public verification key entered the guest. This run extends the installed audit writer baseline. [Guest probe](../../tools/vmware/installed_incident.py) آ· [Host operator](../../tools/vmware/witness_host.py) آ· [Public evidence](INCIDENT_CHECKPOINT_EVIDENCE.txt)
+
+| Cold boot | Intervention | Observed result |
+|---|---|---|
+| Trace | Suspend the watchdog main process after healthy admission, then continue it. | One ID linked four ordered events, monitor UID, run, sample times, status and audit API. Each sequence and digest matched its ledger row. The observer denied control and recorded fallback. Recovery used a fresh sample. |
+| Offline | Pause replies on the host while retaining the connection. | Three queries went unanswered. No admission socket, local fallback, spurious conflict latch or sequence advance. Both heads stayed at 16. |
+| Resume | Restart the host process with the same database and key. Verify the prior hash and new run. Quiesce services and replace the entire journal with an earlier valid database. | Admission resumed. Both heads reached 21. The prefix passed local verification. The authenticated disagreement latched denial before listening. |
+| Review | Cold boot with denial retained. Archive the latch and retry the old database. Preserve it, restore the known backup and confirm its exact head independently. | A second authenticated conflict recreated the latch. After review the observer advanced under a new run without a permit. The host database passed integrity checking with 27 distinct heads from genesis through 26. |
+
+The initial stop test read a still-valid cached response. The probe now waits for expiry. A second trial captured sequence 15 before shutdown committed the witnessed stop at 16. Offline inspection identified the one-event difference. The final fixture stopped producers and checked the settled head before the outage. Each trial used a separate authority. The four qualifying boots shared one persistent installation and authority.
+
+Run `python -B -m tools.vmware.installed_results --incident documentation/gp1-final/INCIDENT_CHECKPOINT_EVIDENCE.txt` to check the exact ordered excerpt. This validates public markers. The private guest probe checked actual frames, API responses and hashes. The host operator checked the database and counted paused requests and conflicts. Raw transcripts, identifiers, channel names and key material stay private.
+
+Unprivileged Linux ran 66 application tests and five real-key receipt tests plus a four-frame smoke run. Windows ran the same 66 application tests with 18 platform skips and all five receipt tests. The portable tests exercise transition ordering, changed evidence, separate episodes, diagnostic ambiguity, wrong predecessors and persistent heads. Signed tests cover lost acknowledgments, stale receipts, different trust keys, a local-only tail and a different valid history at equal length. The live VM exercised prefix substitution. Earlier installed writer evidence covers event modification. The separate laboratory lease path retains its original run, evidence window and target identity. No resource control ran during the four boots.
+
 ## Installed audit writer
 
 On the PR 23 baseline plus this revision, an offline Ubuntu 26.10 installation ran three cold boots on one VMware VM. GRUB, kernel and initramfs ran from a persistent 12 GiB ext4 system disk. A separate 512 MiB GP1STATE disk held samples. The writer kept its own directory on the OS filesystem. The VM had two virtual CPUs, 3072 MiB, only loopback and no optical media. No collector or dashboard received an actuator endpoint. [Provisioning](../../tools/vmware/README.md#installed-audit-service) | [Boot verifier](../../tools/vmware/installed_audit.py) | [23 serial markers](AUDIT_ROLE_EVIDENCE.txt)
@@ -141,7 +158,7 @@ WSL2 unprivileged discovery passed 56 of 56 application tests and 71 of 71 evide
 
 ## Persistent recovery
 
-**One three-boot sequence passed on a single disposable VMware disk.** The observer produced a new run in OBSERVE_ONLY after clean reboot and after sudden virtual power loss. An outstanding actuator incident survived the cut and blocked startup against a fresh target. [Allowlisted markers](PERSISTENCE_EVIDENCE.txt) آ· [Profile](../../tools/vmware/persistence.py) آ· [Reproduction](../../tools/vmware/README.md#three-boot-recovery-profile)
+**One three-boot sequence passed on a single disposable VMware disk.** The observer produced a new run in OBSERVE_ONLY after clean reboot and after sudden virtual power loss. An outstanding actuator incident survived the cut and blocked startup against a fresh target. [Allowlisted markers](PERSISTENCE_EVIDENCE.txt) ط¢آ· [Profile](../../tools/vmware/persistence.py) ط¢آ· [Reproduction](../../tools/vmware/README.md#three-boot-recovery-profile)
 
 The P3 launcher used the monitor, collector, watchdog, detector and actuator runtime from the PR 17 merge at `3ffdd7e`. The disposable, offline Ubuntu 26.10 desktop guest used two virtual CPUs, 3072 MiB and a single new 512 MiB ext4 disk. The live image installed the same unprivileged aios unit on each boot. Monitor state, private actuator evidence and a private checkpoint survived on that disk. The supervised tests used a separate, exclusively delegated CPU leaf containing one sleeping target. The normal service had no actuator connection.
 
