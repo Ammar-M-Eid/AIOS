@@ -142,6 +142,25 @@ AUDIT = (
 )
 
 
+# Preserve v1 as historical evidence. A rejection now commits writer-only metadata.
+AUDIT_V2 = tuple(line.replace("head_unchanged", "denials_only") for line in AUDIT)
+
+ACTIONS = (
+    "AIOS_ACTION_V1 installed offline cpu_only",
+    "AIOS_ACTION_IPC two_wrong_peers four_invalid six_unique chain_verified",
+    "AIOS_ACTION_AUTH shared_group wrong_uid actor root two_invalid no_write",
+    "AIOS_ACTION_JOIN candidate submitted attempt verified leased prior_verified expired",
+    "AIOS_ACTION_JOIN candidate submitted attempt verified leased prior_verified fallback",
+    "AIOS_REVIEW_DENY actor_busy stale_ticks no_write",
+    "AIOS_AUTH_EXPIRED stale_actor_policy_denied",
+    "AIOS_REVIEW_AUTH missing_single_duplicate_mismatch competitor_denied",
+    "AIOS_DECISION restore prior_verified receipt_synced pending_clear",
+    "AIOS_REPLAY_DENIED restore",
+    "AIOS_ACTION_REVIEW denials linked distinct_approvers verified_readback receipt pending_clear",
+    "AIOS_ACTION_OFF writer_restart exact_head separate_ids observer_no_permit",
+    "AIOS_ACTION_HOST existing_history advanced exact_guest_head contiguous_integrity",
+)
+
 INCIDENT = (
     "AIOS_INC_V1 trace",
     "AIOS_INC_TRACE watchdog_missing detected denied fallback recovered same_id samples status audit hashes",
@@ -163,7 +182,12 @@ INCIDENT = (
 
 
 def replay(transcript, *, operators=False, policy=False, installed_policy=False, watch=False,
-           dashboard=False, audit=False, incident=False):
+           dashboard=False, audit=False, incident=False, actions=False):
+    if actions:
+        if (operators or policy or installed_policy or watch or dashboard or audit or incident
+                or tuple(transcript.splitlines()) != ACTIONS):
+            raise ValueError("expected all correlated lab roles, three outcomes and host continuity")
+        return "action-v1"
     if incident:
         if (operators or policy or installed_policy or watch or dashboard or audit
                 or tuple(transcript.splitlines()) != INCIDENT):
@@ -171,9 +195,9 @@ def replay(transcript, *, operators=False, policy=False, installed_policy=False,
         return "incident-v1"
     if audit:
         if (operators or policy or installed_policy or watch or dashboard
-                or tuple(transcript.splitlines()) != AUDIT):
+                or tuple(transcript.splitlines()) not in (AUDIT, AUDIT_V2)):
             raise ValueError("expected writer outage, integrity denial and reviewed return")
-        return "audit-v1"
+        return "audit-v2" if tuple(transcript.splitlines()) == AUDIT_V2 else "audit-v1"
     if dashboard:
         if operators or policy or installed_policy or watch or tuple(transcript.splitlines()) != DASHBOARD:
             raise ValueError("require all dashboard faults and installed return boot")
@@ -210,7 +234,8 @@ if __name__ == "__main__":
     profile.add_argument("--dashboard", action="store_true")
     profile.add_argument("--audit", action="store_true")
     profile.add_argument("--incident", action="store_true")
+    profile.add_argument("--actions", action="store_true")
     args = parser.parse_args()
     print(replay(args.excerpt.read_text(encoding="ascii"), operators=args.operators, policy=args.policy,
                  installed_policy=args.installed_policy, watch=args.watch, dashboard=args.dashboard, audit=args.audit,
-                 incident=args.incident))
+                 incident=args.incident, actions=args.actions))

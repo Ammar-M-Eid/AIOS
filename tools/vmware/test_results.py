@@ -4,7 +4,7 @@ from pathlib import Path
 import unittest
 
 from tools.vmware.installed_results import (
-    AUDIT, INCIDENT, DASHBOARD, EXTENDED, INSTALLED, INSTALLED_POLICY, OPERATORS, POLICY, WATCH, replay,
+    ACTIONS, AUDIT, AUDIT_V2, INCIDENT, DASHBOARD, EXTENDED, INSTALLED, INSTALLED_POLICY, OPERATORS, POLICY, WATCH, replay,
 )
 
 from tools.vmware.results import LIFECYCLE, PERSISTENCE, extract, lifecycle, persistence
@@ -13,6 +13,21 @@ EVIDENCE = Path(__file__).resolve().parents[2] / "documentation/gp1-final"
 
 
 class Evidence(unittest.TestCase):
+    def test_action_trace_strict_profile(self):
+        evidence = (EVIDENCE / "ACTION_TRACE_EVIDENCE.txt").read_text(encoding="ascii")
+        self.assertEqual(replay(evidence, actions=True), "action-v1")
+        for i in range(len(ACTIONS)):
+            with self.assertRaises(ValueError):
+                replay("\n".join(ACTIONS[:i] + ACTIONS[i+1:]), actions=True)
+        for bad in (ACTIONS[::-1], ACTIONS*2, (*ACTIONS, "private"), INCIDENT):
+            with self.assertRaises(ValueError):
+                replay("\n".join(bad), actions=True)
+        with self.assertRaises(ValueError):
+            replay(evidence, audit=True, actions=True)
+        self.assertNotEqual(AUDIT, AUDIT_V2)
+        self.assertEqual(replay("\n".join(AUDIT_V2), audit=True), "audit-v2")
+
+
     def test_incident_needs_full_ordered_guest_and_host_evidence(self):
         public = (EVIDENCE / "INCIDENT_CHECKPOINT_EVIDENCE.txt").read_text(encoding="ascii")
         self.assertEqual(replay(public, incident=True), "incident-v1")
@@ -158,6 +173,10 @@ class Evidence(unittest.TestCase):
         self.assertEqual(lifecycle(seventh.replace("56 tests", "61 tests")), lifecycle(ext4))
         eighth = seventh.replace("lifecycle-v7", "lifecycle-v8")
         self.assertEqual(lifecycle(eighth.replace("56 tests", "66 tests")), lifecycle(ext4))
+        ninth = eighth.replace("lifecycle-v8", "lifecycle-v9")
+        self.assertEqual(lifecycle(ninth.replace("56 tests", "72 tests")), lifecycle(ext4))
+        with self.assertRaises(ValueError):
+            lifecycle(ninth.replace("56 tests", "66 tests"))
         sixth = fifth.replace("lifecycle-v5", "lifecycle-v6")
         self.assertEqual(lifecycle(sixth.replace("56 tests", "58 tests")), lifecycle(ext4))
         with self.assertRaises(ValueError):

@@ -66,16 +66,17 @@ def lifecycle(text):
     rows = extract(text)
     lines = text.splitlines()
     markers = list(LIFECYCLE)
-    witnessed = "AIOS_SUITE lifecycle-v8" in lines
+    correlated = "AIOS_SUITE lifecycle-v9" in lines
+    witnessed = correlated or "AIOS_SUITE lifecycle-v8" in lines
     isolated = witnessed or "AIOS_SUITE lifecycle-v7" in lines
     projected = isolated or "AIOS_SUITE lifecycle-v6" in lines
     split = projected or "AIOS_SUITE lifecycle-v5" in lines
     revised = split or "AIOS_SUITE lifecycle-v4" in lines
     latest = revised or "AIOS_SUITE lifecycle-v3" in lines
-    app_count = 66 if witnessed else 61 if isolated else 58 if projected else 57 if split else 56
+    app_count = 72 if correlated else 66 if witnessed else 61 if isolated else 58 if projected else 57 if split else 56
     rust_count = 18 if split else 17 if revised else 15 if latest else 14
     if latest or "AIOS_SUITE lifecycle-v2" in lines:
-        markers[1] = f"AIOS_SUITE lifecycle-v{8 if witnessed else 7 if isolated else 6 if projected else 5 if split else 4 if revised else 3 if latest else 2}"
+        markers[1] = f"AIOS_SUITE lifecycle-v{9 if correlated else 8 if witnessed else 7 if isolated else 6 if projected else 5 if split else 4 if revised else 3 if latest else 2}"
         markers.insert(6, "AIOS_JOURNAL writer_killed rollback_verified chain_verified")
     elif "AIOS_JOURNAL" in text:
         raise ValueError("unexpected journal case in the first profile")

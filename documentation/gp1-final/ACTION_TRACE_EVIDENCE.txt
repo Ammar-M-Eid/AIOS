@@ -1,0 +1,13 @@
+AIOS_ACTION_V1 installed offline cpu_only
+AIOS_ACTION_IPC two_wrong_peers four_invalid six_unique chain_verified
+AIOS_ACTION_AUTH shared_group wrong_uid actor root two_invalid no_write
+AIOS_ACTION_JOIN candidate submitted attempt verified leased prior_verified expired
+AIOS_ACTION_JOIN candidate submitted attempt verified leased prior_verified fallback
+AIOS_REVIEW_DENY actor_busy stale_ticks no_write
+AIOS_AUTH_EXPIRED stale_actor_policy_denied
+AIOS_REVIEW_AUTH missing_single_duplicate_mismatch competitor_denied
+AIOS_DECISION restore prior_verified receipt_synced pending_clear
+AIOS_REPLAY_DENIED restore
+AIOS_ACTION_REVIEW denials linked distinct_approvers verified_readback receipt pending_clear
+AIOS_ACTION_OFF writer_restart exact_head separate_ids observer_no_permit
+AIOS_ACTION_HOST existing_history advanced exact_guest_head contiguous_integrity

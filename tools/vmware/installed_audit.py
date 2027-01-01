@@ -98,8 +98,13 @@ with socket.socket(socket.AF_UNIX, socket.SOCK_SEQPACKET) as s:
                       (MONITOR, '{"op":"append","op":"check"}')]:
         subprocess.run([sys.executable, "-B", "-c", script, ENDPOINT, body],
                        user=uid, group=61013, extra_groups=[], check=True, timeout=6)
-    require(head() == before and storage.verify(LEDGER), "denial modified journal")
-    print("AIOS_AUDIT_IPC wrong_peer_shared_group malformed duplicate oversized reset_denied head_unchanged")
+    anchor(*before)
+    denials = storage.events(LEDGER)[:6]
+    require(head()[0] == before[0] + 6
+            and all(r["event"] == "submission_denied" for r in denials)
+            and len({r["details"]["incident_id"] for r in denials}) == 6,
+            "denial audit not isolated")
+    print("AIOS_AUDIT_IPC wrong_peer_shared_group malformed duplicate oversized reset_denied denials_only")
 
 
 def disrupted(run, owner):

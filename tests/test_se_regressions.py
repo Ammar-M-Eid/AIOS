@@ -114,8 +114,12 @@ class SafetyRegression(unittest.TestCase):
                     frame.replace(b"OBSERVE_ONLY", b"LAB"), frame.replace(b"start", b"control")]:
             with self.assertRaises(ValueError):
                 receive(bad)
-        self.assertEqual(storage.events(self.home), [])
-        self.assertEqual(json.loads(receive(frame)), {"ok": 1})
+        denials = storage.events(self.home)
+        self.assertEqual(len(denials), 6)
+        self.assertEqual(len({r["details"]["incident_id"] for r in denials}), 6)
+        self.assertTrue(all(r["event"] == "submission_denied" for r in denials))
+        self.assertEqual(denials[-1]["details"]["reason"], "wrong_peer")
+        self.assertEqual(json.loads(receive(frame)), {"ok": 7})
         self.assertEqual(storage.events(self.home)[0]["details"]["producer_uid"], os.getuid())
         self.assertTrue(storage.verify(self.home))
 

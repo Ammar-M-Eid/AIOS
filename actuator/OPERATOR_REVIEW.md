@@ -1,5 +1,9 @@
 # Pending lease review
 
+## Incident linkage for installed qualification
+
+For a pending lease created under the explicit witnessed lab profile, preserve that profile during review and set AIOS_LAB_AUDIT=required through the same trusted launch context. The pending run, evidence window, process generation and resource identify the original request. The actor obtains its own record UID from the fixed service channel. The reviewer command records failed approval checks, then the distinct owner and reviewer with their case. It records the final readback after reviewing identity and value again. Review and confirmed closure require separate receipts. Keep the pending row and local journal if confirmation is lost. Compare [the incident chain](../deploy/README.md#correlated-action-evidence) against the actual control. A missing acknowledgment can coexist with a completed local operation. Quarantine of foreign or damaged evidence stays offline. No new review verb is exposed to the policy socket.
+
 The experimental actuator refuses to listen while `pending` exists. A service restart, a reboot and an empty marker all preserve that refusal. The Ubuntu monitor boots in OBSERVE_ONLY. None of its service, watchdog, HTTP or model interfaces can request reconciliation.
 
 ## Evidence boundary

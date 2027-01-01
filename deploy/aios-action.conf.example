@@ -1,0 +1,3 @@
+# Disposable CPU qualification only. Install alongside the required witness.
+[Service]
+Environment=AIOS_LAB_AUDIT=required

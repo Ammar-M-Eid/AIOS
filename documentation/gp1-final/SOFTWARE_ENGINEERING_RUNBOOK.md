@@ -1,5 +1,9 @@
 # GP1 operator runbook
 
+## Privileged action review
+
+For a denial, preserve the writer-assigned incident ID, the kernel peer attribution and the gate result. For a live or interrupted lease, follow [the evidence lookup](../../deploy/README.md#correlated-action-evidence). Verify the three records that identify policy intent, actuator readback and restoration before releasing a held target. The dashboard is read-only. A lease acknowledgment can predate restoration. The [installed action evidence](ACTION_TRACE_EVIDENCE.txt) contains the public pass conditions.
+
 Run on Linux as an ordinary user. The observer is the default. All measured cgroup changes require an authorized, isolated and disposable target.
 
 ## Trace an incident and review a denied checkpoint

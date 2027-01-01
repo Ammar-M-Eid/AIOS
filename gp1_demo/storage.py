@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import os
 import sqlite3
 import time
 from contextlib import closing
@@ -174,6 +175,15 @@ def external(home):
 
 
 def audit(home, kind, **details):
+    if "AIOS_LAB_AUDIT" in os.environ and not external(home):
+        from .action_trace import POLICY_EVENTS, publish
+
+        if os.environ["AIOS_LAB_AUDIT"] != "required":
+            raise AuditLockout("invalid lab audit profile")
+        from .audit_ipc import LEDGER
+
+        if Path(home) != LEDGER and kind in POLICY_EVENTS:
+            publish(kind, details)
     if external(home):
         from . import audit_ipc
 

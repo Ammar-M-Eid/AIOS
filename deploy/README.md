@@ -1,5 +1,25 @@
 # Installed four-account observer
 
+## Correlated action evidence
+
+The ordinary four-role observer has no actuation permissions. Its writer now assigns a new incident ID to each denied peer or invalid submission after checking the kernel UID. It stores the decision and reason without retaining an untrusted body or honoring a caller-supplied ID. A connection refused by filesystem permissions never reaches this handler.
+
+The optional disposable CPU lab uses the same writer and independent witness. Set AIOS_LAB_AUDIT=required through the fixture supervisor for the writer, policy process, actor and offline reviewer. Provision distinct gp1-policy and gp1-actor accounts alongside the observer roles. Grant only the submission group to the enrolled lab processes. The writer requires a pinned witness and disjoint service UIDs. The policy can submit decisions and request outcomes. The actor can submit action evidence. Neither can write the witness or the writer’s database. The service receives bounded Unix sequenced packets and uses kernel credentials to select the grammar. The transport cannot request a control operation.
+
+1. Verify the ledger and its [external head](#external-checkpoints-for-the-installed-observer) before interpreting the trace. Find details.incident_id in the policy decision. On an offline verified copy use the bound lookup below with the selected ID. The public recent view is limited to 30 events.
+2. Join the separate Rust journal on the validated run and input window. Compare the single policy request, PID and start ticks, resource, amount, actor readback and final prior. A leased reply establishes admission. The separate restored or reconciled entry establishes final readback. Treat a missing closure as unresolved.
+3. On interruption preserve the prior lease, permit state and actor journal. Follow [the two-role procedure](../actuator/OPERATOR_REVIEW.md). Only independently eligible approval file owners count. Use the same audited profile for the review process. Archive failed reviews with the case and lease. Compare owner, reviewer, action, readback and the local receipt before closing an incident. The independent service rechecks order and context.
+4. If the writer or witness is unavailable, cease admissions and keep pending evidence. The actuator attempts guarded restoration before waiting for a final receipt. An ambiguous local or external commit requires independent reconciliation. A timeout cannot establish a successful write or authorize replay. Review the signed head, retained journal, pending row and actual current setting together before deciding whether any corrective write is justified.
+
+```sql
+SELECT id, json_extract(payload, '$.event'), json_extract(payload, '$.details')
+FROM events
+WHERE json_extract(payload, '$.details.incident_id') = ?
+ORDER BY id;
+```
+
+The additional lab profile makes no control command available to the monitor, web service, watchdog or writer. Retain the normal OBSERVE_ONLY settings for the demonstration. See the [disposable guest procedure](../tools/vmware/README.md#installed-action-audit) for the controlled experiment.
+
 ## External checkpoints for the installed observer
 
 Use a new disposable guest with its own offline host identity. The base service supports the prior local-only installation. Select the witnessed profile explicitly for independent rollback detection. Each profile has a separate history.

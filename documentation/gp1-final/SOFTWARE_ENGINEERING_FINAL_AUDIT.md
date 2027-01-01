@@ -1,20 +1,26 @@
 # GP1 software engineering audit
 
+## Installed action correlation
+
+[CPU-only installed qualification](SOFTWARE_ENGINEERING_TEST_REPORT.md#installed-cross-service-action-audit) verifies 1.7.1 for the GP1 scope. The observer supplies fallback evidence. In a separately supervised guest profile, the policy UID and actuator UID submitted complementary records. The writer attributed six audit submission failures and five actuator denials. Three distinct leases linked the policy candidate, request, action, readback and restoration. The interrupted case preserved refused reviews, two distinct approval owners and the final verified return. A restarted writer matched its off-guest head. [Ordered evidence](ACTION_TRACE_EVIDENCE.txt) · [Completion matrix](SOFTWARE_ENGINEERING_COMPLETION_MATRIX.csv)
+
+The Linux checks passed 72 application tests, 78 replay and review tests, five signed receipt tests, 18 Rust actuator tests and four Rust detector tests. The guest remains a bounded qualification profile. AI, cross-team security and deployment decisions retain their own gates.
+
 ## Incident evidence and independent history
 
-The [four-boot trial](SOFTWARE_ENGINEERING_TEST_REPORT.md#installed-incident-and-checkpoint) extends 1.7.2 and 2.1.3 to a consistent old guest database and a removed denial latch. The host held a separate key and journal throughout. Detection, denial, fallback and observed recovery now share one trace across samples and audit receipts. Requirement 1.7.1 remains partial for authenticated failure and privileged restoration across the other profiles. The observer records a denied admission gate. Its recovery record describes renewed observer health. A laboratory action requires its separate verification and restoration evidence.
+The [four-boot trial](SOFTWARE_ENGINEERING_TEST_REPORT.md#installed-incident-and-checkpoint) extends 1.7.2 and 2.1.3 to a consistent old guest database and a removed denial latch. The host held a separate key and journal throughout. Detection, denial, fallback and observed recovery now share one trace across samples and audit receipts. The [installed action proof](SOFTWARE_ENGINEERING_TEST_REPORT.md#installed-cross-service-action-audit) completes the separate service evidence. The observer records a denied admission gate. Its recovery record describes renewed observer health. A laboratory action requires its separate verification and restoration evidence.
 
 **GP1 is ready for a supervised observer demonstration and a scoped lab defense.** The paced worker met the frozen RAM gate on the registered guest. There are twelve remaining missed deadlines, concentrated in three opening blocks. Ordinary operation stays OBSERVE_ONLY. General actuation, automated crash repair, learned control and unsupervised multi-user deployment have no release approval.
 
 [Completion matrix](SOFTWARE_ENGINEERING_COMPLETION_MATRIX.csv) | [Test results](SOFTWARE_ENGINEERING_TEST_REPORT.md) | [Runbook](SOFTWARE_ENGINEERING_RUNBOOK.md) | [RAM study](RAM_STARTUP_FINAL_RESULTS.md) | [Costs](SOFTWARE_ENGINEERING_PERFORMANCE_REPORT.md)
 
-On the incident branch the Linux application suite ran 66 tests plus five signed transport tests with the real host implementation. The replay and review suite ran 77 checks on Windows with six platform skips. The installed Ubuntu evidence uses a separate four-boot fixture and [strict ordered replay](INCIDENT_CHECKPOINT_EVIDENCE.txt). Earlier counts apply to their named revisions.
+At the earlier incident checkpoint the Linux application suite ran 66 tests plus five signed transport tests with the real host implementation. The replay and review suite ran 77 checks on Windows with six platform skips. The installed Ubuntu evidence uses a separate four-boot fixture and [strict ordered replay](INCIDENT_CHECKPOINT_EVIDENCE.txt). Earlier counts apply to their named revisions.
 
 ## Installed audit authority
 
 [Three installed boots](SOFTWARE_ENGINEERING_TEST_REPORT.md#installed-audit-writer) demonstrate the four deployed process boundaries for 2.1.2. The collector can submit bounded observation messages and request summaries. Only the writer opens the journal for append. The watchdog reads the chain independently, and the dashboard consumes a protected public view. Observe-only mode disables inference transport, active policy and the lab actor. Wider deployment approval remains a separate decision.
 
-[The cold recovery markers](AUDIT_ROLE_EVIDENCE.txt) cover 1.7.2, 2.1.3 and 2.2.3. Requirement 1.7.1 remains partial. Transport credentials identify the local submitter. The historical local-only profile relies on protected local history.
+[The cold recovery markers](AUDIT_ROLE_EVIDENCE.txt) cover 1.7.2, 2.1.3 and 2.2.3. The [installed action proof](SOFTWARE_ENGINEERING_TEST_REPORT.md#installed-cross-service-action-audit) completes the separate service evidence. Transport credentials identify the local submitter. The historical local-only profile relies on protected local history.
 
 ## Installed dashboard identity
 
@@ -48,7 +54,7 @@ Requirement 1.9.1 passed in the offline Ubuntu live profile. The unprivileged sy
 
 ## What the requirement review established
 
-The [catalog](../requirements/AIOS_Requirement_Catalog.csv) and behavior table supply 52 requirement IDs. The matrix adds one cooperative deadlock extension. The 53-row engineering ledger records 33 verified items within the stated bounds, 17 partially implemented, 0 awaiting validation, 2 external and 1 deferred. No identified issue silently changes the operating mode. Review the final column before citing a count. These are engineering dispositions. Formal acceptance belongs to the team.
+The [catalog](../requirements/AIOS_Requirement_Catalog.csv) and behavior table supply 52 requirement IDs. The matrix adds one cooperative deadlock extension. The 53-row engineering ledger records 34 verified items within the stated bounds, 16 partially implemented, 0 awaiting validation, 2 external and 1 deferred. No identified issue silently changes the operating mode. Review the final column before citing a count. These are engineering dispositions. Formal acceptance belongs to the team.
 
 The trace identifies a test at component or scenario level. WSL tests exercise Linux interfaces as an unprivileged account. A file fixture verifies state transitions without modifying host controls. The separate serial evidence verifies six named controls per guest. The guest checks qualify the private CPU, RAM and disk controls listed in each result. A widespread multi-user service still requires deployment review. Architecture sources explain intent. Tests and observed guest readbacks supply the execution evidence.
 

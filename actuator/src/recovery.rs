@@ -146,6 +146,11 @@ fn confirmed(dir: &Path, uid: u32, row: &str, action: &str) -> Result<()> {
                 action == "confirm" && body.ends_with(row),
                 "already reconciled; do not replay the lease",
             )?;
+        } else if began && body.starts_with("REVIEW_DENIED ") {
+            check(
+                body.ends_with(&format!(" {row}")),
+                "denial unrelated to pending",
+            )?;
         } else if began && !body.starts_with("REVIEW ") {
             return Err("ambiguous journal suffix".into());
         }
@@ -250,13 +255,35 @@ pub(super) fn command(args: &[String]) -> Result<()> {
         return Ok(());
     }
     let policy = enrolled.as_ref().map(|(t, _, _)| t.uid).unwrap_or(0);
-    let [first, second] = approvals(uid, policy, &request)?;
+    let [first, second] = match approvals(uid, policy, &request) {
+        Ok(pair) => pair,
+        Err(error) => {
+            if live {
+                let row = bytes.trim_end();
+                record(
+                    &dir,
+                    &format!("REVIEW_DENIED case={case} action={action} {row}"),
+                )?;
+                super::trace::report(row, "review_denied", action, case, None)?;
+            }
+            return Err(error);
+        }
+    };
     let receipt = dir.join(format!("review-{case}"));
     persist(
         &receipt,
         &format!("owner={first} reviewer={second}\n{request}"),
     )?;
     let audit = format!("case={case} action={action} actor={uid} owner={first} reviewer={second}");
+    if live {
+        super::trace::report(
+            bytes.trim_end(),
+            "review",
+            action,
+            case,
+            Some([first, second]),
+        )?;
+    }
     record(&dir, &format!("REVIEW {audit}"))?;
     check(
         approvals(uid, policy, &request)? == [first, second],
@@ -268,11 +295,16 @@ pub(super) fn command(args: &[String]) -> Result<()> {
         confirmed(&dir, uid, row, action)?;
         plan(&t, row, action, &boot)?;
         if action == "restore" {
-            t.restore(&prior, &leased)?;
+            if let Err(error) = t.restore(&prior, &leased) {
+                record(&dir, &format!("REVIEW_FAILED {audit} {row}"))?;
+                super::trace::report(row, "review_failed", action, case, Some([first, second]))?;
+                return Err(error);
+            }
         }
         t.identity()?;
         check(t.value()? == prior, "final readback conflict")?;
         record(&dir, &format!("RECONCILED {audit} readback={prior} {row}"))?;
+        super::trace::report(row, "reconciled", action, case, Some([first, second]))?;
         check(evidence(&pending, uid)? == bytes, "pending replaced")?;
         fs::remove_file(&pending)?;
     } else {
