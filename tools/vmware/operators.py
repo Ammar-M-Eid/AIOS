@@ -31,7 +31,7 @@ def incident(actor, collector, watcher, cmd, read, prior, leased, *, phase):
 
     def review(verb, action, good, *, enroll=cmd[2:]):
         done = subprocess.run([cmd[0], verb, *enroll, action, ticket], timeout=5,
-                              user=lab.ACT, group=lab.GID, extra_groups=[],
+                              user=lab.ACT, group=lab.GID, extra_groups=lab.submit_groups(),
                               stdin=subprocess.DEVNULL, capture_output=True)
         require((done.returncode == 0) == good, f"{phase}: unexpected {verb} {action}")
         return done.stdout

@@ -36,6 +36,13 @@ def directory(path, uid, mode):
     return path
 
 
+def submit_groups():
+    if os.getenv("AIOS_LAB_AUDIT") == "required":
+        import grp
+        return [grp.getgrnam("aios-submit").gr_gid]
+    return []
+
+
 def trial(resource, fault, *, incident=None, actor_dir=None, applied_hook=None, recovery=None, enrollment=None):
     tag = resource + ("-fault" if fault else "-normal")
     if incident:
@@ -52,7 +59,7 @@ def trial(resource, fault, *, incident=None, actor_dir=None, applied_hook=None, 
     children = []
 
     def start(uid, *cmd):
-        p = subprocess.Popen(cmd, user=uid, group=GID, extra_groups=[], env=dict(os.environ, HOME=str(state if uid==POLICY else private)), stdin=subprocess.DEVNULL)
+        p = subprocess.Popen(cmd, user=uid, group=GID, extra_groups=submit_groups(), env=dict(os.environ, HOME=str(state if uid==POLICY else private)), stdin=subprocess.DEVNULL)
         children.append(p)
         return p
 

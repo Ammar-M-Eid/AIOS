@@ -14,7 +14,7 @@ echo AIOS_LAB_BEGIN
 if grep -qw 'aios.study' /proc/cmdline; then
     echo AIOS_SUITE closeout-v3
 else
-    echo AIOS_SUITE lifecycle-v8
+    echo AIOS_SUITE lifecycle-v9
 fi
 grep '^VERSION_ID=' /etc/os-release
 uname -sr

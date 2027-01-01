@@ -2,6 +2,7 @@
 mod endpoint;
 mod policy;
 mod recovery;
+mod trace;
 use std::fs::{self, OpenOptions};
 use std::io::{self, Read, Write};
 use std::os::fd::AsRawFd;
@@ -374,6 +375,8 @@ fn lease(
     journal.sync_all()?;
     fs::File::open(dir)?.sync_all()?;
     record(dir, &format!("BEGIN {entry}"))?;
+    // This gate precedes every lab write. The local proof survives a missing receipt.
+    trace::action(&entry, "attempt", "begin")?;
     // A competing writer may independently select the requested value before
     // application. A failed preflight conveys no authority to restore it.
     let mut applied_control = false;
@@ -398,6 +401,7 @@ fn lease(
         t.identity()?;
         check(t.value()? == leased, "readback mismatch")?;
         record(dir, &format!("VERIFIED {entry}"))?;
+        trace::action(&entry, "verified", "readback")?;
         stream.write_all(b"VERIFIED\n")?;
         let start = Instant::now();
         while start.elapsed() < duration {
@@ -410,15 +414,31 @@ fn lease(
     })();
     if uncertain {
         record(dir, &format!("UNCONFIRMED {entry}"))?;
+        trace::action(&entry, "unconfirmed", "unknown")?;
         return applied;
     }
     if applied_control {
-        t.restore(&prior, &leased)?;
+        // Repair the owned control first even if remote verification failed.
+        if let Err(error) = t.restore(&prior, &leased) {
+            record(dir, &format!("RESTORE_FAILED {entry}"))?;
+            trace::action(&entry, "restore_failed", "pending")?;
+            return Err(error);
+        }
         record(
             dir,
             &format!("RESTORED {entry} completed={}", applied.is_ok()),
         )?;
+        trace::action(
+            &entry,
+            "restored",
+            if applied.is_ok() {
+                "expired"
+            } else {
+                "fallback"
+            },
+        )?;
     } else {
+        trace::action(&entry, "aborted", "no_write")?;
         record(dir, &format!("ABORTED {entry}"))?;
     }
     fs::remove_file(&pending)?;
@@ -505,8 +525,12 @@ fn serve(a: &[String], dir: PathBuf, t: Target, uid: u32) -> Result<()> {
         let mut stream = socket?;
         stream.set_read_timeout(Some(Duration::from_millis(300)))?;
         stream.set_write_timeout(Some(Duration::from_millis(300)))?;
+        let credential = peer(&stream);
+        let source = credential.as_ref().ok().copied();
+        let authenticated = source == Some(t.uid);
+        let mut authorized = false;
         let result = (|| -> Result<()> {
-            let uid = peer(&stream)?;
+            let uid = credential?;
             check(uid == t.uid, "unauthorized peer")?;
             if let Some(prev) = last {
                 check(
@@ -520,6 +544,7 @@ fn serve(a: &[String], dir: PathBuf, t: Target, uid: u32) -> Result<()> {
                 .read_to_string(&mut text)?;
             check(text.len() <= 256, "request too long")?;
             let (run, stamp, value) = t.authorize(&text, uid)?;
+            authorized = true;
             last = Some(Instant::now());
             lease(
                 a[1] == "--lab-ram-window",
@@ -532,11 +557,19 @@ fn serve(a: &[String], dir: PathBuf, t: Target, uid: u32) -> Result<()> {
             )
         })();
         if let Err(err) = result {
-            let _ = stream.write_all(b"DENIED\n");
             record(
                 &dir,
                 &format!("DENIED peer={:?} reason={err}", peer(&stream)),
             )?;
+            if !authorized {
+                let reason = if authenticated {
+                    "invalid_request"
+                } else {
+                    "peer_denied"
+                };
+                trace::denied(reason, source.unwrap_or(u32::MAX))?;
+            }
+            let _ = stream.write_all(b"DENIED\n");
             check(
                 !dir.join("pending").try_exists()?,
                 "unresolved lease; stopping",

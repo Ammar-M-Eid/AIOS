@@ -1,4 +1,4 @@
-"""Single installed OBSERVE_ONLY writer. No SQL, file paths or receipts from peers."""
+"""Sole installed writer with credential-scoped append profiles. No SQL, file paths or receipts from peers."""
 import fcntl
 import json
 import logging
@@ -8,6 +8,7 @@ import re
 import socket
 import sqlite3
 import stat
+import uuid
 from contextlib import closing
 
 from . import checkpoint, storage
@@ -58,7 +59,23 @@ def validate(home):
         raise storage.AuditLockout("chain rejected")
 
 
-def handle(home, sock, allowed, witness=None):
+def commit(home, witness, event, **fields):
+    validate(home)
+    if witness is not None:
+        checkpoint.attest(home, witness)
+    if event == "incident":
+        from .incident import check_transition
+
+        check_transition(home, fields)
+    before = checkpoint.head(home)
+    result = storage.audit(home, event, **fields)
+    if witness is not None:
+        if result != before[0] + 1 or checkpoint.attest(home, witness, before[1]) != result:
+            raise storage.AuditLockout("unconfirmed append")
+    return result
+
+
+def handle(home, sock, allowed, witness=None, roles=None):
     sender = peer(sock)
     # Drain one bounded packet before replying: closing with unread data can
     # turn a credential denial into ECONNRESET on Linux. Decode only after UID.
@@ -66,45 +83,46 @@ def handle(home, sock, allowed, witness=None):
         data = sock.recv(LIMIT + 1)
     except OSError as exc:
         raise ValueError("incomplete submission") from exc
-    if sender != allowed:
-        raise PermissionError("unapproved sender")
-    message = decode(data)
-    op = message["op"]
     if (home / "audit.lockout").exists():
         raise storage.AuditLockout("review required")
-    # Check both the whole prefix and the off-machine receipt before every
-    # admission. Do not send a divergent local suffix to the witness on reopen.
-    if witness is not None:
-        validate(home)
-        checkpoint.attest(home, witness)
-    if op == "append":
-        if witness is None:
-            validate(home)
-        if message["event"] == "incident":
-            from .incident import check_transition
+    if sender != allowed and sender not in (roles or {}):
+        commit(home, witness, "submission_denied", incident_id=uuid.uuid4().hex,
+               reason="wrong_peer", caller_uid=sender, outcome="DENY")
+        raise PermissionError("unapproved sender")
+    try:
+        if sender == allowed:
+            message = decode(data)
+        else:
+            from .action_trace import actor, policy
 
-            check_transition(home, message["details"])
-        before = checkpoint.head(home)
-        result = storage.audit(
-            home, message["event"], producer_uid=sender, **message["details"]
-        )
-        if witness is not None:
-            if result != before[0] + 1 or checkpoint.attest(home, witness, before[1]) != result:
-                raise storage.AuditLockout("unconfirmed append")
-    elif op == "recent":
-        if witness is None:
-            validate(home)
-        result = storage.events(home)
+            parser = {"actor": actor, "policy": policy}[roles[sender]]
+            kind, fields = parser(home, data)
+            if "owner_uid" in fields:
+                protected = {0, sender, allowed, *roles, os.geteuid()}
+                if protected.intersection((fields["owner_uid"], fields["reviewer_uid"])):
+                    raise ValueError("service approval")
+            message = dict(op="append", event=kind, details=fields)
+    except (ValueError, TypeError, KeyError, RecursionError):
+        commit(home, witness, "submission_denied", incident_id=uuid.uuid4().hex,
+               reason="invalid_packet", caller_uid=sender, outcome="DENY")
+        raise ValueError("bad packet") from None
+    op = message["op"]
+    if op == "append":
+        result = commit(home, witness, message["event"], producer_uid=sender, **message["details"])
     else:
-        with closing(storage.connect(home, "audit", readonly=True)) as db:
-            head = db.execute("SELECT seq FROM head WHERE singleton=1").fetchone()
-            if not head:
-                raise storage.AuditLockout("no head")
-            result = head[0] > 0
+        if witness is not None:
+            validate(home)
+            checkpoint.attest(home, witness)
+        if op == "recent":
+            if witness is None:
+                validate(home)
+            result = storage.events(home)
+        else:
+            result = checkpoint.head(home)[0] > 0
     return storage.encode({"ok": result}).encode()
 
 
-def serve(home, path, allowed, witness=None):
+def serve(home, path, allowed, witness=None, roles=None):
     with (home / "writer.lock").open("a") as guard, socket.socket(
             socket.AF_UNIX, socket.SOCK_SEQPACKET) as listener:
         fcntl.flock(guard, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -139,7 +157,7 @@ def serve(home, path, allowed, witness=None):
             with client:
                 client.settimeout(0.75)
                 try:
-                    response = handle(home, client, allowed, witness)
+                    response = handle(home, client, allowed, witness, roles)
                 except (ValueError, TypeError, KeyError, RecursionError, PermissionError):
                     logging.warning("invalid submission rejected")
                     response = REJECT
@@ -160,7 +178,16 @@ def main():
         if profile is not None and profile != "required":
             raise ValueError("invalid witness profile")
         witness = checkpoint.Witness.installed() if profile or checkpoint.KEY.exists() else None
-        serve(LEDGER, ENDPOINT, allowed, witness)
+        roles = {}
+        if "AIOS_LAB_AUDIT" in os.environ:
+            if os.environ["AIOS_LAB_AUDIT"] != "required" or witness is None:
+                raise ValueError("invalid lab profile")
+            actor = pwd.getpwnam("gp1-actor").pw_uid
+            policy = pwd.getpwnam("gp1-policy").pw_uid
+            if len({0, uid, allowed, policy, actor}) != 5:
+                raise ValueError("overlapping trace roles")
+            roles = {actor: "actor", policy: "policy"}
+        serve(LEDGER, ENDPOINT, allowed, witness, roles)
     except storage.AuditLockout:
         logging.error("audit unavailable pending review")
         raise SystemExit(78) from None

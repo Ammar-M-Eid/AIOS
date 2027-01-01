@@ -1,10 +1,37 @@
 # Closeout test report
 
+## Installed cross-service action audit
+
+**1.7.1 passed in the supervised CPU lab.** The qualifying run booted Ubuntu 26.10 under VMware Workstation from installed ext4 with separate mounted state. Only loopback was available. The account-isolated observer had no permit. A separate root-owned guest qualification unit delegated one private CPU leaf at a time to the unprivileged lab actuator. Only that test leaf changed. The control was cpu.weight, starting at 100 and temporarily set to 150.
+
+[Installed assertions](../../tools/vmware/installed_trace.py) · [Wire and transition checks](../../gp1_demo/action_trace.py) · [Authorized recovery](../../actuator/src/recovery.rs) · [Ordered public excerpt](ACTION_TRACE_EVIDENCE.txt)
+
+| Requirement evidence | What the guest asserted |
+|---|---|
+| Authentication and input validation | The writer committed six distinct denial IDs for two peers with socket access under the wrong UID and four malformed operations. The actuator separately rejected three unapproved callers and two invalid requests with no initial write. The outsider blocked by directory permissions never reached the listening process. |
+| Decision and attempt | For each of three distinct incidents the writer joined the policy candidate and submitted lease to the authenticated actuator. The probe checked the submitter and actor UIDs, the same run and monotonic input window, the incident ID, the policy chain and the actuator journal. The writer matched PID, start ticks, control and value before the write. |
+| Verified expiry | The actor recorded the prior value, attempted a CPU lease, verified 150, then restored 100. The independent probe read the leaf and checked the pending file had cleared. |
+| Failed health gate | Deliberate damage to the disposable policy database invalidated its local chain. The watchdog withdrew the permit. An independent journal retained the earlier request and the actor’s verified fallback to 100. The damaged database failed verification as expected. |
+| Interrupted actor and privileged review | The fixture killed only the guest actor after its verified write. It kept the target alive. At least seven refused approval attempts stayed under the original lease ID. Tests included missing, single, duplicate, mismatched, stale and role-conflicting approvals. Independent fixture accounts then approved fresh evidence. The probe checked the same case, both UIDs, captured value, final readback of 100, durable receipt and pending removal. A replay failed. |
+| Independent history | After a writer restart the guest verified the entire chain, challenged the original external authority and confirmed the exact head. The host advanced from 147 to 196 during qualification. The host database passed integrity checking with 197 unique heads including genesis. Prior trials share this private stream. |
+
+Initial setup exposed an incomplete package copy, misplaced service delegation and an expiry harness that expected policy withdrawal. A failed in-place fixture update produced ext4 errors. The disposable root was reprovisioned before the host admitted any guest events. A separate trial caught a probe that expected the deliberately damaged policy store to pass verification. Subsequent checks require that store to fail and the writer-owned chain to verify. The final run used a CPU-only service delegation and located the state volume by mount source. It checked new claims by target and amount and required readbacks for all three closures. A service reload warning appeared during restart. The restart completed and the authenticated check succeeded.
+
+The probe independently performed the live checks. Replay verifies the public excerpt for order and completeness without exposing private credentials, approval files, hashes, guest identifiers or raw serial output. Run from the repository root.
+
+    python -B -m tools.vmware.installed_results --actions documentation/gp1-final/ACTION_TRACE_EVIDENCE.txt
+    python -B -m unittest discover -s tests -p test_action_trace.py -v
+    python -B -m unittest tools.vmware.test_results tools.vmware.test_witness
+
+Linux userspace checks in WSL passed 72 application tests, 78 tooling and review checks, five signed receipt tests, 18 actuator tests and four detector tests. Rebuilt the locked musl release for the guest. A four-sample Linux observer smoke run completed. The lifecycle-v9 suite expects 72 application tests and retains v8 replay for archived evidence. The live action run used its dedicated installed probe.
+
+GP1 qualification covers local service credentials and controlled Linux file-owner approvals. The actor supplies requester and approval evidence after kernel identity and file checks. A signed audit head binds the accepted record. It cannot prove honesty of a compromised privileged process. These tests establish neither human identity assurance nor deployment approval. No general performance, production memory or I/O action, or new RAM benchmark is claimed.
+
 The scoring revision was [f28dadd](https://github.com/Ammar-M-Eid/AIOS/commit/f28dadd062db6af69454a7c9e4f5d25d8e96100c). The software branch follows the [normal PR 15 merge](https://github.com/Ammar-M-Eid/AIOS/commit/5d7812d23396f2237125b561ff95def5cdb0343f). The [Linux check after merge](https://github.com/Ammar-M-Eid/AIOS/actions/runs/52395333908) passed. Historical fixture counts belong to their own source revisions.
 
 ## Installed incident and checkpoint
 
-The disposable VMware Workstation fixture booted installed Ubuntu 26.10 from an ext4 virtual disk four times. It used a separate sample volume, four service accounts, loopback only and OBSERVE_ONLY. COM1 carried probe output. COM2 connected the writer to an independent Windows process through a local pipe. Only the public verification key entered the guest. This run extends the installed audit writer baseline. [Guest probe](../../tools/vmware/installed_incident.py) آ· [Host operator](../../tools/vmware/witness_host.py) آ· [Public evidence](INCIDENT_CHECKPOINT_EVIDENCE.txt)
+The disposable VMware Workstation fixture booted installed Ubuntu 26.10 from an ext4 virtual disk four times. It used a separate sample volume, four service accounts, loopback only and OBSERVE_ONLY. COM1 carried probe output. COM2 connected the writer to an independent Windows process through a local pipe. Only the public verification key entered the guest. This run extends the installed audit writer baseline. [Guest probe](../../tools/vmware/installed_incident.py) ط¢آ· [Host operator](../../tools/vmware/witness_host.py) ط¢آ· [Public evidence](INCIDENT_CHECKPOINT_EVIDENCE.txt)
 
 | Cold boot | Intervention | Observed result |
 |---|---|---|
@@ -158,7 +185,7 @@ WSL2 unprivileged discovery passed 56 of 56 application tests and 71 of 71 evide
 
 ## Persistent recovery
 
-**One three-boot sequence passed on a single disposable VMware disk.** The observer produced a new run in OBSERVE_ONLY after clean reboot and after sudden virtual power loss. An outstanding actuator incident survived the cut and blocked startup against a fresh target. [Allowlisted markers](PERSISTENCE_EVIDENCE.txt) ط¢آ· [Profile](../../tools/vmware/persistence.py) ط¢آ· [Reproduction](../../tools/vmware/README.md#three-boot-recovery-profile)
+**One three-boot sequence passed on a single disposable VMware disk.** The observer produced a new run in OBSERVE_ONLY after clean reboot and after sudden virtual power loss. An outstanding actuator incident survived the cut and blocked startup against a fresh target. [Allowlisted markers](PERSISTENCE_EVIDENCE.txt) ط·آ¢ط¢آ· [Profile](../../tools/vmware/persistence.py) ط·آ¢ط¢آ· [Reproduction](../../tools/vmware/README.md#three-boot-recovery-profile)
 
 The P3 launcher used the monitor, collector, watchdog, detector and actuator runtime from the PR 17 merge at `3ffdd7e`. The disposable, offline Ubuntu 26.10 desktop guest used two virtual CPUs, 3072 MiB and a single new 512 MiB ext4 disk. The live image installed the same unprivileged aios unit on each boot. Monitor state, private actuator evidence and a private checkpoint survived on that disk. The supervised tests used a separate, exclusively delegated CPU leaf containing one sleeping target. The normal service had no actuator connection.
 

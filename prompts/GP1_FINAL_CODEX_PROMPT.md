@@ -1,4 +1,8 @@
-# AIOS أ¢â‚¬â€‌ GP1 final-semester defense readiness and execution prompt for Codex
+# AIOS ط£آ¢أ¢â€ڑآ¬أ¢â‚¬â€Œ GP1 final-semester defense readiness and execution prompt for Codex
+
+## Cross-service action audit on gp1-action-trace
+
+Based on PR 25. [Installed Ubuntu VMware evidence](../documentation/gp1-final/SOFTWARE_ENGINEERING_TEST_REPORT.md#installed-cross-service-action-audit) verifies 1.7.1 for the disposable CPU profile. The witness admitted six submission denials, five actuator rejections and three separately correlated lease paths. Two distinct approval accounts completed the interrupted case. The [matrix](../documentation/gp1-final/SOFTWARE_ENGINEERING_COMPLETION_MATRIX.csv) now counts 34 verified, 16 partial, two external and one GP2. Keep OBSERVE_ONLY for ordinary operation and the performance cohorts frozen. Qualify independent evidence custody, role governance and retention with the security team. The installed trial exercises local credentials. Earlier counts and profiles below remain historical.
 
 ## Installed incident and checkpoint on gp1-incident-anchor
 
@@ -146,7 +150,7 @@ Revision 76036bb passed six real control and restoration cases, 24 Python tests 
 
 ## Mission
 
-Act as the AIOS graduation-project engineering assistant. Prepare the team for the **first-semester final defense (GP1, CSE493/AIE493, academic year 2026أ¢â‚¬â€œ2027)**, not the GP2 final product defense. Audit the actual state, identify missing evidence against the final-semester rubric, and implement the smallest credible, tested GP1 deliverables that close the highest-priority gaps. Do not fabricate completion, measurements, interviews, results, or supervisor approval.
+Act as the AIOS graduation-project engineering assistant. Prepare the team for the **first-semester final defense (GP1, CSE493/AIE493, academic year 2026ط£آ¢أ¢â€ڑآ¬أ¢â‚¬إ“2027)**, not the GP2 final product defense. Audit the actual state, identify missing evidence against the final-semester rubric, and implement the smallest credible, tested GP1 deliverables that close the highest-priority gaps. Do not fabricate completion, measurements, interviews, results, or supervisor approval.
 
 Use GitHub as the versioned source of truth so work can be resumed from another PC using the same ChatGPT/Codex account. Local workspace files and locally installed tools are not automatically synchronized merely by signing in.
 
@@ -175,11 +179,11 @@ Both final evaluation forms allocate 40 marks each using the same criteria. Trea
 | Planning (SO2) | 10 | Engagement in planning, advanced skills, monitoring execution, collective decisions, effective resource allocation (2 each) |
 | Teamwork (SO5) | 4 | Timely individual contributions and equitable collective planning (2 each) |
 | Report (SO3) | 6 | All five required sections in one coherent PDF |
-| Prototype / experiments / data analysis | 10 | Credible preliminary demo and experiments/analysis covering the expected 40أ¢â‚¬â€œ50% of project scope and validating design choices |
+| Prototype / experiments / data analysis | 10 | Credible preliminary demo and experiments/analysis covering the expected 40ط£آ¢أ¢â€ڑآ¬أ¢â‚¬إ“50% of project scope and validating design choices |
 | Presentation | 10 | Clear slides, delivery, body language and correct answers |
 | Total | 40 | Per examiner or supervisor form |
 
-Do not interpret 40أ¢â‚¬â€œ50% as a requirement to implement half the number of files, or as guaranteed project completion. Establish a scope-based denominator with the team/supervisor and demonstrate what is genuinely implemented and tested. Final date is not established by these materials; request confirmation. The report PDF must be submitted **five days before the actual final presentation**.
+Do not interpret 40ط£آ¢أ¢â€ڑآ¬أ¢â‚¬إ“50% as a requirement to implement half the number of files, or as guaranteed project completion. Establish a scope-based denominator with the team/supervisor and demonstrate what is genuinely implemented and tested. Final date is not established by these materials; request confirmation. The report PDF must be submitted **five days before the actual final presentation**.
 
 ### Report (one PDF, with editable source)
 
@@ -199,7 +203,7 @@ Cover/roles; introduction/motivation; background; problem (credible internationa
 
 Use the university final template file, not the old midterm deck as the submission template. Use speaker notes and presenter assignments, test the actual presentation device and keep an offline demo fallback. Never invent local survey results or market figures.
 
-## Phase A أ¢â‚¬â€‌ read-only readiness audit first
+## Phase A ط£آ¢أ¢â€ڑآ¬أ¢â‚¬â€Œ read-only readiness audit first
 
 1. Verify current branch, clean/dirty worktree, upstream revision, source locations, local artifacts and owner approvals. Do not discard uncommitted work. If a repo or private document is inaccessible, state this and ask for it.
 2. Inventory the authoritative sources; use targeted file reads and search (`rg`, `git ls-files`, existing Markdown/CSV/PlantUML/Mermaid). Avoid repeated full-repository reads, duplicate exports, massive CSVs and notebook outputs.
@@ -207,7 +211,7 @@ Use the university final template file, not the old midterm deck as the submissi
 4. Create `documentation/gp1-final/GAP_BACKLOG.md` with priority, dependencies, acceptance test and owner. Plan relative to the confirmed defense date; no made-up schedule or personal contribution. Ask the team for availability and actual contribution evidence (issue/PR history, experiment logs, meeting decisions) in parallel with other work. Report no estimated mark as an official grade.
 5. Stop for user input only for consequential unknowns: missing private sources, approved GP1 scope, final date, access to real data, publishing sensitive artifacts, or destructive/privileged actions. Proceed with independently verifiable safe tasks.
 
-## Phase B أ¢â‚¬â€‌ highest-value GP1 work
+## Phase B ط£آ¢أ¢â€ڑآ¬أ¢â‚¬â€Œ highest-value GP1 work
 
 - **P0: Evidence/data.** Build a source manifest and dataset inventory for CPU, memory, disk I/O, and process-level data where available. Record measured PSI signals, requested workload vs actual observed state, timestamps, units, hardware/VM scope, quality gaps, valid labels, class distribution, run/host grouping, and split strategy. Verify archive hashes and schemas. Never label high pressure or synthetic stress as an actual lock deadlock without independent lock/progress evidence. Keep incomplete trials separate. Preserve null/unsupported channels and causal windows. Create a reproducible validation script and documented summary, not raw private data in GitHub.
 - **P0: Reproducible preliminary demo.** Reuse the collector code; establish at least a safe working read-only telemetry-to-analysis/prototype path in an authorized Ubuntu VM. A clearly labeled offline/replay path is acceptable as fallback, not a substitute for live validation. A small validated end-to-end slice with actual evidence is more valuable than a fake full system. Produce reproducible commands, environment versions, test results, example charts, and a demo script. Avoid privileged host changes or uncontrolled pressure.
@@ -221,7 +225,7 @@ Use the university final template file, not the old midterm deck as the submissi
 
 AIOS is a proposed Linux user-space adaptive optimizer, not a replacement kernel. Maintain the established service boundaries (telemetry, inference, decision/policy, actuator, watchdog, read-only dashboard, telemetry/decision store, separate audit store). Confirm target Ubuntu 26.10 versus other collected VM versions. Start in OBSERVE_ONLY. A model may recommend a resource-specific action but cannot write kernel controls directly. Respect independently approved cgroup control types, bounded values, identity/ownership, authorization, freshness, cooldown, readback, audit and verified rollback. Unsupported paths remain recommendations. No arbitrary shell action, process-kill action, memory.max write or dashboard write path. Never run stress or real actuation on the user's host by default. Seek explicit authorization, use the isolated VM and enforce a bounded test plan.
 
-## Phase C أ¢â‚¬â€‌ portable AIOS agent setup and credit efficiency
+## Phase C ط£آ¢أ¢â€ڑآ¬أ¢â‚¬â€Œ portable AIOS agent setup and credit efficiency
 
 Implement this after the initial audit, not as a substitute for actual GP1 work.
 

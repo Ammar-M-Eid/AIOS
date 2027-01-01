@@ -1,5 +1,9 @@
 # Status
 
+## Cross-service action audit on gp1-action-trace
+
+Based on PR 25. [Installed Ubuntu VMware evidence](../documentation/gp1-final/SOFTWARE_ENGINEERING_TEST_REPORT.md#installed-cross-service-action-audit) verifies 1.7.1 for the disposable CPU profile. The witness admitted six submission denials, five actuator rejections and three separately correlated lease paths. Two distinct approval accounts completed the interrupted case. The [matrix](../documentation/gp1-final/SOFTWARE_ENGINEERING_COMPLETION_MATRIX.csv) now counts 34 verified, 16 partial, two external and one GP2. Keep OBSERVE_ONLY for ordinary operation and the performance cohorts frozen. Qualify independent evidence custody, role governance and retention with the security team. The installed trial exercises local credentials. Earlier counts and profiles below remain historical.
+
 ## Installed incident and checkpoint on gp1-incident-anchor
 
 Based on PR 24. [Four installed VMware boots](../documentation/gp1-final/SOFTWARE_ENGINEERING_TEST_REPORT.md#installed-incident-and-checkpoint) join watchdog loss and recovery to the sample and signed audit head. The independent host rejected an internally valid prefix twice and admitted the reviewed backup. [Completion matrix](../documentation/gp1-final/SOFTWARE_ENGINEERING_COMPLETION_MATRIX.csv) retains 33 verified, 17 partial, two external and one GP2 requirement. Close the remaining authenticated denial and privileged restoration coverage in 1.7.1 and qualify separate host custody. Keep OBSERVE_ONLY and the frozen study. Use [the witness runbook](../deploy/README.md#external-checkpoints-for-the-installed-observer) before attempting recovery. Earlier sections describe historical profiles.

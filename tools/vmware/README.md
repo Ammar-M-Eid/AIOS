@@ -1,5 +1,24 @@
 # Reproduce the Ubuntu 26.10 control trials
 
+## Installed action audit
+
+Run [the qualification probe](installed_trace.py) on an operator-owned **disposable**, offline Ubuntu 26.10 installation under VMware Workstation. This service interrupts the enrolled lab actor and damages a throwaway policy database. Preserve installation media, any previous trial and key custody. Reserve a new CPU-only target. No performance stress or enrollment of user processes is involved.
+
+* Start with the installed four-account audit fixture and [independent serial witness](../../deploy/README.md#external-checkpoints-for-the-installed-observer). Require an installed ext4 root, a separate ext4 512 MiB state mount and loopback only. The final experiment used two virtual CPUs, 3 GiB and a 12 GiB boot disk. Use a fresh private authority for an empty history. Keep the same private stream across all boot trials.
+* Install the application, installed_trace.py, controls.py, policy.py, persistence.py, operators.py, lifecycle.py and the installed audit and dashboard helpers under /opt/aios. Use root-owned 0644 sources and an executable 0755 locked musl release built from [the Rust crate](../../actuator/Cargo.toml). The boot probe is the only privileged test driver. Keep it outside any deployable image.
+* Use role assignments from the operator fixture. Add gp1-policy and gp1-actor with their own non-login UIDs, the shared test GID, the unapproved test UID and the two separate fixture approval accounts. Enroll both lab process trees with the aios-submit supplementary group. The installed journal service requires the separate credential roles and witness profile. Add [the lab-only audit setting](../../deploy/aios-action.conf.example) to the writer through a root-owned drop-in. Confirm no ordinary observer service has a control socket, proposal path or lab group membership.
+* Put the offline service profile below at /etc/systemd/system/gp1-boot-probe.service **only on that fixture**. Its UID 0 supervisor delegates the CPU controller. Place a root-owned /etc/gp1-disposable-action marker containing cpu-only and an exact public pin under /etc/aios. Enable the boot probe, observer and its dependencies. Verify every file and unit offline before starting. Keep the second serial link connected to the original witness. The probe checks the runtime environment, stops the observer collector and watcher, tests both IPC role boundaries and powers off on completion.
+
+```ini
+[Service]
+Delegate=cpu
+Environment=GP1_DISPOSABLE_CPU=authorized
+WorkingDirectory=/opt/aios
+ExecStart=/usr/bin/python3 -B -u installed_trace.py
+```
+
+The service fragment assumes the existing GP1 boot probe unit with its VMware condition, dedicated serial output, poweroff-on-failure behavior and mount ordering. When replacing ExecStart through an override, clear the prior ExecStart first. The fixture introduces exactly one control operation at a time. Each private leaf must start at 100. Preserve the host head, case receipts and proof of poweroff privately. Compare the approved serial markers with [the evidence excerpt](../../documentation/gp1-final/ACTION_TRACE_EVIDENCE.txt). Replay with the actions profile from the report. Repeating the full probe needs fresh transient runtime directories and a matching enrolled history.
+
 ## Installed audit service
 
 Use a fresh offline [installed fixture](#installed-disk-and-offline-operator-profiles) with both ext4 disks, an empty GP1STATE volume, no NIC, no optical drive and the [four-role setup](../../deploy/README.md#installed-audit-boundary). Start from the dashboard account layout below. Add aios-audit UID 61011, aios-ledger GID 61012 and aios-submit GID 61013. Install all four service files and both tmpfiles rules. Provision a verified empty ledger before first power-on. Enable the monitor and the independent boot probe. Place [installed_audit.py](installed_audit.py) and installed_dashboard.py alongside controls.py and lifecycle.py in the application root. Point the offline probe at installed_audit.py. Start without a rehearsal checkpoint or fixture backup.
